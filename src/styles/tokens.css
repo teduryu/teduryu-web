@@ -27,5 +27,6 @@
     --measure-layout: 44rem;
     --measure-prose: 62ch;
     --gutter: clamp(1.25rem, 5vw, 2.5rem);
+    --space-section: clamp(2.5rem, 5.5vw, 3.75rem);
   }
 }

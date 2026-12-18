@@ -1,0 +1,99 @@
+---
+import Breadcrumb from '../components/ui/Breadcrumb.astro';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  summary: string;
+  links?: {
+    repo?: string | undefined;
+    demo?: string | undefined;
+    website?: string | undefined;
+  };
+}
+
+const { title, summary, links = {} } = Astro.props;
+const externalLinks = [
+  links.website ? { label: 'Website', href: links.website } : null,
+  links.demo ? { label: 'Demo', href: links.demo } : null,
+  links.repo ? { label: 'Repository', href: links.repo } : null,
+].filter((item): item is { label: string; href: string } => item !== null);
+---
+
+<BaseLayout title={title} description={summary}>
+  <article>
+    <Breadcrumb parentLabel="Projects" parentHref="/projects" currentLabel={title} />
+
+    <header class="page-header">
+      <h1>{title}</h1>
+      <p class="page-desc">{summary}</p>
+      {externalLinks.length > 0 && (
+        <ul class="ext-links">
+          {externalLinks.map((link) => (
+            <li>
+              <a href={link.href} rel="noopener noreferrer">
+                {link.label} ↗
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </header>
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    <div class="detail-end">
+      <a class="return-link" href="/projects">← Projects 一覧へ戻る</a>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .page-header {
+    margin-bottom: 2.25rem;
+  }
+
+  .page-header h1 {
+    font-size: clamp(1.5rem, 3vw, 1.95rem);
+    margin-bottom: 0.65rem;
+  }
+
+  .page-desc {
+    color: var(--fg-secondary);
+    font-size: 0.94rem;
+    max-width: 54ch;
+  }
+
+  .ext-links {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-top: 1rem;
+    font-size: 0.86rem;
+    color: var(--fg-secondary);
+  }
+
+  .ext-links a:hover {
+    color: var(--accent);
+  }
+
+  .detail-end {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .return-link {
+    font-size: 0.88rem;
+    color: var(--fg-secondary);
+    transition: color 140ms ease;
+  }
+
+  .return-link:hover {
+    color: var(--accent);
+  }
+</style>

@@ -5,22 +5,21 @@
     box-sizing: border-box;
   }
 
+  * {
+    margin: 0;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    interpolate-size: allow-keywords;
   }
 
-  body,
-  h1,
-  h2,
-  h3,
-  h4,
-  p,
-  figure,
-  blockquote,
-  ul,
-  ol {
-    margin: 0;
+  body {
+    min-height: 100dvh;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   img,
@@ -35,5 +34,11 @@
   textarea,
   select {
     font: inherit;
+    color: inherit;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
   }
 }

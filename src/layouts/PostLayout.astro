@@ -1,0 +1,69 @@
+---
+import Breadcrumb from '../components/ui/Breadcrumb.astro';
+import { SITE } from '../config/site';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  publishedAt: Date;
+}
+
+const { title, description, publishedAt } = Astro.props;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  datePublished: publishedAt.toISOString(),
+  author: {
+    '@type': 'Person',
+    name: SITE.handle,
+    url: SITE.url,
+  },
+};
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <article>
+    <Breadcrumb parentLabel="Writing" parentHref="/writing" currentLabel={title} />
+
+    <header class="page-header">
+      <h1>{title}</h1>
+    </header>
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    <div class="detail-end">
+      <a class="return-link" href="/writing">← Writing 一覧へ戻る</a>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .page-header {
+    margin-bottom: 2.25rem;
+  }
+
+  .page-header h1 {
+    font-size: clamp(1.5rem, 3vw, 1.95rem);
+  }
+
+  .detail-end {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .return-link {
+    font-size: 0.88rem;
+    color: var(--fg-secondary);
+    transition: color 140ms ease;
+  }
+
+  .return-link:hover {
+    color: var(--accent);
+  }
+</style>

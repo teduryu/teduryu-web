@@ -1,7 +1,7 @@
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
-const siteUrl = process.env.SITE_URL ?? 'https://teduryu-web.workers.dev';
+const siteUrl = process.env.SITE_URL ?? 'https://teduryu-web.noyu.workers.dev';
 
 export default defineConfig({
   site: siteUrl,
