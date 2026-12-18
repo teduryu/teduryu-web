@@ -58,4 +58,13 @@ describe('Post-Build dist/ Audit', () => {
       }
     }
   });
+
+  it('コードブロックの <pre> はキーボードでフォーカスできる（tabindex="0"）', () => {
+    for (const file of walk(DIST_DIR, ['.html'])) {
+      const html = fs.readFileSync(file, 'utf8');
+      for (const [tag] of html.matchAll(/<pre\b[^>]*>/gi)) {
+        expect(tag, `<pre> without tabindex="0" in ${file}`).toMatch(/\btabindex=["']?0["']?/i);
+      }
+    }
+  });
 });
