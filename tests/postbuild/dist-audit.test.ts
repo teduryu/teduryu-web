@@ -67,4 +67,16 @@ describe('Post-Build dist/ Audit', () => {
       }
     }
   });
+
+  it('サイト内リンクは末尾スラッシュ付き（ファイルへのリンクを除く）', () => {
+    for (const file of walk(DIST_DIR, ['.html'])) {
+      const html = fs.readFileSync(file, 'utf8');
+      for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="(\/[^"#?]*)/gi)) {
+        if (!href) continue;
+        const lastSegment = href.split('/').pop() ?? '';
+        if (lastSegment.includes('.')) continue;
+        expect(href, `Internal link without trailing slash in ${file}`).toMatch(/\/$/);
+      }
+    }
+  });
 });

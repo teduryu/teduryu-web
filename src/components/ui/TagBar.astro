@@ -11,7 +11,7 @@ const { tags, activeTag } = Astro.props;
   <nav aria-label="タグで絞り込み" class="tag-bar">
     <a
       class:list={['tag-btn', { 'is-selected': !activeTag }]}
-      href="/writing"
+      href="/writing/"
       aria-current={!activeTag ? 'page' : undefined}
     >
       すべて
@@ -19,7 +19,7 @@ const { tags, activeTag } = Astro.props;
     {tags.map((tag) => (
       <a
         class:list={['tag-btn', { 'is-selected': activeTag === tag }]}
-        href={`/writing/tags/${encodeURIComponent(tag)}`}
+        href={`/writing/tags/${encodeURIComponent(tag)}/`}
         aria-current={activeTag === tag ? 'page' : undefined}
       >
         {tag}

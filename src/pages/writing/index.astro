@@ -22,7 +22,7 @@ const tags = extractUniqueTags(posts);
       <ul class="item-list">
         {posts.map((post) => (
           <PostRow
-            href={`/writing/${post.id}`}
+            href={`/writing/${post.id}/`}
             title={post.data.title}
             description={post.data.description}
           />
