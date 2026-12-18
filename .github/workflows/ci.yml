@@ -5,9 +5,11 @@ on:
   push:
     branches: [main]
 
+# PR では古い実行を取り消して最新だけを検査する。
+# main では実行を取り消さない（本番デプロイを途中で止めないため）。
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify-and-e2e:
@@ -25,6 +27,14 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Warn when DENYLIST_PATTERNS is not set
+        env:
+          DENYLIST_PATTERNS: ${{ secrets.DENYLIST_PATTERNS }}
+        run: |
+          if [ -z "$DENYLIST_PATTERNS" ]; then
+            echo "::warning::DENYLIST_PATTERNS が未設定のため、非公開ワード検査は何も確かめていません。"
+          fi
 
       - name: Run full verification gate (lint / typecheck / unit / build / postbuild)
         env:
@@ -44,3 +54,22 @@ jobs:
 
       - name: Run Playwright E2E & axe a11y checks
         run: pnpm test:e2e
+
+      # 検査を通ったビルドそのものをデプロイに渡す（デプロイ側で作り直さない）。
+      - name: Upload verified build
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  # 上の検査がすべて通ったときだけ、プレビューまたは本番へ公開する。
+  deploy:
+    needs: verify-and-e2e
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit

@@ -1,23 +1,20 @@
 name: Deploy Cloudflare Workers
 
+# 単独では動かない。ci.yml の verify-and-e2e が成功した後に、ci.yml から呼ばれる。
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-  push:
-    branches: [main]
+  workflow_call:
 
 permissions:
   contents: read
   pull-requests: write
 
-concurrency:
-  group: deploy-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   deploy-preview:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -27,7 +24,12 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+
+      - name: Download verified build
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
 
       - name: Add X-Robots-Tag noindex to preview headers
         run: |
@@ -50,11 +52,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh pr comment "${{ github.event.pull_request.number }}" \
+            --repo "${{ github.repository }}" \
             --body "Cloudflare Workers Preview (noindex): ${{ steps.upload.outputs.url }}"
 
   deploy-production:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -64,7 +70,12 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+
+      - name: Download verified build
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
 
       - name: Deploy production to Cloudflare Workers
         env:
