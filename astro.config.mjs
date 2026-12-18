@@ -26,6 +26,22 @@ const focusableCodeBlocks = {
   },
 };
 
+/**
+ * 横にはみ出すブロック数式（MathML）をキーボードで横スクロールできるようにする。
+ * <math display="block"> に tabindex="0" を付ける（axe: scrollable-region-focusable）。
+ */
+const rehypeFocusableBlockMath = () => (tree) => {
+  const visit = (node) => {
+    const isBlockMath =
+      node.type === 'element' && node.tagName === 'math' && node.properties?.display === 'block';
+    if (isBlockMath) {
+      node.properties = { ...node.properties, tabIndex: 0 };
+    }
+    for (const child of node.children ?? []) visit(child);
+  };
+  visit(tree);
+};
+
 export default defineConfig({
   site: siteUrl,
   output: 'static',
@@ -56,7 +72,7 @@ export default defineConfig({
   markdown: {
     syntaxHighlight: false,
     remarkPlugins: [remarkMath],
-    rehypePlugins: [[rehypeKatex, { output: 'mathml' }]],
+    rehypePlugins: [[rehypeKatex, { output: 'mathml' }], rehypeFocusableBlockMath],
   },
   security: {
     csp: {
