@@ -1,0 +1,57 @@
+---
+interface Props {
+  tags: string[];
+  activeTag?: string;
+}
+
+const { tags, activeTag } = Astro.props;
+---
+
+{tags.length > 0 && (
+  <nav aria-label="タグで絞り込み" class="tag-bar">
+    <a
+      class:list={['tag-btn', { 'is-selected': !activeTag }]}
+      href="/writing"
+      aria-current={!activeTag ? 'page' : undefined}
+    >
+      すべて
+    </a>
+    {tags.map((tag) => (
+      <a
+        class:list={['tag-btn', { 'is-selected': activeTag === tag }]}
+        href={`/writing/tags/${encodeURIComponent(tag)}`}
+        aria-current={activeTag === tag ? 'page' : undefined}
+      >
+        {tag}
+      </a>
+    ))}
+  </nav>
+)}
+
+<style>
+  .tag-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .tag-btn {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.86rem;
+    color: var(--fg-muted);
+    border-radius: 4px;
+    transition: color 140ms ease, background-color 140ms ease;
+  }
+
+  .tag-btn:hover {
+    color: var(--fg-primary);
+    background-color: var(--bg-subtle);
+  }
+
+  .tag-btn.is-selected {
+    color: var(--fg-primary);
+    background-color: var(--bg-subtle);
+    font-weight: 600;
+  }
+</style>

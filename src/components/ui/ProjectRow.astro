@@ -1,0 +1,78 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  summary: string;
+  affiliation?: 'personal' | 'ryvekt';
+}
+
+const { href, title, summary, affiliation } = Astro.props;
+---
+
+<li class="item-row project-item" data-affiliation={affiliation}>
+  <a class="row-trigger" href={href}>
+    <span class="row-content">
+      <span class="project-name">{title}</span>
+      <span class="row-summary">{summary}</span>
+    </span>
+    <span class="row-arrow" aria-hidden="true">→</span>
+  </a>
+</li>
+
+<style>
+  .item-row + .item-row {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .row-trigger {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 1.25rem;
+    align-items: center;
+    padding: 1.1rem 0.5rem;
+    margin-inline: -0.5rem;
+    width: calc(100% + 1rem);
+    border-radius: 6px;
+    transition: background-color 140ms ease;
+  }
+
+  .row-trigger:hover {
+    background-color: var(--bg-subtle);
+  }
+
+  .row-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .project-name {
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--fg-primary);
+    transition: color 140ms ease;
+  }
+
+  .row-trigger:hover .project-name {
+    color: var(--accent);
+  }
+
+  .row-summary {
+    color: var(--fg-secondary);
+    font-size: 0.89rem;
+    max-width: 54ch;
+    line-height: 1.65;
+  }
+
+  .row-arrow {
+    color: var(--fg-muted);
+    font-size: 0.9rem;
+    transition: transform 140ms ease, color 140ms ease;
+  }
+
+  .row-trigger:hover .row-arrow {
+    color: var(--accent);
+    transform: translateX(3px);
+  }
+</style>

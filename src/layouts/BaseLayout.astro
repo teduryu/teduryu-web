@@ -6,14 +6,19 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
 }
 
-const { title, description = SITE.description, noindex = false } = Astro.props;
+const { title, description = SITE.description, noindex = false, jsonLd } = Astro.props;
 const pageTitle = title ? `${title} — ${SITE.title}` : SITE.title;
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? SITE.url).toString();
+const pathname = Astro.url.pathname;
+const isProjects = pathname === '/projects' || pathname.startsWith('/projects/');
+const isWriting = pathname === '/writing' || pathname.startsWith('/writing/');
+const canonicalUrl = new URL(pathname, Astro.site ?? SITE.url).toString();
 const speculationRules = JSON.stringify({
   prerender: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }],
 });
+const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
 ---
 
 <!doctype html>
@@ -33,14 +38,17 @@ const speculationRules = JSON.stringify({
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <script type="speculationrules" is:inline set:html={speculationRules} />
+    {jsonLdText && <script type="application/ld+json" is:inline set:html={jsonLdText} />}
   </head>
   <body>
-    <header class="site-header shell">
-      <a class="brand" href="/">{SITE.handle}</a>
-      <nav aria-label="主要ナビゲーション" class="site-nav">
-        <a href="/projects">Projects</a>
-        <a href="/writing">Writing</a>
-      </nav>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="/">{SITE.handle}</a>
+        <nav aria-label="主要ナビゲーション" class="site-nav">
+          <a href="/projects" aria-current={isProjects ? 'page' : undefined}>Projects</a>
+          <a href="/writing" aria-current={isWriting ? 'page' : undefined}>Writing</a>
+        </nav>
+      </div>
     </header>
     <main class="shell site-main">
       <slot />
@@ -58,36 +66,70 @@ const speculationRules = JSON.stringify({
 
 <style>
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background-color: color-mix(in oklch, var(--bg-canvas) 94%, transparent);
+    backdrop-filter: blur(8px);
+  }
+
+  .header-inner {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    padding-block: 2rem 1.5rem;
+    gap: 1.5rem;
+    padding-block: 1.6rem 1rem;
   }
 
   .brand {
+    font-size: 0.94rem;
     font-weight: 600;
-    letter-spacing: -0.01em;
-    text-decoration: none;
+    letter-spacing: -0.015em;
+    color: var(--fg-primary);
+    padding: 0.25rem 0;
+    transition: color 140ms ease;
+  }
+
+  .brand:hover {
+    color: var(--accent);
   }
 
   .site-nav {
     display: flex;
+    align-items: baseline;
     gap: 1.5rem;
-    font-size: 0.9375rem;
-    color: var(--fg-secondary);
   }
 
   .site-nav a {
-    text-decoration: none;
+    padding: 0.25rem 0;
+    font-size: 0.88rem;
+    color: var(--fg-muted);
+    position: relative;
+    transition: color 140ms ease;
   }
 
   .site-nav a:hover {
     color: var(--fg-primary);
   }
 
+  .site-nav a[aria-current='page'] {
+    color: var(--fg-primary);
+    font-weight: 550;
+  }
+
+  .site-nav a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    background-color: var(--fg-primary);
+  }
+
   .site-main {
     flex: 1;
-    padding-block: 2.5rem 4rem;
+    padding-block: clamp(2.75rem, 6vw, 4.25rem) clamp(4.5rem, 8vw, 6.5rem);
   }
 
   .site-footer {
@@ -96,7 +138,7 @@ const speculationRules = JSON.stringify({
     justify-content: space-between;
     padding-block: 1.75rem 2.5rem;
     border-top: 1px solid var(--border-subtle);
-    font-size: 0.875rem;
+    font-size: 0.84rem;
     color: var(--fg-muted);
   }
 
@@ -106,7 +148,7 @@ const speculationRules = JSON.stringify({
   }
 
   .footer-links a {
-    text-decoration: none;
+    transition: color 140ms ease;
   }
 
   .footer-links a:hover {

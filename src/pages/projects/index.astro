@@ -1,0 +1,129 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectRow from '../../components/ui/ProjectRow.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { sortProjects } from '../../lib/content';
+
+const projects = sortProjects(await getCollection('projects'));
+---
+
+<BaseLayout title="Projects" description="個人開発と RYVEKT のプロジェクト一覧。">
+  <section id="projects-view">
+    <header class="page-header">
+      <h1>Projects</h1>
+      <p class="page-desc">個人開発と RYVEKT で制作しているプロダクトや実験の記録。</p>
+    </header>
+
+    <fieldset class="filter-bar">
+      <legend class="sr-only">プロジェクトの所属で絞り込み</legend>
+      <input type="radio" name="affiliation" id="pf-all" checked />
+      <label class="filter-pill" for="pf-all">すべて</label>
+
+      <input type="radio" name="affiliation" id="pf-personal" />
+      <label class="filter-pill" for="pf-personal">個人開発</label>
+
+      <input type="radio" name="affiliation" id="pf-ryvekt" />
+      <label class="filter-pill" for="pf-ryvekt">RYVEKT</label>
+    </fieldset>
+
+    {projects.length > 0 ? (
+      <ul class="item-list">
+        {projects.map((project) => (
+          <ProjectRow
+            href={`/projects/${project.id}`}
+            title={project.data.title}
+            summary={project.data.summary}
+            affiliation={project.data.affiliation}
+          />
+        ))}
+      </ul>
+    ) : (
+      <p class="empty-note">公開準備中です。</p>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .page-header {
+    margin-bottom: 2rem;
+  }
+
+  .page-header h1 {
+    font-size: clamp(1.5rem, 3vw, 1.95rem);
+    margin-bottom: 0.6rem;
+  }
+
+  .page-desc {
+    color: var(--fg-secondary);
+    font-size: 0.94rem;
+    max-width: 54ch;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .filter-bar {
+    border: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .filter-bar input[type='radio'] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .filter-pill {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.86rem;
+    color: var(--fg-muted);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: color 140ms ease, background-color 140ms ease;
+  }
+
+  .filter-pill:hover {
+    color: var(--fg-primary);
+    background-color: var(--bg-subtle);
+  }
+
+  .filter-bar input[type='radio']:checked + .filter-pill {
+    color: var(--fg-primary);
+    background-color: var(--bg-subtle);
+    font-weight: 600;
+  }
+
+  .filter-bar input[type='radio']:focus-visible + .filter-pill {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  #projects-view:has(#pf-personal:checked) :global(.project-item:not([data-affiliation='personal'])),
+  #projects-view:has(#pf-ryvekt:checked) :global(.project-item:not([data-affiliation='ryvekt'])) {
+    display: none;
+  }
+
+  .item-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .empty-note {
+    color: var(--fg-muted);
+    font-size: 0.9rem;
+    padding-block: 0.75rem;
+  }
+</style>

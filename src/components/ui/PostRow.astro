@@ -1,0 +1,77 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+}
+
+const { href, title, description } = Astro.props;
+---
+
+<li class="item-row">
+  <a class="row-trigger" href={href}>
+    <span class="row-content">
+      <span class="post-title">{title}</span>
+      <span class="row-summary">{description}</span>
+    </span>
+    <span class="row-arrow" aria-hidden="true">→</span>
+  </a>
+</li>
+
+<style>
+  .item-row + .item-row {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .row-trigger {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 1.25rem;
+    align-items: center;
+    padding: 1.1rem 0.5rem;
+    margin-inline: -0.5rem;
+    width: calc(100% + 1rem);
+    border-radius: 6px;
+    transition: background-color 140ms ease;
+  }
+
+  .row-trigger:hover {
+    background-color: var(--bg-subtle);
+  }
+
+  .row-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .post-title {
+    font-size: 1rem;
+    font-weight: 550;
+    color: var(--fg-primary);
+    line-height: 1.5;
+    transition: color 140ms ease;
+  }
+
+  .row-trigger:hover .post-title {
+    color: var(--accent);
+  }
+
+  .row-summary {
+    color: var(--fg-secondary);
+    font-size: 0.89rem;
+    max-width: 54ch;
+    line-height: 1.65;
+  }
+
+  .row-arrow {
+    color: var(--fg-muted);
+    font-size: 0.9rem;
+    transition: transform 140ms ease, color 140ms ease;
+  }
+
+  .row-trigger:hover .row-arrow {
+    color: var(--accent);
+    transform: translateX(3px);
+  }
+</style>

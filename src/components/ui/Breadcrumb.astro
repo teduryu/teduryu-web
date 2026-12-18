@@ -1,0 +1,42 @@
+---
+interface Props {
+  parentLabel: string;
+  parentHref: string;
+  currentLabel: string;
+}
+
+const { parentLabel, parentHref, currentLabel } = Astro.props;
+---
+
+<nav aria-label="パンくずリスト" class="breadcrumb">
+  <a class="breadcrumb-link" href={parentHref}>{parentLabel}</a>
+  <span aria-hidden="true">/</span>
+  <span class="breadcrumb-current" aria-current="page">{currentLabel}</span>
+</nav>
+
+<style>
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
+    font-size: 0.84rem;
+    color: var(--fg-muted);
+  }
+
+  .breadcrumb-link {
+    padding: 0.2rem 0;
+    color: var(--fg-secondary);
+    transition: color 140ms ease;
+  }
+
+  .breadcrumb-link:hover {
+    color: var(--accent);
+  }
+
+  .breadcrumb-current {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>
