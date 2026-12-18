@@ -7,9 +7,10 @@ interface Props {
   title: string;
   description: string;
   publishedAt: Date;
+  ogImage?: string;
 }
 
-const { title, description, publishedAt } = Astro.props;
+const { title, description, publishedAt, ogImage } = Astro.props;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -24,7 +25,13 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+<BaseLayout
+  title={title}
+  description={description}
+  ogType="article"
+  {...(ogImage ? { ogImage } : {})}
+  jsonLd={jsonLd}
+>
   <article>
     <Breadcrumb parentLabel="Writing" parentHref="/writing" currentLabel={title} />
 

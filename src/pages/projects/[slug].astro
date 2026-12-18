@@ -1,5 +1,5 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { type CollectionEntry, getCollection, render } from 'astro:content';
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
 
 export async function getStaticPaths() {
@@ -10,6 +10,10 @@ export async function getStaticPaths() {
   }));
 }
 
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
 const { project } = Astro.props;
 const { Content } = await render(project);
 ---
@@ -18,6 +22,7 @@ const { Content } = await render(project);
   title={project.data.title}
   summary={project.data.summary}
   links={project.data.links}
+  ogImage={`/og/projects/${project.id}.png`}
 >
   <Content />
 </ProjectLayout>

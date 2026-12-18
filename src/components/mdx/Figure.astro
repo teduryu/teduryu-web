@@ -1,0 +1,48 @@
+---
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: string | ImageMetadata;
+  alt: string;
+  caption?: string;
+}
+
+const { src, alt, caption } = Astro.props;
+const resolvedSrc = typeof src === 'string' ? src : src.src;
+const width = typeof src === 'string' ? undefined : src.width;
+const height = typeof src === 'string' ? undefined : src.height;
+---
+
+<figure class="mdx-figure">
+  <div class="figure-frame">
+    <img src={resolvedSrc} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+  </div>
+  {caption && <figcaption class="figure-caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  .mdx-figure {
+    margin-block: 1.75em;
+  }
+
+  .figure-frame {
+    background-color: var(--bg-subtle);
+    border-radius: 8px;
+    padding: clamp(0.85rem, 2.5vw, 1.5rem);
+    display: flex;
+    justify-content: center;
+  }
+
+  .figure-frame img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+
+  .figure-caption {
+    margin-top: 0.55rem;
+    font-size: 0.82rem;
+    color: var(--fg-muted);
+    line-height: 1.55;
+  }
+</style>
