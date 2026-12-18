@@ -53,7 +53,7 @@ Node.js 22 LTS と `pnpm` を使用（`npm` / `yarn` 禁止）。Lint / Format �
 ## 4. 非自明な責務境界と機密ガードレール
 
 - `content/posts/YYYY-MM-DD-slug/index.mdx` は `generateId` で日付を剥がし `/writing/slug` とする。公開予定の記事 PR は `draft: false` で作成し、プレビュー確認後にマージ公開する（`draft: true` は未完成の仕掛かり記事専用）。
-- `src/config/site.ts` が URL（`SITE_URL`）・名義・所属・外部リンクの単一ソース。コンポーネントや記事に本名・ドメイン・個人連絡先を直書きしない。
+- `src/config/site.ts` が URL（`SITE_URL`）・名義・所属・連絡用メールアドレス（`contact.email`）・外部リンクの単一ソース。コンポーネントや記事に本名・ドメイン・個人連絡先を直書きしない（掲載する連絡先は `contact.email` の 1 件だけ）。
 - `visibility: 'private'` のプロジェクト紹介には、**機密実装・API キー・内部エンドポイント・未公開顧客情報・学内限定 URL** を絶対に記載しない（詳細は `docs/EDITORIAL.md`）。
 - `src/lib/` は純粋関数のみとし、対応するテストを `tests/unit/` に書く。
 
