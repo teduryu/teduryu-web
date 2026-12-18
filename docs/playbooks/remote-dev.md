@@ -1,4 +1,4 @@
-# リモート開発標準ループ（Gemini Task × gh）
+# リモート開発標準ループ（クラウドエージェント × gh）
 
 1. `gh repo clone teduryu/teduryu-web -- --depth=50`
 2. `cd teduryu-web && bash scripts/bootstrap.sh && bash scripts/context-snapshot.sh`

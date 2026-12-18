@@ -1,6 +1,8 @@
-# teduryu-web — Architecture & Reference Specification (v6 / Final)
+# teduryu-web — Architecture & Reference Specification (v6)
 
-`teduryu` の個人ホームページ（ポートフォリオ × 技術ブログ・メモのハイブリッドサイト）の確定設計仕様書。本リポジトリは非公開（Private / All Rights Reserved）で運用しつつ、**2026年末時点における Web 標準・完全 Zero-Runtime-JS・エッジ配信・型安全・Gemini Task × GitHub CLI（`gh`）によるリモート AI 駆動開発のモデルケース（リファレンス・アーキテクチャ）**として他プロジェクトにも横展開できる水準を目指して設計する。
+`teduryu` の個人ホームページ（ポートフォリオ × 技術ブログ・メモのハイブリッドサイト）の設計仕様書。本リポジトリは非公開（Private / All Rights Reserved）で運用しつつ、**2026年末時点における Web 標準・完全 Zero-Runtime-JS・エッジ配信・型安全・使い捨てのクラウド環境で動く AI エージェント × GitHub CLI（`gh`）によるリモート AI 駆動開発のモデルケース（リファレンス・アーキテクチャ）**として他プロジェクトにも横展開できる水準を目指して設計する。
+
+> 本書は「確定仕様」ではなく、実装に合わせて更新する文書である。本書と実装・テストが食い違う場合は**実装とテストを正**とし、本書を直す PR を出す（ADR 0002）。機械で検証できる約束はテスト（`tests/`）に移していく。
 
 ## 1. コンセプトと設計原則
 
@@ -34,7 +36,7 @@
 3. **Build-Time Heavy, Edge-Time Light**
    シンタックスハイライト、数式組版、OGP 画像生成、RSS、`llms.txt` 生成はすべてビルド時に完結させる。エッジからは最小サイズの静的 HTML / CSS / SVG のみを配信する。
 4. **Content Portability & Tool-Agnostic AI Harness**
-   すべての記事とプロジェクト記録は画像と同居（Colocation）した純粋な Markdown / MDX として `content/` 配下に独立させる。開発と記事執筆の双方を **Gemini Task（エフェメラル Linux VM）＋ `gh` CLI** で継続運用する前提のもと、無料枠の決定論的 CI とリポジトリ完結型の 3 層ハーネスで品質を維持する。
+   すべての記事とプロジェクト記録は画像と同居（Colocation）した純粋な Markdown / MDX として `content/` 配下に独立させる。開発と記事執筆の双方を **使い捨てのクラウド環境（エフェメラル Linux VM）で動く AI エージェント ＋ `gh` CLI** で継続運用する前提のもと、無料枠の決定論的 CI とリポジトリ完結型の 3 層ハーネスで品質を維持する。
 
 ## 2. 情報設計（IA）と 2 階層ルーティング
 
@@ -59,18 +61,18 @@
 
 ## 3. 技術スタックと選定理由
 
-| レイヤー         | 選定技術                                                                           | 選定理由                                                                                                          |
-| :--------------- | :--------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
-| フレームワーク   | **Astro v6**（Vite 7、`output: 'static'`）                                         | Zero-JS デフォルト、Content Layer API、Built-in CSP、将来の Live Content Collections 拡張性                       |
-| ランタイム / PM  | **Node.js 22 LTS** + **pnpm**（`packageManager` 固定）                             | Astro v6 の必須要件（Node 22.12+）。クラウド VM ごとの環境ブレを `.node-version` と `--frozen-lockfile` で排除    |
-| スタイリング     | **Modern Vanilla CSS** + **Astro Scoped CSS** + **システムフォント**               | 外部フレームワーク・Web フォント非依存。`@layer`・ライト専用 OKLCH・Anchor Positioning・`:has()` を標準仕様で活用 |
-| 遷移・先読み     | **Cross-Document View Transitions** + **Speculation Rules**                        | JS ルーター（`<ClientRouter />`）を排除し、純粋な MPA のまま高速・滑らかな遷移を実現                              |
-| コンテンツ表現   | **MDX** / **Expressive Code (Shiki)** / **KaTeX** / **静的SVG** / **BudouX**       | 完全ビルド時静的レンダリング。Chromium 依存を避けて静的 SVG を採用し、OGP の日本語改行品質を BudouX で担保        |
-| インフラ         | **Cloudflare Workers + Static Assets**（`wrangler.jsonc`）                         | 初期は完全静的アセット配信のみ（アダプタ不要・無料・最速）。PR ごとにプレビュー URL を発行（`noindex` 付与）      |
-| Lint / Format    | **Biome v2.6** 一本化（`biome.jsonc`）                                             | 依存最小を貫き単一 Rust バイナリへ統一。`.astro` は `overrides` で実験的対応の誤検知を回避                        |
-| 型検査           | **TypeScript (`strictest`)** + **`astro check`**                                   | `noUncheckedIndexedAccess` を含む厳格な型安全性と `.astro` テンプレート検証                                       |
-| テスト・監査     | **Vitest**（単体・設計・記事・ビルド後監査）+ **Playwright**（CI 専用 E2E / a11y） | VM 内の高速検証（`pnpm verify`）と CI 上のブラウザ検証（E2E・axe・横溢れ検知）を責務分離                          |
-| リモート開発基盤 | **Gemini Task** + **GitHub CLI (`gh`)** + **Lefthook**                             | 無料枠の決定論的 CI に徹し、AI の独立セカンドオピニオン監査は必要なときだけ別 Gemini Task で実施                  |
+| レイヤー         | 選定技術                                                                               | 選定理由                                                                                                          |
+| :--------------- | :------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
+| フレームワーク   | **Astro v6**（Vite 7、`output: 'static'`）                                             | Zero-JS デフォルト、Content Layer API、Built-in CSP、将来の Live Content Collections 拡張性                       |
+| ランタイム / PM  | **Node.js 22 LTS** + **pnpm**（`packageManager` 固定）                                 | Astro v6 の必須要件（Node 22.12+）。クラウド VM ごとの環境ブレを `.node-version` と `--frozen-lockfile` で排除    |
+| スタイリング     | **Modern Vanilla CSS** + **Astro Scoped CSS** + **システムフォント**                   | 外部フレームワーク・Web フォント非依存。`@layer`・ライト専用 OKLCH・Anchor Positioning・`:has()` を標準仕様で活用 |
+| 遷移・先読み     | **Cross-Document View Transitions** + **Speculation Rules**                            | JS ルーター（`<ClientRouter />`）を排除し、純粋な MPA のまま高速・滑らかな遷移を実現                              |
+| コンテンツ表現   | **MDX** / **Expressive Code (Shiki)** / **KaTeX** / **静的SVG** / **BudouX**           | 完全ビルド時静的レンダリング。Chromium 依存を避けて静的 SVG を採用し、OGP の日本語改行品質を BudouX で担保        |
+| インフラ         | **Cloudflare Workers + Static Assets**（`wrangler.jsonc`）                             | 初期は完全静的アセット配信のみ（アダプタ不要・無料・最速）。PR ごとにプレビュー URL を発行（`noindex` 付与）      |
+| Lint / Format    | **Biome v2.6** 一本化（`biome.jsonc`）                                                 | 依存最小を貫き単一 Rust バイナリへ統一。`.astro` は `overrides` で実験的対応の誤検知を回避                        |
+| 型検査           | **TypeScript (`strictest`)** + **`astro check`**                                       | `noUncheckedIndexedAccess` を含む厳格な型安全性と `.astro` テンプレート検証                                       |
+| テスト・監査     | **Vitest**（単体・設計・記事・ビルド後監査）+ **Playwright**（CI 専用 E2E / a11y）     | VM 内の高速検証（`pnpm verify`）と CI 上のブラウザ検証（E2E・axe・横溢れ検知）を責務分離                          |
+| リモート開発基盤 | **クラウド AI エージェント**（特定ツール非依存）+ **GitHub CLI (`gh`)** + **Lefthook** | 無料枠の決定論的 CI に徹し、AI の独立セカンドオピニオン監査は必要なときだけ別セッションで実施                     |
 
 ## 4. ディレクトリ構成と責務境界
 
@@ -95,16 +97,15 @@
 │   ├── adr/                      # 軽量 Architecture Decision Records（セッション横断の設計記憶）
 │   │   └── 0001-light-only-zero-js.md
 │   └── playbooks/                # Progressive Disclosure 用オンデマンド手順書（ツール非依存）
-│       ├── remote-dev.md         # Gemini Task × gh CLI 標準開発ループ
+│       ├── remote-dev.md         # クラウドエージェント × gh CLI 標準開発ループ
 │       ├── new-post.md           # 記事作成手順
 │       ├── new-project.md        # プロジェクト記録作成手順
-│       ├── review-pr.md          # 独立 Gemini Task によるセカンドオピニオン PR 監査手順
+│       ├── review-pr.md          # 独立セッションによるセカンドオピニオン PR 監査手順
 │       └── audit-site.md         # 定期的な設計・記事品質監査手順
 ├── public/
 │   ├── _headers                  # Cloudflare Workers 静的配信用セキュリティ・キャッシュヘッダ
 │   ├── robots.txt
 │   ├── favicon.svg
-│   └── og-default.png            # OGP 生成対象外ページのフォールバック画像
 ├── scripts/
 │   ├── bootstrap.sh              # VM クローン直後の冪等セットアップ（Node確認・corepack・依存導入・lefthook）
 │   └── context-snapshot.sh       # 既存記事・タグ（YAML完全パース）・直近コミット・Issue/PR を一括取得
@@ -112,13 +113,12 @@
 │   ├── assets/
 │   │   └── fonts/                # OGP 生成専用（Satori 用 TTF/OTF サブセット）
 │   ├── components/
-│   │   ├── layout/               # Header, Footer, PageShell
 │   │   ├── ui/                   # Breadcrumb, ProjectRow, PostRow, TagBar
 │   │   └── mdx/                  # Callout, Figure, Footnote
 │   ├── config/
 │   │   └── site.ts               # サイトURL・名義・所属・外部リンクの単一ソース
 │   ├── layouts/
-│   │   ├── BaseLayout.astro      # head, SEO/JSON-LD, Speculation Rules（テーマJS・Webフォントなし）
+│   │   ├── BaseLayout.astro      # head, ヘッダー・フッター, SEO/JSON-LD, Speculation Rules（テーマJS・Webフォントなし）
 │   │   ├── PostLayout.astro      # パンくず・記事本文・末尾戻り導線
 │   │   └── ProjectLayout.astro   # パンくず・ケーススタディ本文・末尾戻り導線
 │   ├── lib/                      # 純粋関数（Vitest 対象）
@@ -170,8 +170,9 @@
 `src/content.config.ts` で Astro v6 の `glob()` ローダーと Zod スキーマを用い、ビルド時にメタデータの欠落・型不整合を遮断する。ディレクトリ名の日付プレフィックス（`YYYY-MM-DD-`）は `generateId` で剥がし、URL をクリーンな `/writing/[slug]` に正規化する。`publishedAt` は並び替え順と RSS 生成のためだけに保持し、UI には表示しない（`updatedAt` は持たない）。
 
 ```ts
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 const posts = defineCollection({
   loader: glob({
@@ -205,9 +206,9 @@ const projects = defineCollection({
     order: z.number().int().default(100),
     links: z
       .object({
-        repo: z.string().url().optional(),
-        demo: z.string().url().optional(),
-        website: z.string().url().optional(),
+        repo: z.url().optional(),
+        demo: z.url().optional(),
+        website: z.url().optional(),
       })
       .default({}),
   }),
@@ -341,7 +342,7 @@ Phase 1〜3 は完全静的サイト（`output: 'static'`）として `@astrojs/
 
 ### 8.3 標準スクリプトと品質ゲート（VM 内検証 vs. CI 検証の責務分離）
 
-Gemini Task のエフェメラル VM 内ではブラウザ導入を省いて高速・確実に検証し、Playwright E2E / アクセシビリティ検証はキャッシュ済みの GitHub Actions CI に集約する。
+クラウドエージェントのエフェメラル VM 内ではブラウザ導入を省いて高速・確実に検証し、Playwright E2E / アクセシビリティ検証はキャッシュ済みの GitHub Actions CI に集約する。
 
 | スクリプト            | 実体コマンド                                                                         | 実行場所・タイミング                                                                 |
 | :-------------------- | :----------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------- |
@@ -358,22 +359,22 @@ Gemini Task のエフェメラル VM 内ではブラウザ導入を省いて高�
   - `ci.yml`：全 PR で `pnpm verify`（CI Secret `DENYLIST_PATTERNS` による機密ワード検査を含む）→ 保護ファイル変更アラート → `pnpm test:e2e`（2 階層遷移・CSS `:has()` フィルタ・静的タグ・Popover 脚注・横スクロール溢れ検知・`@axe-core/playwright` WCAG 違反 0、壊れやすいピクセル完全一致スナップショットは持たない）を実行。
   - `deploy.yml`：単独では動かず、`ci.yml` の検査ジョブが**すべて成功した後にだけ** `ci.yml` から呼ばれる（`workflow_call`）。検査に通った `dist/` をそのまま受け取り、作り直さない。PR 時は `dist/_headers` に `X-Robots-Tag: noindex` を追記した上で `wrangler versions upload` でプレビュー URL を発行・PR コメント投稿、`main` マージ時に `wrangler deploy` で本番自動デプロイ。
 
-## 9. AI ハーネス設計（Gemini Task × `gh` CLI ネイティブ構成）
+## 9. AI ハーネス設計（クラウドエージェント × `gh` CLI ネイティブ構成）
 
-本リポジトリは「サイト開発から記事執筆まですべて Gemini Task と GitHub CLI（`gh`）でリモート運用する」ことを前提とし、特定ローカルツールや有料 CI API に依存しない **リポジトリ完結型の 3 層ハーネス** を採用する。
+本リポジトリは「サイト開発から記事執筆まですべてクラウド環境の AI エージェントと GitHub CLI（`gh`）でリモート運用する」ことを前提とし（使うツールは Claude Code・Antigravity など入れ替わり得る）、特定ローカルツールや有料 CI API に依存しない **リポジトリ完結型の 3 層ハーネス** を採用する。
 
 ### 9.1 Information Layer（Progressive Disclosure とセッション横断記憶）
 
 - **常時読込の最小化（200 行以内）**：`AGENTS.md` にはコードから推測できない制約・コマンド・ポインタのみを記載する。
 - **ツール非依存の Playbooks（`docs/playbooks/`）**：`remote-dev.md`・`new-post.md`・`new-project.md`・`review-pr.md`・`audit-site.md` に手順を分離し、該当タスク時のみ読み込む。
 - **動的コンテキストの一括取得（`scripts/context-snapshot.sh`）**：1 コマンドで直近コミット、既存記事・プロジェクト・YAML パース済みタグ一覧、オープン中の Issue / PR（`gh`）を取得する。
-- **セッション横断の記憶媒体**：クラウド VM はタスク終了で破棄されるため、継続的な課題・判断・作業中状態はすべて **GitHub Issue / PR / `docs/adr/`** に残す。並列作業は **「1 Gemini Task ＝ 1 ブランチ ＝ 1 PR」** で分離する。
+- **セッション横断の記憶媒体**：クラウド VM はタスク終了で破棄されるため、継続的な課題・判断・作業中状態はすべて **GitHub Issue / PR / `docs/adr/`** に残す。並列作業は **「1 タスク ＝ 1 ブランチ ＝ 1 PR」** で分離する。
 
 ### 9.2 Execution Layer（決定論的ゲートとリモート安全装置）
 
 - **冪等ブートストラップ（`scripts/bootstrap.sh`）**：`gh repo clone`（`--depth=50`）直後に Node 22 確認・`pnpm` 準備（`corepack` フォールバック含む）・`pnpm install --frozen-lockfile`・`lefthook install` を 1 コマンドで完了させる。
 - **Lefthook + 単一ゲート `pnpm verify`**：`git commit` / `git push` 時に `lefthook.yml` が必ず発火し、PR 作成前に `pnpm verify` でビルド後テストまで一括検証する。
-- **リモート操作の絶対禁止事項（Branch Protection 連動）**：`main` ブランチ保護を有効化し、AI エージェントによる `main` への直プッシュ、`--force`、自己マージ（`gh pr merge`）、手動 `wrangler deploy`、`--no-verify` を禁止する。
+- **リモート操作の絶対禁止事項（ブランチ保護なしが前提）**：無料プランの非公開リポジトリでは `main` のブランチ保護・ルールセットが使えないため、保護設定には頼らない（ADR 0002）。AI エージェントによる `main` への直プッシュ、`--force`、自己マージ（`gh pr merge`）、手動 `wrangler deploy`、`--no-verify` はエージェントの規律として禁止する。機械的な守りは「マージの手前」ではなく「公開の手前」に置き、`main` が壊れても CI が通らない限り本番に出ない（`deploy.yml` は `ci.yml` の成功後にだけ動く）。
 
 ### 9.3 Feedback Layer（審美眼のテストコード化とオンデマンド独立監査）
 
@@ -381,12 +382,12 @@ Gemini Task のエフェメラル VM 内ではブラウザ導入を省いて高�
   - `tests/unit/architecture.test.ts`：禁止依存、CSS / `<style>` ブロック内のライト専用・OKLCH 規約、`About`/検索/解析の非混入、`og` の `prerender = true`、`public/_headers` の必須セキュリティヘッダを検証。
   - `tests/unit/content-audit.test.ts`：ディレクトリ命名（`YYYY-MM-DD-slug`）、見出し階層、MDX 画像の非空 `alt` と同ディレクトリ実在確認、`math: true` の厳密整合、AI 定型句、シークレット形式、および CI Secret（`DENYLIST_PATTERNS`）による非公開ワード検査を実行。
   - `tests/postbuild/dist-audit.test.ts`：ビルド後の `dist/` を走査し、通常ページの **0 KB JS**・コード記事ページの Expressive Code 上限・必須生成物（`index.html`, `404.html`, `rss.xml`, `llms.txt`）を検証。
-- **オンデマンド独立監査**：重要な設計変更や公開前記事でセカンドオピニオンが欲しいときは、執筆・実装セッションとは別の Gemini Task で `docs/playbooks/review-pr.md` を実行し、`gh pr diff` を客観監査させる（Actions 側の LLM 課金ゼロ）。
+- **オンデマンド独立監査**：重要な設計変更や公開前記事でセカンドオピニオンが欲しいときは、執筆・実装セッションとは別のエージェントセッションで `docs/playbooks/review-pr.md` を実行し、`gh pr diff` を客観監査させる（Actions 側の LLM 課金ゼロ）。
 
 ## 10. 実装ロードマップ
 
-| フェーズ                                    | スコープ                                                                                                                                                                                                                                                                                                         | 完了条件                                                                                                                                                            |
-| :------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Phase 1: 基盤＆リモート AI ハーネス構築** | Private リポジトリ作成、Branch Protection・GitHub Secrets 設定、Astro v6 (`output: 'static'`)、Biome (`overrides` 含む)、Lefthook、`scripts/`、Vitest（`unit` + `postbuild`）、Playwright、`wrangler.jsonc`、`public/_headers`、`docs/`（`EDITORIAL.md`, `playbooks/`, `adr/`）、CI/CD（`ci.yml`, `deploy.yml`） | 空のベースレイアウトと `404.astro` が PR 経由でプレビュー発行（`noindex` 付き）→マージで `*.workers.dev` に自動デプロイされ、`pnpm verify` と全 CI ゲートが緑になる |
-| **Phase 2: デザイン＆コアページ**           | ライト専用 OKLCH トークン、システムフォント、2 階層ナビ、Top / Projects（`:has()` フィルタ）/ Writing（静的タグページ）、View Transitions                                                                                                                                                                        | プロトタイプ準拠のミニマム UI、axe 違反 0、横溢れ 0、非対応ブラウザでの劣化挙動、Lighthouse 全項目 98〜100 を確認                                                   |
-| **Phase 3: ブログ拡張＆初回コンテンツ**     | MDX コンポーネント、Expressive Code、KaTeX、Satori + BudouX OGP（TTF フォント）、RSS、`llms.txt`、`docs/playbooks/` 経由での初回プロジェクト・記事 PR 投入                                                                                                                                                       | すべてのモデルケース要件と Gemini Task × `gh` リモート運用ループが稼働した状態で初回公開を完了                                                                      |
+| フェーズ                                    | スコープ                                                                                                                                                                                                                                                                                      | 完了条件                                                                                                                                                            |
+| :------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Phase 1: 基盤＆リモート AI ハーネス構築** | Private リポジトリ作成、GitHub Secrets 設定、Astro v6 (`output: 'static'`)、Biome (`overrides` 含む)、Lefthook、`scripts/`、Vitest（`unit` + `postbuild`）、Playwright、`wrangler.jsonc`、`public/_headers`、`docs/`（`EDITORIAL.md`, `playbooks/`, `adr/`）、CI/CD（`ci.yml`, `deploy.yml`） | 空のベースレイアウトと `404.astro` が PR 経由でプレビュー発行（`noindex` 付き）→マージで `*.workers.dev` に自動デプロイされ、`pnpm verify` と全 CI ゲートが緑になる |
+| **Phase 2: デザイン＆コアページ**           | ライト専用 OKLCH トークン、システムフォント、2 階層ナビ、Top / Projects（`:has()` フィルタ）/ Writing（静的タグページ）、View Transitions                                                                                                                                                     | プロトタイプ準拠のミニマム UI、axe 違反 0、横溢れ 0、非対応ブラウザでの劣化挙動、Lighthouse 全項目 98〜100 を確認                                                   |
+| **Phase 3: ブログ拡張＆初回コンテンツ**     | MDX コンポーネント、Expressive Code、KaTeX、Satori + BudouX OGP（TTF フォント）、RSS、`llms.txt`、`docs/playbooks/` 経由での初回プロジェクト・記事 PR 投入                                                                                                                                    | すべてのモデルケース要件とクラウドエージェント × `gh` リモート運用ループが稼働した状態で初回公開を完了                                                              |

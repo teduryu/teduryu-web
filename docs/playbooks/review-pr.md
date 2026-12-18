@@ -1,6 +1,6 @@
-# 独立 PR 監査 Playbook（別 Gemini Task 用）
+# 独立 PR 監査 Playbook（別セッション用）
 
-執筆・実装したセッションとは独立した Gemini Task から実行し、バイアスのない監査を行う。
+執筆・実装したセッションとは独立したエージェントセッションから実行し、バイアスのない監査を行う。
 
 1. `gh pr view <PR_NUMBER>` と `gh pr diff <PR_NUMBER>` で対象差分を取得する。
 2. `AGENTS.md`・`ARCHITECTURE.md`・`docs/EDITORIAL.md` と照合し、以下を点検する:
