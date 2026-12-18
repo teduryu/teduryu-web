@@ -1,9 +1,20 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const DIST_DIR = path.join(process.cwd(), 'dist');
 const MAX_CODE_PAGE_JS_BYTES = 5 * 1024;
+const CSP_META = /<meta\b[^>]*http-equiv="content-security-policy"[^>]*content="([^"]*)"/i;
+const SPECULATION_RULES = /<script\b[^>]*type="speculationrules"[^>]*>([\s\S]*?)<\/script>/gi;
+
+function decodeEntities(text: string): string {
+  return text.replaceAll('&#39;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&');
+}
+
+function sha256Base64(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('base64');
+}
 
 function walk(dir: string, exts: string[]): string[] {
   const results: string[] = [];
@@ -64,6 +75,17 @@ describe('Post-Build dist/ Audit', () => {
       const html = fs.readFileSync(file, 'utf8');
       for (const [tag] of html.matchAll(/<pre\b[^>]*>/gi)) {
         expect(tag, `<pre> without tabindex="0" in ${file}`).toMatch(/\btabindex=["']?0["']?/i);
+      }
+    }
+  });
+
+  it('インラインの speculationrules が meta CSP のハッシュで許可されている', () => {
+    for (const file of walk(DIST_DIR, ['.html'])) {
+      const html = fs.readFileSync(file, 'utf8');
+      const csp = decodeEntities(html.match(CSP_META)?.[1] ?? '');
+      for (const [, body] of html.matchAll(SPECULATION_RULES)) {
+        const allowed = `'sha256-${sha256Base64(body ?? '')}'`;
+        expect(csp, `speculationrules not allowed by CSP in ${file}`).toContain(allowed);
       }
     }
   });
