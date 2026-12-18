@@ -7,12 +7,32 @@ import remarkMath from 'remark-math';
 
 const siteUrl = process.env.SITE_URL ?? 'https://teduryu-web.noyu.workers.dev';
 
+/**
+ * 横スクロールするコードブロックをキーボードで操作できるようにする。
+ * Expressive Code の <pre> に tabindex="0" を付ける（axe: scrollable-region-focusable）。
+ */
+const focusableCodeBlocks = {
+  name: 'focusable-code-blocks',
+  hooks: {
+    postprocessRenderedBlock: ({ renderData }) => {
+      const visit = (node) => {
+        if (node.type === 'element' && node.tagName === 'pre') {
+          node.properties = { ...node.properties, tabIndex: 0 };
+        }
+        for (const child of node.children ?? []) visit(child);
+      };
+      visit(renderData.blockAst);
+    },
+  },
+};
+
 export default defineConfig({
   site: siteUrl,
   output: 'static',
   integrations: [
     expressiveCode({
       themes: ['github-light'],
+      plugins: [focusableCodeBlocks],
       useDarkModeMediaQuery: false,
       styleOverrides: {
         borderRadius: '6px',
