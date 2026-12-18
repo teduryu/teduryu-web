@@ -66,8 +66,8 @@ AI が自律的に記事やプロジェクト記録を生成する際、以下�
 
 ## 6. 執筆から公開までの標準リモートワークフロー（シンプル PR 型）
 
-1. Gemini Task で `gh repo clone` → `bash scripts/bootstrap.sh` → `bash scripts/context-snapshot.sh` を実行し、既存記事・タグ・ブランチ状況を把握する。
+1. クラウドエージェントで `gh repo clone` → `bash scripts/bootstrap.sh` → `bash scripts/context-snapshot.sh` を実行し、既存記事・タグ・ブランチ状況を把握する。
 2. `docs/playbooks/new-post.md`（または `new-project.md`）に従い、`post/<slug>`（または `project/<slug>`）ブランチを切って **`draft: false`** で記事を作成する（未完成の下書きを保存する場合のみ `draft: true`）。
 3. VM 内で `pnpm verify`（`content-audit.test.ts` と `dist-audit.test.ts` を含む）をすべて通す。
 4. `gh pr create` で PR を作成し、`ci.yml` の通過と Cloudflare Workers プレビュー URL（`noindex` 付き）の生成を確認する。
-5. 必要に応じ別 Gemini Task（`docs/playbooks/review-pr.md`）で独立監査を行い、人間がプレビュー URL を確認して `main` へマージ・即本番公開する。
+5. 必要に応じ別セッション（`docs/playbooks/review-pr.md`）で独立監査を行い、人間がプレビュー URL を確認して `main` へマージ・即本番公開する。
