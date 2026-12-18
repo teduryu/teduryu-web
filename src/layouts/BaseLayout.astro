@@ -1,0 +1,115 @@
+---
+import '../styles/main.css';
+import { SITE } from '../config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const { title, description = SITE.description, noindex = false } = Astro.props;
+const pageTitle = title ? `${title} — ${SITE.title}` : SITE.title;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? SITE.url).toString();
+const speculationRules = JSON.stringify({
+  prerender: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }],
+});
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href={SITE.links.rss} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <script type="speculationrules" is:inline set:html={speculationRules} />
+  </head>
+  <body>
+    <header class="site-header shell">
+      <a class="brand" href="/">{SITE.handle}</a>
+      <nav aria-label="主要ナビゲーション" class="site-nav">
+        <a href="/projects">Projects</a>
+        <a href="/writing">Writing</a>
+      </nav>
+    </header>
+    <main class="shell site-main">
+      <slot />
+    </main>
+    <footer class="shell site-footer">
+      <p class="copyright">© {SITE.handle}</p>
+      <div class="footer-links">
+        <a href={SITE.links.github} rel="noopener noreferrer">GitHub</a>
+        <a href={SITE.links.ryvekt} rel="noopener noreferrer">RYVEKT</a>
+        <a href={SITE.links.rss}>RSS</a>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-block: 2rem 1.5rem;
+  }
+
+  .brand {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .site-nav {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.9375rem;
+    color: var(--fg-secondary);
+  }
+
+  .site-nav a {
+    text-decoration: none;
+  }
+
+  .site-nav a:hover {
+    color: var(--fg-primary);
+  }
+
+  .site-main {
+    flex: 1;
+    padding-block: 2.5rem 4rem;
+  }
+
+  .site-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 1.75rem 2.5rem;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.875rem;
+    color: var(--fg-muted);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  .footer-links a {
+    text-decoration: none;
+  }
+
+  .footer-links a:hover {
+    color: var(--fg-primary);
+  }
+</style>

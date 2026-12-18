@@ -1,0 +1,30 @@
+@layer prose {
+  .prose {
+    max-width: var(--measure-prose);
+    color: var(--fg-primary);
+  }
+
+  .prose > * + * {
+    margin-top: 1.25em;
+  }
+
+  .prose h2 {
+    margin-top: 2.5em;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .prose h3 {
+    margin-top: 1.75em;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .prose code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background-color: var(--bg-subtle);
+    padding: 0.12em 0.35em;
+    border-radius: 4px;
+  }
+}

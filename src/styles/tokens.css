@@ -1,0 +1,31 @@
+@layer tokens {
+  :root {
+    color-scheme: light;
+
+    /* Typography (System Font Stack) */
+    --font-sans:
+      -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+      "Yu Gothic UI", "BIZ UDPGothic", Meiryo, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+    /* Surfaces */
+    --bg-canvas: oklch(0.995 0.001 260);
+    --bg-subtle: oklch(0.962 0.003 260);
+    --bg-elevated: oklch(1 0 0);
+
+    /* Ink */
+    --fg-primary: oklch(0.16 0.005 260);
+    --fg-secondary: oklch(0.37 0.006 260);
+    --fg-muted: oklch(0.51 0.006 260);
+
+    /* Hairlines & Accent */
+    --border-subtle: oklch(0.93 0.003 260);
+    --border-strong: oklch(0.76 0.006 260);
+    --accent: oklch(0.44 0.12 255);
+
+    /* Measure & Rhythm */
+    --measure-layout: 44rem;
+    --measure-prose: 62ch;
+    --gutter: clamp(1.25rem, 5vw, 2.5rem);
+  }
+}

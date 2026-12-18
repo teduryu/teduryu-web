@@ -1,0 +1,45 @@
+@layer base {
+  body {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-canvas);
+    color: var(--fg-primary);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.75;
+    font-kerning: normal;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--fg-primary);
+    line-height: 1.35;
+    text-wrap: balance;
+    font-feature-settings: "palt";
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .shell {
+    width: min(100%, var(--measure-layout));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+}

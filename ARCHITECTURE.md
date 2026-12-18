@@ -1,0 +1,392 @@
+# teduryu-web — Architecture & Reference Specification (v6 / Final)
+
+`teduryu` の個人ホームページ（ポートフォリオ × 技術ブログ・メモのハイブリッドサイト）の確定設計仕様書。本リポジトリは非公開（Private / All Rights Reserved）で運用しつつ、**2026年末時点における Web 標準・完全 Zero-Runtime-JS・エッジ配信・型安全・Gemini Task × GitHub CLI（`gh`）によるリモート AI 駆動開発のモデルケース（リファレンス・アーキテクチャ）**として他プロジェクトにも横展開できる水準を目指して設計する。
+
+## 1. コンセプトと設計原則
+
+### 1.1 サイトの立ち位置とトーン
+
+- **立ち位置**：対外的なポートフォリオ（インターン・共同開発・実績紹介）と、自由気ままに技術記事・メモを蓄積する個人基地のハイブリッド。
+- **名義・所属ポリシー**：
+  - 基本名義は `teduryu` とし、所属（東京科学大学 環境・社会理工学院）および `RYVEKT` での活動を明記する。
+  - 本名の掲載は `src/config/site.ts` の単一設定で切り替え可能な構造とし、初期公開時は `teduryu` 名義で運用する。
+- **ドメイン・公開・権利**：
+  - 当面は Cloudflare の `*.workers.dev` で公開し、`SITE_URL`（環境変数＋`src/config/site.ts`）の差し替えのみで将来的に独自ドメインへ移行できる設計とする。
+  - リポジトリは **Private**、コード・記事・画像を含め **All Rights Reserved** とする。
+- **言語・プライバシー・連絡手段**：
+  - 言語は**日本語のみ**（ナビや見出しに簡潔な英語を併用可）。
+  - **完全ゼロトラッキング**（アクセス解析スクリプト・Cookie は一切導入しない）。
+  - 連絡手段はフッターの外部リンク（`GitHub` / `RYVEKT`）のみとし、問い合わせフォームやバックエンド API を持たない完全静的構成を維持する。
+
+### 1.2 UI / UX の基本哲学（プロトタイプ検証済み）
+
+- **ライトテーマ専用**：ダークモードおよびテーマ切替 UI は設けず、単一の洗練されたライトパレット（OKLCH）を磨き上げる。
+- **情報の徹底的な引き算**：キャッチフレーズ、ブログの公開日付・更新日付表示（`publishedAt` のみ並び替え・RSS 用の内部メタデータとして保持、`updatedAt` は持たない）、読了時間、`Article`/`Note` 種別ラベル、プロジェクト一覧のメタ列、ステータスドット、枠付きバッジなどのテックブログ的装飾をすべて排除する。
+- **余白・軸・適度な罫線**：セクション間は罫線ではなく余白で区切る。ヘッダーの貫通下線やリスト外枠線を排し、左右の垂直軸を本文カラムと 1px 単位で揃える。罫線はリスト項目同士のあいだ（極薄）とフッター境界など最小限に留める。
+- **迷いのない UX（明快なアフォーダンス）**：情報量はミニマムに保ちつつ、リスト行のホバー面と右端の `→`、現在地を示すナビの下線、詳細ページのパンくず＋末尾の戻り導線により、操作上の迷いをゼロにする。
+
+### 1.3 4つの技術的理想（Core Principles）
+
+1. **True Zero-Runtime-JS & Zero Web-Font Overhead**
+   通常閲覧時のクライアント JS は **完全 0 KB**（コードブロックのコピー処理のみ例外）、本文フォントは **OS 標準システムフォント** を採用して外部フォント通信もゼロに抑える。インタラクションはすべて HTML / CSS 標準（View Transitions、Popover API、Anchor Positioning、`<details>`、CSS `:has()`）で完結させる。
+2. **Zero-Abstraction CSS**
+   Tailwind CSS 等の外部 CSS フレームワークに依存せず、Cascade Layers・Nesting・OKLCH といった Web 標準 CSS と Astro の Scoped CSS のみで長寿命なスタイル基盤を構築する。
+3. **Build-Time Heavy, Edge-Time Light**
+   シンタックスハイライト、数式組版、OGP 画像生成、RSS、`llms.txt` 生成はすべてビルド時に完結させる。エッジからは最小サイズの静的 HTML / CSS / SVG のみを配信する。
+4. **Content Portability & Tool-Agnostic AI Harness**
+   すべての記事とプロジェクト記録は画像と同居（Colocation）した純粋な Markdown / MDX として `content/` 配下に独立させる。開発と記事執筆の双方を **Gemini Task（エフェメラル Linux VM）＋ `gh` CLI** で継続運用する前提のもと、無料枠の決定論的 CI とリポジトリ完結型の 3 層ハーネスで品質を維持する。
+
+## 2. 情報設計（IA）と 2 階層ルーティング
+
+重複導線と中身の薄い独立ページ（`About`）を廃し、**「トップ → 一覧 → 詳細」の明快な 2 階層構造**に一本化する。
+
+- **ヘッダー**：左に `teduryu`（トップへ戻る）、右に `Projects` と `Writing` のみ（ユーティリティボタンなし）。
+- **フッター**：左に `© teduryu`、右に `GitHub` / `RYVEKT` / `RSS` を集約。
+
+| パス                  | 役割             | レンダリング | 備考                                                                                                      |
+| :-------------------- | :--------------- | :----------- | :-------------------------------------------------------------------------------------------------------- |
+| `/`                   | トップページ     | Static       | `teduryu` 見出し＋簡潔なプロフィール（キャッチフレーズなし）、主要 Projects（抜粋）、最新 Writing（抜粋） |
+| `/projects`           | プロジェクト一覧 | Static       | `すべて` / `個人開発` / `RYVEKT` を CSS `:has()` で即時絞り込み                                           |
+| `/projects/[slug]`    | プロジェクト詳細 | Static       | パンくず（`Projects / タイトル`）、背景・課題・静的 SVG 図解・補足 `<details>`、末尾に一覧戻り            |
+| `/writing`            | 記事・メモ一覧   | Static       | 日付・読了時間なしの純粋なタイトル＋要約リスト、タグ絞り込みリンク                                        |
+| `/writing/tags/[tag]` | タグ別一覧       | Static       | 静的ルート分割によるタグ絞り込み（Zero-JS・URL共有・SEO対応）                                             |
+| `/writing/[slug]`     | 記事詳細         | Static       | パンくず（`Writing / 記事`）、タイトル・本文・Popover 脚注・数式・コードブロック、末尾に一覧戻り          |
+| `/404`                | Not Found ページ | Static       | `wrangler.jsonc` の `not_found_handling: "404-page"` と連動                                               |
+| `/rss.xml`            | RSS 2.0 フィード | Build-time   | `posts` コレクションから自動生成（`draft: false` のみ、内部 `publishedAt` を使用）                        |
+| `/llms.txt`           | AI向けサイト索引 | Build-time   | サイト概要・主要プロジェクト・記事一覧の Markdown 索引                                                    |
+| `/og/[...slug].png`   | 動的OGP画像      | Build-time   | Satori + Resvg + BudouX で事前生成（`prerender = true` 必須）＋デフォルト画像フォールバック               |
+| `/sitemap-index.xml`  | サイトマップ     | Build-time   | `@astrojs/sitemap` による自動生成                                                                         |
+
+## 3. 技術スタックと選定理由
+
+| レイヤー         | 選定技術                                                                           | 選定理由                                                                                                          |
+| :--------------- | :--------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
+| フレームワーク   | **Astro v6**（Vite 7、`output: 'static'`）                                         | Zero-JS デフォルト、Content Layer API、Built-in CSP、将来の Live Content Collections 拡張性                       |
+| ランタイム / PM  | **Node.js 22 LTS** + **pnpm**（`packageManager` 固定）                             | Astro v6 の必須要件（Node 22.12+）。クラウド VM ごとの環境ブレを `.node-version` と `--frozen-lockfile` で排除    |
+| スタイリング     | **Modern Vanilla CSS** + **Astro Scoped CSS** + **システムフォント**               | 外部フレームワーク・Web フォント非依存。`@layer`・ライト専用 OKLCH・Anchor Positioning・`:has()` を標準仕様で活用 |
+| 遷移・先読み     | **Cross-Document View Transitions** + **Speculation Rules**                        | JS ルーター（`<ClientRouter />`）を排除し、純粋な MPA のまま高速・滑らかな遷移を実現                              |
+| コンテンツ表現   | **MDX** / **Expressive Code (Shiki)** / **KaTeX** / **静的SVG** / **BudouX**       | 完全ビルド時静的レンダリング。Chromium 依存を避けて静的 SVG を採用し、OGP の日本語改行品質を BudouX で担保        |
+| インフラ         | **Cloudflare Workers + Static Assets**（`wrangler.jsonc`）                         | 初期は完全静的アセット配信のみ（アダプタ不要・無料・最速）。PR ごとにプレビュー URL を発行（`noindex` 付与）      |
+| Lint / Format    | **Biome v2.6** 一本化（`biome.jsonc`）                                             | 依存最小を貫き単一 Rust バイナリへ統一。`.astro` は `overrides` で実験的対応の誤検知を回避                        |
+| 型検査           | **TypeScript (`strictest`)** + **`astro check`**                                   | `noUncheckedIndexedAccess` を含む厳格な型安全性と `.astro` テンプレート検証                                       |
+| テスト・監査     | **Vitest**（単体・設計・記事・ビルド後監査）+ **Playwright**（CI 専用 E2E / a11y） | VM 内の高速検証（`pnpm verify`）と CI 上のブラウザ検証（E2E・axe・横溢れ検知）を責務分離                          |
+| リモート開発基盤 | **Gemini Task** + **GitHub CLI (`gh`)** + **Lefthook**                             | 無料枠の決定論的 CI に徹し、AI の独立セカンドオピニオン監査は必要なときだけ別 Gemini Task で実施                  |
+
+## 4. ディレクトリ構成と責務境界
+
+```text
+.
+├── .github/
+│   ├── PULL_REQUEST_TEMPLATE.md  # AI が gh pr create 時に埋める標準 PR テンプレート
+│   └── workflows/
+│       ├── ci.yml                # verify + 保護ファイル検知 + Playwright E2E/a11y
+│       └── deploy.yml            # Cloudflare Workers (PR Preview URL コメント + noindex / main 本番)
+├── content/                      # フレームワーク非依存の純粋コンテンツ資産（画像 Colocation）
+│   ├── posts/
+│   │   └── 2026-12-18-hello/
+│   │       ├── index.mdx         # 記事本文（URLは /writing/hello に正規化）
+│   │       └── diagram.svg       # 記事固有の図解・画像
+│   └── projects/
+│       └── taisho-norikae/
+│           ├── index.mdx         # プロジェクト詳細（URLは /projects/taisho-norikae）
+│           └── arch.svg          # 構成図・スクリーンショット
+├── docs/
+│   ├── EDITORIAL.md              # AI 記事執筆憲法・文体・機密ライン
+│   ├── adr/                      # 軽量 Architecture Decision Records（セッション横断の設計記憶）
+│   │   └── 0001-light-only-zero-js.md
+│   └── playbooks/                # Progressive Disclosure 用オンデマンド手順書（ツール非依存）
+│       ├── remote-dev.md         # Gemini Task × gh CLI 標準開発ループ
+│       ├── new-post.md           # 記事作成手順
+│       ├── new-project.md        # プロジェクト記録作成手順
+│       ├── review-pr.md          # 独立 Gemini Task によるセカンドオピニオン PR 監査手順
+│       └── audit-site.md         # 定期的な設計・記事品質監査手順
+├── public/
+│   ├── _headers                  # Cloudflare Workers 静的配信用セキュリティ・キャッシュヘッダ
+│   ├── robots.txt
+│   ├── favicon.svg
+│   └── og-default.png            # OGP 生成対象外ページのフォールバック画像
+├── scripts/
+│   ├── bootstrap.sh              # VM クローン直後の冪等セットアップ（Node確認・corepack・依存導入・lefthook）
+│   └── context-snapshot.sh       # 既存記事・タグ（YAML完全パース）・直近コミット・Issue/PR を一括取得
+├── src/
+│   ├── assets/
+│   │   └── fonts/                # OGP 生成専用（Satori 用 TTF/OTF サブセット）
+│   ├── components/
+│   │   ├── layout/               # Header, Footer, PageShell
+│   │   ├── ui/                   # Breadcrumb, ProjectRow, PostRow, TagBar
+│   │   └── mdx/                  # Callout, Figure, Footnote
+│   ├── config/
+│   │   └── site.ts               # サイトURL・名義・所属・外部リンクの単一ソース
+│   ├── layouts/
+│   │   ├── BaseLayout.astro      # head, SEO/JSON-LD, Speculation Rules（テーマJS・Webフォントなし）
+│   │   ├── PostLayout.astro      # パンくず・記事本文・末尾戻り導線
+│   │   └── ProjectLayout.astro   # パンくず・ケーススタディ本文・末尾戻り導線
+│   ├── lib/                      # 純粋関数（Vitest 対象）
+│   │   ├── content.ts            # ソート・タグ集計・draft 除外ロジック
+│   │   ├── og.ts                 # Satori + Resvg + BudouX OGP PNG 生成ロジック
+│   │   └── slug.ts               # YYYY-MM-DD-slug から slug を抽出する正規化関数
+│   ├── pages/
+│   │   ├── index.astro
+│   │   ├── 404.astro
+│   │   ├── projects/
+│   │   │   ├── index.astro
+│   │   │   └── [slug].astro
+│   │   ├── writing/
+│   │   │   ├── index.astro
+│   │   │   ├── [slug].astro
+│   │   │   └── tags/[tag].astro
+│   │   ├── og/[...slug].png.ts
+│   │   ├── rss.xml.ts
+│   │   └── llms.txt.ts
+│   ├── styles/
+│   │   ├── main.css              # @layer 宣言とインポート順の単一エントリ
+│   │   ├── reset.css             # @layer reset
+│   │   ├── tokens.css            # @layer tokens (ライト専用 OKLCH, システムフォント, space)
+│   │   ├── base.css              # @layer base (html, body, focus-visible)
+│   │   ├── prose.css             # @layer prose (MDX本文タイポグラフィ)
+│   │   └── transitions.css       # @view-transition, 遷移アニメーション
+│   └── content.config.ts         # Astro v6 Content Layer スキーマ定義
+├── tests/
+│   ├── unit/
+│   │   ├── architecture.test.ts  # 静的設計 Fitness Functions（禁止依存・CSS色・ヘッダ・prerender）
+│   │   ├── content-audit.test.ts # 記事品質・見出し・Colocation画像・数式・機密/DENYLIST・AI定型句
+│   │   └── *.test.ts             # src/lib/ の純粋関数テスト
+│   ├── postbuild/
+│   │   └── dist-audit.test.ts    # ビルド後 dist/ 監査（0 KB JS 予算・Expressive Code 上限・必須生成物）
+│   └── e2e/                      # Playwright E2E・a11y・横溢れ検証（GitHub Actions CI 実行）
+├── .node-version
+├── AGENTS.md                     # AI エージェント常時読込規約（200行以内・単一ソース）
+├── ARCHITECTURE.md               # 本ドキュメント
+├── astro.config.mjs
+├── biome.jsonc
+├── lefthook.yml
+├── package.json
+├── tsconfig.json
+└── wrangler.jsonc
+```
+
+## 5. コンテンツスキーマ設計
+
+`src/content.config.ts` で Astro v6 の `glob()` ローダーと Zod スキーマを用い、ビルド時にメタデータの欠落・型不整合を遮断する。ディレクトリ名の日付プレフィックス（`YYYY-MM-DD-`）は `generateId` で剥がし、URL をクリーンな `/writing/[slug]` に正規化する。`publishedAt` は並び替え順と RSS 生成のためだけに保持し、UI には表示しない（`updatedAt` は持たない）。
+
+```ts
+import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
+
+const posts = defineCollection({
+  loader: glob({
+    pattern: '*/index.{md,mdx}',
+    base: './content/posts',
+    generateId: ({ entry }) =>
+      entry.replace(/\/index\.mdx?$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, ''),
+  }),
+  schema: z.object({
+    title: z.string().min(1),
+    description: z.string().min(1),
+    publishedAt: z.coerce.date(),
+    tags: z.array(z.string().min(1)).default([]),
+    draft: z.boolean().default(false),
+    math: z.boolean().default(false),
+  }),
+});
+
+const projects = defineCollection({
+  loader: glob({
+    pattern: '*/index.{md,mdx}',
+    base: './content/projects',
+    generateId: ({ entry }) => entry.replace(/\/index\.mdx?$/, ''),
+  }),
+  schema: z.object({
+    title: z.string().min(1),
+    summary: z.string().min(1),
+    affiliation: z.enum(['personal', 'ryvekt']),
+    visibility: z.enum(['public', 'private']),
+    featured: z.boolean().default(false),
+    order: z.number().int().default(100),
+    links: z
+      .object({
+        repo: z.string().url().optional(),
+        demo: z.string().url().optional(),
+        website: z.string().url().optional(),
+      })
+      .default({}),
+  }),
+});
+
+export const collections = { posts, projects };
+```
+
+### 公開フローと `draft` の扱い（シンプル PR 型）
+
+- **公開予定の記事 PR**：PR 作成時点で `draft: false` とし、Cloudflare Workers の PR プレビュー URL（`noindex` 付き）でそのまま実機確認し、マージで即本番公開する。
+- **`draft: true` の用途**：本当に未完成の仕掛かり記事を `main` に置いておく場合のみ使用する。`astro build`（`import.meta.env.PROD === true`）時は本番・プレビューを問わず必ず除外し、`pnpm dev` のみでプレビュー可能とする。
+- **将来の動的拡張ポイント**：再ビルド不要のコンテンツや動的機能が必要になった段階で、`@astrojs/cloudflare` アダプタと Cloudflare D1 バインディングを導入し、`src/content.config.ts` に Astro v6 の `defineLiveCollection` を追加する。
+
+## 6. デザインシステムとモダン CSS アーキテクチャ
+
+### 6.1 Cascade Layers の厳格な順序
+
+`src/styles/main.css` でレイヤー順序を単一宣言し、詳細度の競合を構造的に排除する。コンポーネント固有スタイルは Astro の Scoped `<style>` に閉じ込める。
+
+```css
+@layer reset, tokens, base, prose, utilities;
+```
+
+### 6.2 ライト専用 OKLCH トークンとシステムフォント設計
+
+知覚的に均一な明度（L）を持つ OKLCH で単一のライトパレットを定義し、本文は OS 標準のシステムフォントでゼロ通信・高速表示を実現する。
+
+```css
+@layer tokens {
+  :root {
+    color-scheme: light;
+
+    /* Typography (System Font Stack) */
+    --font-sans:
+      -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+      "Yu Gothic UI", "BIZ UDPGothic", Meiryo, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+    /* Surfaces */
+    --bg-canvas: oklch(0.995 0.001 260);
+    --bg-subtle: oklch(0.962 0.003 260);
+    --bg-elevated: oklch(1 0 0);
+
+    /* Ink */
+    --fg-primary: oklch(0.16 0.005 260);
+    --fg-secondary: oklch(0.37 0.006 260);
+    --fg-muted: oklch(0.51 0.006 260);
+
+    /* Hairlines & Accent */
+    --border-subtle: oklch(0.93 0.003 260);
+    --border-strong: oklch(0.76 0.006 260);
+    --accent: oklch(0.44 0.12 255);
+
+    /* Measure & Rhythm */
+    --measure-layout: 44rem;
+    --measure-prose: 62ch;
+    --gutter: clamp(1.25rem, 5vw, 2.5rem);
+  }
+}
+```
+
+### 6.3 対象ブラウザとプログレッシブ・エンハンスメント基準
+
+対象ブラウザは **最新 2 世代の Chrome / Safari / Firefox** とする。実験的 Web 標準はすべてプログレッシブ・エンハンスメントとして設計し、非対応ブラウザでも機能・可読性を一切損なわない。
+
+| 機能                                 | 対応ブラウザでの挙動                     | 非対応ブラウザでの劣化（Fallback）             |
+| :----------------------------------- | :--------------------------------------- | :--------------------------------------------- |
+| Cross-Document View Transitions      | 滑らかなクロスフェード遷移               | 標準の即時 MPA 遷移                            |
+| Speculation Rules API                | ホバー／表示領域内リンクの事前読込       | クリック時の通常遷移                           |
+| CSS Anchor Positioning（脚注）       | 基準要素の直近に Popover 配置            | 画面中央モーダルまたは記事末尾の通常脚注リンク |
+| `interpolate-size: allow-keywords`   | `<details>` の滑らかな高さアニメーション | 標準の即時開閉                                 |
+| CSS `:has()` フィルタ（`/projects`） | 同一ページ内で即時絞り込み               | 全件表示（閲覧に支障なし）                     |
+
+### 6.4 タイポグラフィと SEO 基本要素
+
+- **組版**：見出しは `text-wrap: balance` と `font-feature-settings: "palt"`、本文は `text-wrap: pretty` を適用する。
+- **SEO / 構造化データ**：全ページに `canonical` URL、OGP メタタグ（未生成時は `/og-default.png` へフォールバック）、JSON-LD（トップは `Person`、記事は `BlogPosting`）を自動出力する。
+
+## 7. ブログ表現・ビルドパイプラインと純粋 Strict CSP
+
+| 機能                   | 実装方式                                                                 | クライアント JS / 注意点                                                  |
+| :--------------------- | :----------------------------------------------------------------------- | :------------------------------------------------------------------------ |
+| コードブロック         | `astro-expressive-code`（Shiki ベース、行ハイライト・diff・コピー）      | コピー処理のみ極小（上限 5 KB）。Built-in CSP でハッシュ自動許可          |
+| 数式                   | `remark-math` + `rehype-katex`（`math: true` の記事のみ KaTeX CSS 読込） | 0 KB                                                                      |
+| 図解・アーキテクチャ図 | 静的 SVG（淡い背景面 `--bg-subtle` 上に配置）                            | 0 KB。将来必要時のみ `rehype-mermaid` を検討                              |
+| 動的 OGP               | `src/pages/og/[...slug].png.ts`（`export const prerender = true` 必須）  | 0 KB。Satori 用 TTF/OTF サブセット＋BudouX で日本語の自然な文節改行を実現 |
+| AI 索引                | `src/pages/llms.txt.ts` でサイト概要・プロジェクト・記事一覧を出力       | 0 KB                                                                      |
+
+### 7.1 純粋な Strict CSP と HTTP セキュリティヘッダ
+
+- **Built-in CSP（`astro.config.mjs`）**：検索機能（WASM）もテーマ初期化インラインスクリプトも存在しないため、`unsafe-inline` も `wasm-unsafe-eval` も不要な**純粋な Strict CSP** を Astro v6 の自動ハッシュ計算だけで実現する。
+- **HTTP ヘッダ（`public/_headers`）**：Cloudflare Workers Static Assets から以下のレスポンスヘッダを配信する。PR プレビュービルド時のみ `deploy.yml` で `dist/_headers` に `X-Robots-Tag: noindex` を追記し、プレビュー URL の検索エンジン誤登録を防ぐ。
+
+```text
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+```
+
+## 8. 開発環境・品質ゲート・デプロイ
+
+### 8.1 Cloudflare Workers 設定（`wrangler.jsonc`）
+
+Phase 1〜3 は完全静的サイト（`output: 'static'`）として `@astrojs/cloudflare` アダプタを入れずに最小構成で配信する。
+
+```jsonc
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "teduryu-web",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
+```
+
+### 8.2 Biome v2.6 一本化と `.astro` 対策（`biome.jsonc`）
+
+- `preset: "recommended"`、スペース 2 インデント、シングルクォート、末尾カンマあり、Import 自動ソートを統一する。
+- `.astro` ファイルは Biome v2.6 では実験的サポートのため、`overrides` で `**/*.astro` に対しフロントマター変数の誤検知（`noUnusedVariables` / `noUnusedImports`）を緩和し、テンプレートの型・未使用検証は `astro check` に委ねる。
+
+### 8.3 標準スクリプトと品質ゲート（VM 内検証 vs. CI 検証の責務分離）
+
+Gemini Task のエフェメラル VM 内ではブラウザ導入を省いて高速・確実に検証し、Playwright E2E / アクセシビリティ検証はキャッシュ済みの GitHub Actions CI に集約する。
+
+| スクリプト            | 実体コマンド                                                                         | 実行場所・タイミング                                                                 |
+| :-------------------- | :----------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------- |
+| `pnpm lint`           | `biome check .`                                                                      | Lefthook (`pre-commit`) / `verify` / CI                                              |
+| `pnpm format`         | `biome check --write .`                                                              | 手動・編集時                                                                         |
+| `pnpm typecheck`      | `astro check && tsc --noEmit`                                                        | Lefthook (`pre-push`) / `verify` / CI                                                |
+| `pnpm test:unit`      | `vitest run tests/unit`                                                              | Lefthook (`pre-push`) / `verify` / CI（静的 Fitness Functions・Content Linter 含む） |
+| `pnpm build`          | `astro build`                                                                        | `verify` / CI / デプロイ                                                             |
+| `pnpm test:postbuild` | `vitest run tests/postbuild`                                                         | `verify` / CI（`dist/` の 0 KB JS 予算・Expressive Code 上限・必須生成物検証）       |
+| `pnpm verify`         | `pnpm lint && pnpm typecheck && pnpm test:unit && pnpm build && pnpm test:postbuild` | **PR 作成前の必須単一ゲート（VM 内実行）**                                           |
+| `pnpm test:e2e`       | `playwright test`（`wrangler dev` のビルド済み成果物に対して実行）                   | GitHub Actions CI                                                                    |
+
+- **GitHub Actions（無料枠完結の決定論的パイプライン）**：
+  - `ci.yml`：全 PR で `pnpm verify`（CI Secret `DENYLIST_PATTERNS` による機密ワード検査を含む）→ 保護ファイル変更アラート → `pnpm test:e2e`（2 階層遷移・CSS `:has()` フィルタ・静的タグ・Popover 脚注・横スクロール溢れ検知・`@axe-core/playwright` WCAG 違反 0、壊れやすいピクセル完全一致スナップショットは持たない）を実行。
+  - `deploy.yml`：PR 時は `dist/_headers` に `X-Robots-Tag: noindex` を追記した上で `wrangler versions upload` でプレビュー URL を発行・PR コメント投稿、`main` マージ時に `wrangler deploy` で本番自動デプロイ。
+
+## 9. AI ハーネス設計（Gemini Task × `gh` CLI ネイティブ構成）
+
+本リポジトリは「サイト開発から記事執筆まですべて Gemini Task と GitHub CLI（`gh`）でリモート運用する」ことを前提とし、特定ローカルツールや有料 CI API に依存しない **リポジトリ完結型の 3 層ハーネス** を採用する。
+
+### 9.1 Information Layer（Progressive Disclosure とセッション横断記憶）
+
+- **常時読込の最小化（200 行以内）**：`AGENTS.md` にはコードから推測できない制約・コマンド・ポインタのみを記載する。
+- **ツール非依存の Playbooks（`docs/playbooks/`）**：`remote-dev.md`・`new-post.md`・`new-project.md`・`review-pr.md`・`audit-site.md` に手順を分離し、該当タスク時のみ読み込む。
+- **動的コンテキストの一括取得（`scripts/context-snapshot.sh`）**：1 コマンドで直近コミット、既存記事・プロジェクト・YAML パース済みタグ一覧、オープン中の Issue / PR（`gh`）を取得する。
+- **セッション横断の記憶媒体**：クラウド VM はタスク終了で破棄されるため、継続的な課題・判断・作業中状態はすべて **GitHub Issue / PR / `docs/adr/`** に残す。並列作業は **「1 Gemini Task ＝ 1 ブランチ ＝ 1 PR」** で分離する。
+
+### 9.2 Execution Layer（決定論的ゲートとリモート安全装置）
+
+- **冪等ブートストラップ（`scripts/bootstrap.sh`）**：`gh repo clone`（`--depth=50`）直後に Node 22 確認・`pnpm` 準備（`corepack` フォールバック含む）・`pnpm install --frozen-lockfile`・`lefthook install` を 1 コマンドで完了させる。
+- **Lefthook + 単一ゲート `pnpm verify`**：`git commit` / `git push` 時に `lefthook.yml` が必ず発火し、PR 作成前に `pnpm verify` でビルド後テストまで一括検証する。
+- **リモート操作の絶対禁止事項（Branch Protection 連動）**：`main` ブランチ保護を有効化し、AI エージェントによる `main` への直プッシュ、`--force`、自己マージ（`gh pr merge`）、手動 `wrangler deploy`、`--no-verify` を禁止する。
+
+### 9.3 Feedback Layer（審美眼のテストコード化とオンデマンド独立監査）
+
+- **「2 回注意した規約はテストコードにする」**：
+  - `tests/unit/architecture.test.ts`：禁止依存、CSS / `<style>` ブロック内のライト専用・OKLCH 規約、`About`/検索/解析の非混入、`og` の `prerender = true`、`public/_headers` の必須セキュリティヘッダを検証。
+  - `tests/unit/content-audit.test.ts`：ディレクトリ命名（`YYYY-MM-DD-slug`）、見出し階層、MDX 画像の非空 `alt` と同ディレクトリ実在確認、`math: true` の厳密整合、AI 定型句、シークレット形式、および CI Secret（`DENYLIST_PATTERNS`）による非公開ワード検査を実行。
+  - `tests/postbuild/dist-audit.test.ts`：ビルド後の `dist/` を走査し、通常ページの **0 KB JS**・コード記事ページの Expressive Code 上限・必須生成物（`index.html`, `404.html`, `rss.xml`, `llms.txt`）を検証。
+- **オンデマンド独立監査**：重要な設計変更や公開前記事でセカンドオピニオンが欲しいときは、執筆・実装セッションとは別の Gemini Task で `docs/playbooks/review-pr.md` を実行し、`gh pr diff` を客観監査させる（Actions 側の LLM 課金ゼロ）。
+
+## 10. 実装ロードマップ
+
+| フェーズ                                    | スコープ                                                                                                                                                                                                                                                                                                         | 完了条件                                                                                                                                                            |
+| :------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Phase 1: 基盤＆リモート AI ハーネス構築** | Private リポジトリ作成、Branch Protection・GitHub Secrets 設定、Astro v6 (`output: 'static'`)、Biome (`overrides` 含む)、Lefthook、`scripts/`、Vitest（`unit` + `postbuild`）、Playwright、`wrangler.jsonc`、`public/_headers`、`docs/`（`EDITORIAL.md`, `playbooks/`, `adr/`）、CI/CD（`ci.yml`, `deploy.yml`） | 空のベースレイアウトと `404.astro` が PR 経由でプレビュー発行（`noindex` 付き）→マージで `*.workers.dev` に自動デプロイされ、`pnpm verify` と全 CI ゲートが緑になる |
+| **Phase 2: デザイン＆コアページ**           | ライト専用 OKLCH トークン、システムフォント、2 階層ナビ、Top / Projects（`:has()` フィルタ）/ Writing（静的タグページ）、View Transitions                                                                                                                                                                        | プロトタイプ準拠のミニマム UI、axe 違反 0、横溢れ 0、非対応ブラウザでの劣化挙動、Lighthouse 全項目 98〜100 を確認                                                   |
+| **Phase 3: ブログ拡張＆初回コンテンツ**     | MDX コンポーネント、Expressive Code、KaTeX、Satori + BudouX OGP（TTF フォント）、RSS、`llms.txt`、`docs/playbooks/` 経由での初回プロジェクト・記事 PR 投入                                                                                                                                                       | すべてのモデルケース要件と Gemini Task × `gh` リモート運用ループが稼働した状態で初回公開を完了                                                                      |

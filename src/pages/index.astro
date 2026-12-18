@@ -1,0 +1,29 @@
+---
+import { SITE } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout>
+  <section class="intro">
+    <h1>{SITE.handle}</h1>
+    <p class="bio">{SITE.affiliation}。個人開発と技術メモの記録。</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .bio {
+    color: var(--fg-secondary);
+    max-width: var(--measure-prose);
+  }
+</style>

@@ -1,0 +1,59 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const DIST_DIR = path.join(process.cwd(), 'dist');
+const MAX_CODE_PAGE_JS_BYTES = 5 * 1024;
+
+function walk(dir: string, exts: string[]): string[] {
+  const results: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) results.push(...walk(full, exts));
+    else if (exts.some((ext) => entry.name.endsWith(ext))) results.push(full);
+  }
+  return results;
+}
+
+describe('Post-Build dist/ Audit', () => {
+  it('必須成果物（index.html, 404.html, rss.xml, llms.txt）が生成されている', () => {
+    expect(fs.existsSync(DIST_DIR), 'dist/ directory missing').toBe(true);
+    for (const required of ['index.html', '404.html', 'rss.xml', 'llms.txt']) {
+      expect(
+        fs.existsSync(path.join(DIST_DIR, required)),
+        `Missing build output: ${required}`,
+      ).toBe(true);
+    }
+  });
+
+  it('通常ページは 0 KB JS、コードブロック含むページも極小コピー処理のみ', () => {
+    const htmlFiles = walk(DIST_DIR, ['.html']);
+    expect(htmlFiles.length).toBeGreaterThan(0);
+
+    for (const file of htmlFiles) {
+      const html = fs.readFileSync(file, 'utf8');
+      const hasCodeBlock = html.includes('expressive-code');
+      const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(
+        ([, attrs]) => !/type=["'](speculationrules|application\/ld\+json)["']/i.test(attrs ?? ''),
+      );
+
+      if (!hasCodeBlock) {
+        expect(scripts.length, `Unexpected <script> on non-code page: ${file}`).toBe(0);
+      } else {
+        let totalBytes = 0;
+        for (const [, attrs, inlineBody] of scripts) {
+          const srcMatch = (attrs ?? '').match(/\bsrc=["']([^"']+)["']/i);
+          if (srcMatch?.[1]?.startsWith('/')) {
+            const assetPath = path.join(DIST_DIR, srcMatch[1]);
+            if (fs.existsSync(assetPath)) totalBytes += fs.statSync(assetPath).size;
+          } else {
+            totalBytes += Buffer.byteLength(inlineBody ?? '', 'utf8');
+          }
+        }
+        expect(totalBytes, `JS budget exceeded on code page ${file}`).toBeLessThanOrEqual(
+          MAX_CODE_PAGE_JS_BYTES,
+        );
+      }
+    }
+  });
+});

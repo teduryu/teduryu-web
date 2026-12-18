@@ -1,0 +1,91 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const ROOT = process.cwd();
+
+function walk(dir: string, exts: string[]): string[] {
+  if (!fs.existsSync(dir)) return [];
+  const results: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) results.push(...walk(full, exts));
+    else if (exts.some((ext) => entry.name.endsWith(ext))) results.push(full);
+  }
+  return results;
+}
+
+function extractCssBlocks(file: string, content: string): string {
+  if (file.endsWith('.css')) return content;
+  return [...content.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)]
+    .map((m) => m[1] ?? '')
+    .join('\n');
+}
+
+describe('Architecture Fitness Functions (Static)', () => {
+  it('禁止パッケージ（CSSフレームワーク・ESLint/Prettier・検索・解析・Chromium系）を含まない', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
+    const allDeps = Object.keys({
+      ...pkg.dependencies,
+      ...pkg.devDependencies,
+    });
+    const forbidden = [
+      'tailwindcss',
+      '@astrojs/tailwind',
+      'eslint',
+      'prettier',
+      'pagefind',
+      'mermaid',
+      'puppeteer',
+    ];
+    for (const dep of forbidden) {
+      expect(allDeps, `Forbidden dependency detected: ${dep}`).not.toContain(dep);
+    }
+  });
+
+  it('CSS / <style> 内でライト専用・OKLCH トークン規約とゼロトラッキングに違反しない', () => {
+    const files = walk(path.join(ROOT, 'src'), ['.css', '.astro', '.ts']);
+    for (const file of files) {
+      const content = fs.readFileSync(file, 'utf8');
+      if (file.endsWith('.css') || file.endsWith('.astro')) {
+        const css = extractCssBlocks(file, content);
+        expect(css, `Dark mode syntax in ${file}`).not.toMatch(
+          /prefers-color-scheme\s*:\s*dark|light-dark\(/,
+        );
+        if (!file.endsWith('tokens.css')) {
+          expect(css, `Hardcoded hex/rgb color in ${file}`).not.toMatch(
+            /:\s*[^;\n]*(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b|\brgba?\()/,
+          );
+        }
+      }
+      expect(content, `Tracking script or external web font in ${file}`).not.toMatch(
+        /googletagmanager|google-analytics|plausible\.io|cloudflareinsights|fonts\.googleapis\.com/i,
+      );
+    }
+  });
+
+  it('2階層IAを壊す About ページが存在せず、OGPルートは prerender = true を明記している', () => {
+    const pagesDir = path.join(ROOT, 'src/pages');
+    if (fs.existsSync(pagesDir)) {
+      const aboutFiles = fs.readdirSync(pagesDir).filter((f) => /^about(\.|\/|$)/i.test(f));
+      expect(aboutFiles, 'About page violates 2-tier IA').toHaveLength(0);
+    }
+    const ogRoute = path.join(ROOT, 'src/pages/og/[...slug].png.ts');
+    if (fs.existsSync(ogRoute)) {
+      const ogCode = fs.readFileSync(ogRoute, 'utf8');
+      expect(ogCode).toMatch(/export\s+const\s+prerender\s*=\s*true/);
+    }
+  });
+
+  it('public/_headers に必須のセキュリティヘッダが定義されている', () => {
+    const headersPath = path.join(ROOT, 'public/_headers');
+    expect(fs.existsSync(headersPath), 'public/_headers is missing').toBe(true);
+    const headers = fs.readFileSync(headersPath, 'utf8');
+    expect(headers).toContain('X-Content-Type-Options: nosniff');
+    expect(headers).toContain('Referrer-Policy:');
+    expect(headers).toContain('Permissions-Policy:');
+  });
+});
