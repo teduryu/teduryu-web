@@ -80,7 +80,7 @@
 │   ├── PULL_REQUEST_TEMPLATE.md  # AI が gh pr create 時に埋める標準 PR テンプレート
 │   └── workflows/
 │       ├── ci.yml                # verify + 保護ファイル検知 + Playwright E2E/a11y
-│       └── deploy.yml            # Cloudflare Workers (PR Preview URL コメント + noindex / main 本番)
+│       └── deploy.yml            # Cloudflare Workers（ci.yml 成功後に呼ばれる。PR Preview URL コメント + noindex / main 本番）
 ├── content/                      # フレームワーク非依存の純粋コンテンツ資産（画像 Colocation）
 │   ├── posts/
 │   │   └── 2026-12-18-hello/
@@ -356,7 +356,7 @@ Gemini Task のエフェメラル VM 内ではブラウザ導入を省いて高�
 
 - **GitHub Actions（無料枠完結の決定論的パイプライン）**：
   - `ci.yml`：全 PR で `pnpm verify`（CI Secret `DENYLIST_PATTERNS` による機密ワード検査を含む）→ 保護ファイル変更アラート → `pnpm test:e2e`（2 階層遷移・CSS `:has()` フィルタ・静的タグ・Popover 脚注・横スクロール溢れ検知・`@axe-core/playwright` WCAG 違反 0、壊れやすいピクセル完全一致スナップショットは持たない）を実行。
-  - `deploy.yml`：PR 時は `dist/_headers` に `X-Robots-Tag: noindex` を追記した上で `wrangler versions upload` でプレビュー URL を発行・PR コメント投稿、`main` マージ時に `wrangler deploy` で本番自動デプロイ。
+  - `deploy.yml`：単独では動かず、`ci.yml` の検査ジョブが**すべて成功した後にだけ** `ci.yml` から呼ばれる（`workflow_call`）。検査に通った `dist/` をそのまま受け取り、作り直さない。PR 時は `dist/_headers` に `X-Robots-Tag: noindex` を追記した上で `wrangler versions upload` でプレビュー URL を発行・PR コメント投稿、`main` マージ時に `wrangler deploy` で本番自動デプロイ。
 
 ## 9. AI ハーネス設計（Gemini Task × `gh` CLI ネイティブ構成）
 
