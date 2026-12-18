@@ -1,0 +1,42 @@
+---
+interface Props {
+  title?: string;
+  variant?: 'note' | 'caution';
+}
+
+const { title, variant = 'note' } = Astro.props;
+---
+
+<aside class:list={['callout', `callout-${variant}`]} role="note">
+  {title && <p class="callout-title">{title}</p>}
+  <div class="callout-body">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .callout {
+    background-color: var(--bg-subtle);
+    border-left: 2px solid var(--border-strong);
+    border-radius: 0 6px 6px 0;
+    padding: 0.95rem 1.15rem;
+    margin-block: 1.5em;
+    font-size: 0.92rem;
+    color: var(--fg-secondary);
+  }
+
+  .callout-caution {
+    border-left-color: var(--accent);
+  }
+
+  .callout-title {
+    font-weight: 600;
+    color: var(--fg-primary);
+    margin-bottom: 0.35rem;
+    font-size: 0.88rem;
+  }
+
+  .callout-body > :global(* + *) {
+    margin-top: 0.65em;
+  }
+</style>

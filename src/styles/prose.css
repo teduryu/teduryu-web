@@ -2,29 +2,116 @@
   .prose {
     max-width: var(--measure-prose);
     color: var(--fg-primary);
+    font-size: 0.96rem;
+    line-height: 1.85;
   }
 
   .prose > * + * {
-    margin-top: 1.25em;
+    margin-top: 1.35em;
   }
 
   .prose h2 {
-    margin-top: 2.5em;
-    font-size: 1.25rem;
+    margin-top: 2.6em;
+    margin-bottom: 0.65em;
+    font-size: 1.2rem;
     font-weight: 600;
+    letter-spacing: -0.015em;
   }
 
   .prose h3 {
-    margin-top: 1.75em;
-    font-size: 1.0625rem;
+    margin-top: 1.85em;
+    margin-bottom: 0.5em;
+    font-size: 1.02rem;
     font-weight: 600;
   }
 
-  .prose code {
+  .prose a {
+    color: var(--fg-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 0.2em;
+    transition:
+      color 140ms ease,
+      text-decoration-color 140ms ease;
+  }
+
+  .prose a:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  .prose ul,
+  .prose ol {
+    padding-left: 1.4rem;
+  }
+
+  .prose li + li {
+    margin-top: 0.4em;
+  }
+
+  .prose blockquote {
+    border-left: 2px solid var(--border-strong);
+    padding-left: 1rem;
+    color: var(--fg-secondary);
+  }
+
+  .prose :not(pre) > code {
     font-family: var(--font-mono);
-    font-size: 0.9em;
+    font-size: 0.88em;
     background-color: var(--bg-subtle);
-    padding: 0.12em 0.35em;
+    padding: 0.12em 0.36em;
     border-radius: 4px;
+  }
+
+  .prose .expressive-code {
+    margin-block: 1.65em;
+  }
+
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    margin-block: 1.5em;
+  }
+
+  .prose th,
+  .prose td {
+    text-align: left;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: top;
+  }
+
+  .prose th {
+    font-weight: 600;
+    color: var(--fg-secondary);
+    border-bottom-color: var(--border-strong);
+  }
+
+  .prose details {
+    background-color: var(--bg-subtle);
+    border-radius: 6px;
+    padding: 0.85rem 1rem;
+  }
+
+  .prose summary {
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 550;
+    color: var(--fg-primary);
+  }
+
+  .prose details > :not(summary) {
+    margin-top: 0.75rem;
+    font-size: 0.92rem;
+    color: var(--fg-secondary);
+  }
+
+  .prose math[display="block"] {
+    display: block;
+    overflow-x: auto;
+    padding-block: 0.5rem;
+    margin-block: 1.25em;
+    font-size: 1.05em;
   }
 }

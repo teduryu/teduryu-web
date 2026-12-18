@@ -5,6 +5,7 @@ import BaseLayout from './BaseLayout.astro';
 interface Props {
   title: string;
   summary: string;
+  ogImage?: string;
   links?: {
     repo?: string | undefined;
     demo?: string | undefined;
@@ -12,7 +13,7 @@ interface Props {
   };
 }
 
-const { title, summary, links = {} } = Astro.props;
+const { title, summary, ogImage, links = {} } = Astro.props;
 const externalLinks = [
   links.website ? { label: 'Website', href: links.website } : null,
   links.demo ? { label: 'Demo', href: links.demo } : null,
@@ -20,7 +21,7 @@ const externalLinks = [
 ].filter((item): item is { label: string; href: string } => item !== null);
 ---
 
-<BaseLayout title={title} description={summary}>
+<BaseLayout title={title} description={summary} {...(ogImage ? { ogImage } : {})}>
   <article>
     <Breadcrumb parentLabel="Projects" parentHref="/projects" currentLabel={title} />
 

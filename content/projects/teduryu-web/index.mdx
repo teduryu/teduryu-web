@@ -1,0 +1,41 @@
+---
+title: 'teduryu-web'
+summary: 'Astro v6・Zero-Runtime-JS・システムフォント・リモート AI ハーネスで構築した個人サイト兼リファレンス設計'
+affiliation: 'personal'
+visibility: 'private'
+featured: true
+order: 1
+links:
+  website: 'https://teduryu-web.noyu.workers.dev'
+---
+
+import Figure from '../../../src/components/mdx/Figure.astro';
+import archSvg from './arch.svg';
+
+## 概要と動機
+
+ポートフォリオと技術メモを一つの静かな場所に集約しつつ、他の Web プロジェクトへそのまま横展開できるリファレンス構成を作るために設計した。クライアント側のランタイム JS、外部 Web フォント、アクセス解析をすべて排除し、ビルド時処理と決定論的 CI だけで品質を維持する構造を採っている。
+
+## 設計と技術選定
+
+情報設計は「トップ → 一覧 → 詳細」の 2 階層に限定し、`About` やサイト内検索、テーマ切替を省いた。ライトテーマ専用の OKLCH トークンと OS 標準システムフォントに絞ることで、CSS の複雑さと初回描画コストを抑えている。
+
+- **フレームワーク**: Astro v6（`output: 'static'`）と Content Layer API（Zod スキーマ検証）
+- **スタイリング**: 外部 CSS フレームワークを使わず、Cascade Layers（`@layer reset, tokens, base, prose, utilities`）と Astro Scoped CSS のみで記述
+- **静的インタラクション**: `/projects` のカテゴリ絞り込みは CSS `:has()`、記事内脚注は HTML Popover API、ページ遷移は Cross-Document View Transitions と Speculation Rules で完結させた
+- **配信基盤**: Cloudflare Workers Static Assets（アダプタなしの純粋静的配信）。PR ごとに `X-Robots-Tag: noindex` 付きのプレビュー URL を自動発行し、`main` マージで本番へ反映する
+
+## 構成と検証
+
+<Figure
+  src={archSvg}
+  alt="content/ の MDX と静的 SVG を Astro v6 でビルドし、Cloudflare Workers Static Assets へ配信する構成図"
+  caption="記事・図解・OGP・RSS・llms.txt はすべてビルド時に静的生成し、エッジからは最小アセットのみを配信する。"
+/>
+
+設計規約はドキュメントに書くだけで終わらせず、Vitest と Playwright の自動検証へ落とし込んだ。`pnpm verify` で Biome lint・`astro check`・静的設計ルール・記事品質監査・ビルド後 `dist/` の 0 KB JS 予算を一括検査し、GitHub Actions 上で Playwright E2E と `@axe-core/playwright` による WCAG 違反 0 を確認している。
+
+<details>
+  <summary>補足：非公開リポジトリでの運用ルール</summary>
+  リポジトリは Private（All Rights Reserved）で運用し、すべての変更はブランチと PR を経由する。保護ファイル（`public/_headers`・`wrangler.jsonc`・`src/config/site.ts`・`.github/workflows/*`）の変更有無と機密ワード検査は CI で自動確認している。
+</details>

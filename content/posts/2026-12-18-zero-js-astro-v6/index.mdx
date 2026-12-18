@@ -1,0 +1,60 @@
+---
+title: 'Astro v6 と標準 HTML/CSS だけで個人サイトを組む'
+description: 'クライアント JS 0 KB・Web フォント 0 通信・純粋 Strict CSP を両立させる設計判断と検証基盤の記録'
+publishedAt: 2026-12-18
+tags:
+  - astro
+  - css
+  - architecture
+draft: false
+math: true
+---
+
+import Callout from '../../../src/components/mdx/Callout.astro';
+import Figure from '../../../src/components/mdx/Figure.astro';
+import Footnote from '../../../src/components/mdx/Footnote.astro';
+import pipelineSvg from './pipeline.svg';
+
+個人サイトをゼロから組み直すにあたり、クライアント側のランタイム JS と外部 Web フォントを完全に外した。結論から言えば、Astro v6 の静的出力と 2026 年時点の標準 HTML/CSS だけで、カテゴリ絞り込み・脚注・数式・ページ遷移・OGP 生成まで実用上の不足なく完結する。
+
+## JS を書かずに済ませた UI とその実装
+
+従来の静的サイトでクライアント JS を持ち込みやすい箇所は、絞り込み UI・脚注ポップアップ・ページ遷移ルーターの 3 つだった。これらを HTML/CSS 標準へ置き換えた。
+
+`/projects` のカテゴリ絞り込みは、ラジオボタンと CSS `:has()` だけで組んでいる<Footnote id="1">非対応ブラウザでは `:has()` ブロックが無視され、全件が表示されたままになるため閲覧性を損なわない。</Footnote>。
+
+```css title="src/pages/projects/index.astro"
+#projects-view:has(#pf-personal:checked) [data-affiliation='ryvekt'] {
+  display: none;
+}
+
+#projects-view:has(#pf-ryvekt:checked) [data-affiliation='personal'] {
+  display: none;
+}
+```
+
+脚注は HTML 標準の `popover="auto"` と `popovertarget` を使い、インライン `style` 属性も使わずに開閉できる構造にした。ページ遷移は JS ルーター（`<ClientRouter />`）を入れず、`@view-transition { navigation: auto; }` と Speculation Rules に任せている。
+
+<Callout title="Strict CSP と数式レンダリングの両立">
+  KaTeX のデフォルト HTML 出力は要素ごとに多数のインライン `style` 属性を付与するため、Strict CSP（`unsafe-inline` なし）と衝突する。`rehype-katex` に `output: 'mathml'` を指定すると、標準の MathML Core のみが出力され、外部 CSS も Web フォントも不要になる。
+</Callout>
+
+## JS 予算と色設計の定量ルール
+
+通常ページのクライアント JS バイト数 $B_{\text{page}}$ は厳密にゼロとし、コードブロックを含む記事ページのみ Expressive Code のコピー用スクリプトを上限 $5\text{ KB}$ 以下に制限している。
+
+$$
+B_{\text{page}} = \begin{cases} 0 & \text{（通常ページ）} \\ \le 5{,}120\ \text{bytes} & \text{（コードブロックを含む記事ページ）} \end{cases}
+$$
+
+配色もライトテーマ専用の OKLCH トークンに一本化し、CSS や `.astro` の `<style>` ブロック内で 16 進数カラーや `prefers-color-scheme: dark` が混入していないかを単体テストで毎回検査している。
+
+## 2 段階の決定論的検証パイプライン
+
+<Figure
+  src={pipelineSvg}
+  alt="ローカルの pnpm verify と GitHub Actions の Playwright・axe・Preview デプロイの 2 段階検証フロー"
+  caption="エフェメラル VM 内ではブラウザを使わずに高速検証し、実ブラウザの E2E・a11y 検証は GitHub Actions に集約した。"
+/>
+
+この構成にしてから、記事追加やレイアウト調整のたびに `dist/` の成果物とアクセシビリティ違反を自動で検知できるようになった。次は実際の個人開発・RYVEKT プロジェクトのケーススタディを順次追加していく。

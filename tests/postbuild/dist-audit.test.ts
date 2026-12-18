@@ -16,14 +16,16 @@ function walk(dir: string, exts: string[]): string[] {
 }
 
 describe('Post-Build dist/ Audit', () => {
-  it('必須成果物（index.html, 404.html, rss.xml, llms.txt）が生成されている', () => {
+  it('必須成果物（index.html, 404.html, rss.xml, llms.txt, og-default.png）が生成されている', () => {
     expect(fs.existsSync(DIST_DIR), 'dist/ directory missing').toBe(true);
-    for (const required of ['index.html', '404.html', 'rss.xml', 'llms.txt']) {
+    for (const required of ['index.html', '404.html', 'rss.xml', 'llms.txt', 'og-default.png']) {
       expect(
         fs.existsSync(path.join(DIST_DIR, required)),
         `Missing build output: ${required}`,
       ).toBe(true);
     }
+    const ogPngs = walk(path.join(DIST_DIR, 'og'), ['.png']);
+    expect(ogPngs.length, 'Expected generated OGP PNGs under dist/og/').toBeGreaterThan(0);
   });
 
   it('通常ページは 0 KB JS、コードブロック含むページも極小コピー処理のみ', () => {

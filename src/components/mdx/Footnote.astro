@@ -1,0 +1,113 @@
+---
+interface Props {
+  id: string;
+  label?: string;
+}
+
+const { id, label = id } = Astro.props;
+const popoverId = `fn-${id}`;
+---
+
+<span class="fn-wrap">
+  <button
+    type="button"
+    class="fn-trigger"
+    popovertarget={popoverId}
+    aria-label={`脚注 ${label} を表示`}
+  >
+    [{label}]
+  </button>
+  <span id={popoverId} popover="auto" class="fn-popover" role="note">
+    <span class="fn-popover-head">
+      <span class="fn-popover-label">注 {label}</span>
+      <button
+        type="button"
+        class="fn-close"
+        popovertarget={popoverId}
+        popovertargetaction="hide"
+        aria-label="脚注を閉じる"
+      >
+        ×
+      </button>
+    </span>
+    <span class="fn-popover-body">
+      <slot />
+    </span>
+  </span>
+</span>
+
+<style>
+  .fn-wrap {
+    display: inline;
+  }
+
+  .fn-trigger {
+    display: inline;
+    padding: 0 0.18em;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.78em;
+    vertical-align: super;
+    line-height: 1;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+
+  .fn-trigger:hover {
+    background-color: var(--bg-subtle);
+  }
+
+  .fn-popover {
+    max-width: min(26rem, calc(100vw - 2rem));
+    margin: auto;
+    padding: 0.9rem 1.05rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background-color: var(--bg-elevated);
+    color: var(--fg-secondary);
+    font-size: 0.86rem;
+    line-height: 1.65;
+    box-shadow: 0 12px 32px oklch(0.16 0.005 260 / 0.12);
+  }
+
+  .fn-popover::backdrop {
+    background-color: oklch(0.16 0.005 260 / 0.14);
+  }
+
+  .fn-popover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .fn-popover-label {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--fg-primary);
+  }
+
+  .fn-close {
+    border: 0;
+    background: transparent;
+    color: var(--fg-muted);
+    font-size: 1rem;
+    line-height: 1;
+    padding: 0.15rem 0.3rem;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+
+  .fn-close:hover {
+    color: var(--fg-primary);
+    background-color: var(--bg-subtle);
+  }
+
+  .fn-popover-body {
+    display: block;
+  }
+</style>
