@@ -33,9 +33,9 @@ test.describe('Phase 2 Core Pages, Navigation & Accessibility', () => {
     ).toHaveAttribute('aria-current', 'page');
 
     // CSS :has() フィルタラジオ操作が機能する
-    await page.getByText('個人開発', { exact: true }).click();
+    await page.locator('label[for="pf-personal"]').click();
     await expect(page.locator('#pf-personal')).toBeChecked();
-    await page.getByText('RYVEKT', { exact: true }).click();
+    await page.locator('label[for="pf-ryvekt"]').click();
     await expect(page.locator('#pf-ryvekt')).toBeChecked();
 
     await page
