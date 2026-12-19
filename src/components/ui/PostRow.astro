@@ -35,10 +35,6 @@ const { href, title, description } = Astro.props;
     transition: background-color 140ms ease;
   }
 
-  .row-trigger:hover {
-    background-color: var(--bg-subtle);
-  }
-
   .row-content {
     display: flex;
     flex-direction: column;
@@ -51,10 +47,6 @@ const { href, title, description } = Astro.props;
     color: var(--fg-primary);
     line-height: 1.5;
     transition: color 140ms ease;
-  }
-
-  .row-trigger:hover .post-title {
-    color: var(--accent);
   }
 
   .row-summary {
@@ -70,8 +62,20 @@ const { href, title, description } = Astro.props;
     transition: transform 140ms ease, color 140ms ease;
   }
 
-  .row-trigger:hover .row-arrow {
-    color: var(--accent);
-    transform: translateX(3px);
+
+  /* タッチ端末ではタップ後にホバーの色が残るので、ホバーできる端末だけに付ける */
+  @media (hover: hover) {
+    .row-trigger:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .row-trigger:hover .post-title {
+      color: var(--accent);
+    }
+
+    .row-trigger:hover .row-arrow {
+      color: var(--accent);
+      transform: translateX(3px);
+    }
   }
 </style>

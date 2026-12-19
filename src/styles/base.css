@@ -1,4 +1,8 @@
 @layer base {
+  html {
+    scroll-padding-top: var(--header-offset);
+  }
+
   body {
     display: flex;
     flex-direction: column;
