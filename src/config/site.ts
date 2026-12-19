@@ -3,7 +3,6 @@ const ORG = 'RYVEKT';
 
 export const SITE = {
   handle: 'teduryu',
-  showRealName: false,
   title: 'teduryu',
   description: `${SCHOOL} / ${ORG}。個人開発と技術メモの記録。`,
   url: process.env.SITE_URL ?? 'https://teduryu-web.noyu.workers.dev',
