@@ -2,11 +2,10 @@ import { getCollection } from 'astro:content';
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { SITE } from '../config/site';
+import { filterAndSortPosts } from '../lib/content';
 
 export async function GET(context: APIContext) {
-  const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime(),
-  );
+  const posts = filterAndSortPosts(await getCollection('posts'), true);
 
   return rss({
     title: SITE.title,

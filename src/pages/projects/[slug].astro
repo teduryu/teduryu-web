@@ -1,5 +1,6 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
+import { mdxComponents } from '../../components/mdx';
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
 
 export async function getStaticPaths() {
@@ -24,5 +25,5 @@ const { Content } = await render(project);
   links={project.data.links}
   ogImage={`/og/projects/${project.id}.png`}
 >
-  <Content />
+  <Content components={mdxComponents} />
 </ProjectLayout>

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const CONTENT_DIR = path.join(process.cwd(), 'content');
+const IMPORT_FROM_SRC = /^import .+ from ['"](\.\.\/)+src\//m;
 
 function walkMdx(dir: string): string[] {
   if (!fs.existsSync(dir)) return [];
@@ -105,6 +106,13 @@ describe('Content Quality & Safety Audit', () => {
       for (const word of envDenylist) {
         expect(text, `Denylisted term detected in ${file}`).not.toContain(word);
       }
+    }
+  });
+
+  it('記事は src/ のファイルを相対パスで import しない（コンポーネントはページ側から渡す）', () => {
+    for (const file of files) {
+      const text = fs.readFileSync(file, 'utf8');
+      expect(text, `MDX imports from src/ in ${file}`).not.toMatch(IMPORT_FROM_SRC);
     }
   });
 });

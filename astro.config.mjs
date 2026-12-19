@@ -5,10 +5,9 @@ import { defineConfig } from 'astro/config';
 import expressiveCode from 'astro-expressive-code';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
+import { SITE } from './src/config/site';
 import { SPECULATION_RULES_JSON } from './src/config/speculation-rules';
 import { rehypeEndnotes } from './src/lib/endnotes';
-
-const siteUrl = process.env.SITE_URL ?? 'https://teduryu-web.noyu.workers.dev';
 
 const sha256 = (text) => createHash('sha256').update(text).digest('base64');
 
@@ -51,7 +50,7 @@ const rehypeFocusableBlockMath = () => (tree) => {
 };
 
 export default defineConfig({
-  site: siteUrl,
+  site: SITE.url,
   output: 'static',
   // 内部 URL は末尾スラッシュありに統一する（Workers の auto-trailing-slash と canonical に合わせる）。
   trailingSlash: 'always',

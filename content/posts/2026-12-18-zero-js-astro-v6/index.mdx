@@ -10,9 +10,6 @@ draft: false
 math: true
 ---
 
-import Callout from '../../../src/components/mdx/Callout.astro';
-import Figure from '../../../src/components/mdx/Figure.astro';
-import Footnote from '../../../src/components/mdx/Footnote.astro';
 import pipelineSvg from './pipeline.svg';
 
 個人サイトをゼロから組み直すにあたり、クライアント側のランタイム JS と外部 Web フォントを完全に外した。結論から言えば、Astro v6 の静的出力と 2026 年時点の標準 HTML/CSS だけで、カテゴリ絞り込み・脚注・数式・ページ遷移・OGP 生成まで実用上の不足なく完結する。
