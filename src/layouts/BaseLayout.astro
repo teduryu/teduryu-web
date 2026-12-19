@@ -1,6 +1,7 @@
 ---
 import '../styles/main.css';
 import { SITE } from '../config/site';
+import { SPECULATION_RULES_JSON } from '../config/speculation-rules';
 
 interface Props {
   title?: string;
@@ -26,9 +27,6 @@ const isWriting = pathname === '/writing' || pathname.startsWith('/writing/');
 const baseUrl = Astro.site ?? SITE.url;
 const canonicalUrl = new URL(pathname, baseUrl).toString();
 const ogImageUrl = new URL(ogImage, baseUrl).toString();
-const speculationRules = JSON.stringify({
-  prerender: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }],
-});
 const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
 ---
 
@@ -52,7 +50,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="speculationrules" is:inline set:html={speculationRules} />
+    <script type="speculationrules" is:inline set:html={SPECULATION_RULES_JSON} />
     {jsonLdText && <script type="application/ld+json" is:inline set:html={jsonLdText} />}
   </head>
   <body>

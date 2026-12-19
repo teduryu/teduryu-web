@@ -87,5 +87,8 @@ describe('Architecture Fitness Functions (Static)', () => {
     expect(headers).toContain('X-Content-Type-Options: nosniff');
     expect(headers).toContain('Referrer-Policy:');
     expect(headers).toContain('Permissions-Policy:');
+    // meta の CSP では frame-ancestors が効かないので、ヘッダーで届ける
+    expect(headers).toContain("Content-Security-Policy: frame-ancestors 'none'");
+    expect(headers).toContain('X-Frame-Options: DENY');
   });
 });
