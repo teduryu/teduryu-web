@@ -7,7 +7,7 @@
 1. **True Zero-Runtime-JS & System Fonts**
    - 通常閲覧時のクライアント JS は **0 KB** を維持する（コードブロックのコピー処理のみ上限 5 KB 以内で例外）。
    - 本文は OS 標準のシステムフォントを使用し、外部 Web フォントの読み込みを追加しない。
-   - UI は HTML / CSS 標準で実装する（`<details>`、Popover API + CSS Anchor Positioning、CSS `:has()`、Cross-Document View Transitions）。検索機能・テーマ切替・アクセス解析を追加しない。
+   - UI は HTML / CSS 標準で実装する（`<details>`、Popover API、CSS `:has()`、Cross-Document View Transitions）。検索機能・テーマ切替・アクセス解析を追加しない。
 2. **No CSS Frameworks & Light-Only Palette**
    - Tailwind CSS や CSS-in-JS を導入しない。`src/styles/` の Modern Vanilla CSS（`@layer reset, tokens, base, prose, utilities;`）と Astro Scoped `<style>` のみ使用する。
    - **ライトテーマ専用**（`color-scheme: light`）。ダークモード・`light-dark()`・テーマ切替スクリプトを追加しない。

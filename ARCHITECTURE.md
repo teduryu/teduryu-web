@@ -30,7 +30,7 @@
 ### 1.3 4つの技術的理想（Core Principles）
 
 1. **True Zero-Runtime-JS & Zero Web-Font Overhead**
-   通常閲覧時のクライアント JS は **完全 0 KB**（コードブロックのコピー処理のみ例外）、本文フォントは **OS 標準システムフォント** を採用して外部フォント通信もゼロに抑える。インタラクションはすべて HTML / CSS 標準（View Transitions、Popover API、Anchor Positioning、`<details>`、CSS `:has()`）で完結させる。
+   通常閲覧時のクライアント JS は **完全 0 KB**（コードブロックのコピー処理のみ例外）、本文フォントは **OS 標準システムフォント** を採用して外部フォント通信もゼロに抑える。インタラクションはすべて HTML / CSS 標準（View Transitions、Popover API、`<details>`、CSS `:has()`）で完結させる。
 2. **Zero-Abstraction CSS**
    Tailwind CSS 等の外部 CSS フレームワークに依存せず、Cascade Layers・Nesting・OKLCH といった Web 標準 CSS と Astro の Scoped CSS のみで長寿命なスタイル基盤を構築する。
 3. **Build-Time Heavy, Edge-Time Light**
@@ -45,34 +45,34 @@
 - **ヘッダー**：左に `teduryu`（トップへ戻る）、右に `Projects` と `Writing` のみ（ユーティリティボタンなし）。
 - **フッター**：左に `© teduryu`、右に `GitHub` / `RYVEKT` / `RSS` を集約。
 
-| パス                  | 役割             | レンダリング | 備考                                                                                                      |
-| :-------------------- | :--------------- | :----------- | :-------------------------------------------------------------------------------------------------------- |
-| `/`                   | トップページ     | Static       | `teduryu` 見出し＋簡潔なプロフィール（キャッチフレーズなし）、主要 Projects（抜粋）、最新 Writing（抜粋） |
-| `/projects`           | プロジェクト一覧 | Static       | `すべて` / `個人開発` / `RYVEKT` を CSS `:has()` で即時絞り込み                                           |
-| `/projects/[slug]`    | プロジェクト詳細 | Static       | パンくず（`Projects / タイトル`）、背景・課題・静的 SVG 図解・補足 `<details>`、末尾に一覧戻り            |
-| `/writing`            | 記事・メモ一覧   | Static       | 日付・読了時間なしの純粋なタイトル＋要約リスト、タグ絞り込みリンク                                        |
-| `/writing/tags/[tag]` | タグ別一覧       | Static       | 静的ルート分割によるタグ絞り込み（Zero-JS・URL共有・SEO対応）                                             |
-| `/writing/[slug]`     | 記事詳細         | Static       | パンくず（`Writing / 記事`）、タイトル・本文・Popover 脚注・数式・コードブロック、末尾に一覧戻り          |
-| `/404`                | Not Found ページ | Static       | `wrangler.jsonc` の `not_found_handling: "404-page"` と連動                                               |
-| `/rss.xml`            | RSS 2.0 フィード | Build-time   | `posts` コレクションから自動生成（`draft: false` のみ、内部 `publishedAt` を使用）                        |
-| `/llms.txt`           | AI向けサイト索引 | Build-time   | サイト概要・主要プロジェクト・記事一覧の Markdown 索引                                                    |
-| `/og/[...slug].png`   | 動的OGP画像      | Build-time   | Satori + Resvg + BudouX で事前生成（`prerender = true` 必須）＋デフォルト画像フォールバック               |
-| `/sitemap-index.xml`  | サイトマップ     | Build-time   | `@astrojs/sitemap` による自動生成                                                                         |
+| パス                  | 役割             | レンダリング | 備考                                                                                                             |
+| :-------------------- | :--------------- | :----------- | :--------------------------------------------------------------------------------------------------------------- |
+| `/`                   | トップページ     | Static       | `teduryu` 見出し＋簡潔なプロフィール（キャッチフレーズなし）、主要 Projects（抜粋）、最新 Writing（抜粋）        |
+| `/projects`           | プロジェクト一覧 | Static       | `すべて` / `個人開発` / `RYVEKT` を CSS `:has()` で即時絞り込み                                                  |
+| `/projects/[slug]`    | プロジェクト詳細 | Static       | パンくず（`Projects / タイトル`）、背景・課題・静的 SVG 図解・補足 `<details>`、末尾に一覧戻り                   |
+| `/writing`            | 記事・メモ一覧   | Static       | 日付・読了時間なしの純粋なタイトル＋要約リスト、タグ絞り込みリンク                                               |
+| `/writing/tags/[tag]` | タグ別一覧       | Static       | 静的ルート分割によるタグ絞り込み（Zero-JS・URL共有・SEO対応）                                                    |
+| `/writing/[slug]`     | 記事詳細         | Static       | パンくず（`Writing / 記事`）、タイトル・本文・Popover 脚注と末尾の脚注一覧・数式・コードブロック、末尾に一覧戻り |
+| `/404`                | Not Found ページ | Static       | `wrangler.jsonc` の `not_found_handling: "404-page"` と連動                                                      |
+| `/rss.xml`            | RSS 2.0 フィード | Build-time   | `posts` コレクションから自動生成（`draft: false` のみ、内部 `publishedAt` を使用）                               |
+| `/llms.txt`           | AI向けサイト索引 | Build-time   | サイト概要・主要プロジェクト・記事一覧の Markdown 索引                                                           |
+| `/og/[...slug].png`   | 動的OGP画像      | Build-time   | Satori + Resvg + BudouX で事前生成（`prerender = true` 必須）＋デフォルト画像フォールバック                      |
+| `/sitemap-index.xml`  | サイトマップ     | Build-time   | `@astrojs/sitemap` による自動生成                                                                                |
 
 ## 3. 技術スタックと選定理由
 
-| レイヤー         | 選定技術                                                                               | 選定理由                                                                                                          |
-| :--------------- | :------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
-| フレームワーク   | **Astro v6**（Vite 7、`output: 'static'`）                                             | Zero-JS デフォルト、Content Layer API、Built-in CSP、将来の Live Content Collections 拡張性                       |
-| ランタイム / PM  | **Node.js 24 LTS** + **pnpm**（`packageManager` 固定）                                 | Astro v6 の必須要件（Node 22.12+）。クラウド VM ごとの環境ブレを `.node-version` と `--frozen-lockfile` で排除    |
-| スタイリング     | **Modern Vanilla CSS** + **Astro Scoped CSS** + **システムフォント**                   | 外部フレームワーク・Web フォント非依存。`@layer`・ライト専用 OKLCH・Anchor Positioning・`:has()` を標準仕様で活用 |
-| 遷移・先読み     | **Cross-Document View Transitions** + **Speculation Rules**                            | JS ルーター（`<ClientRouter />`）を排除し、純粋な MPA のまま高速・滑らかな遷移を実現                              |
-| コンテンツ表現   | **MDX** / **Expressive Code (Shiki)** / **KaTeX** / **静的SVG** / **BudouX**           | 完全ビルド時静的レンダリング。Chromium 依存を避けて静的 SVG を採用し、OGP の日本語改行品質を BudouX で担保        |
-| インフラ         | **Cloudflare Workers + Static Assets**（`wrangler.jsonc`）                             | 初期は完全静的アセット配信のみ（アダプタ不要・無料・最速）。PR ごとにプレビュー URL を発行（`noindex` 付与）      |
-| Lint / Format    | **Biome v2.6** 一本化（`biome.jsonc`）                                                 | 依存最小を貫き単一 Rust バイナリへ統一。`.astro` は `overrides` で実験的対応の誤検知を回避                        |
-| 型検査           | **TypeScript (`strictest`)** + **`astro check`**                                       | `noUncheckedIndexedAccess` を含む厳格な型安全性と `.astro` テンプレート検証                                       |
-| テスト・監査     | **Vitest**（単体・設計・記事・ビルド後監査）+ **Playwright**（CI 専用 E2E / a11y）     | VM 内の高速検証（`pnpm verify`）と CI 上のブラウザ検証（E2E・axe・横溢れ検知）を責務分離                          |
-| リモート開発基盤 | **クラウド AI エージェント**（特定ツール非依存）+ **GitHub CLI (`gh`)** + **Lefthook** | 無料枠の決定論的 CI に徹し、AI の独立セカンドオピニオン監査は必要なときだけ別セッションで実施                     |
+| レイヤー         | 選定技術                                                                               | 選定理由                                                                                                       |
+| :--------------- | :------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
+| フレームワーク   | **Astro v6**（Vite 7、`output: 'static'`）                                             | Zero-JS デフォルト、Content Layer API、Built-in CSP、将来の Live Content Collections 拡張性                    |
+| ランタイム / PM  | **Node.js 24 LTS** + **pnpm**（`packageManager` 固定）                                 | Astro v6 の必須要件（Node 22.12+）。クラウド VM ごとの環境ブレを `.node-version` と `--frozen-lockfile` で排除 |
+| スタイリング     | **Modern Vanilla CSS** + **Astro Scoped CSS** + **システムフォント**                   | 外部フレームワーク・Web フォント非依存。`@layer`・ライト専用 OKLCH・Popover API・`:has()` を標準仕様で活用     |
+| 遷移・先読み     | **Cross-Document View Transitions** + **Speculation Rules**                            | JS ルーター（`<ClientRouter />`）を排除し、純粋な MPA のまま高速・滑らかな遷移を実現                           |
+| コンテンツ表現   | **MDX** / **Expressive Code (Shiki)** / **KaTeX** / **静的SVG** / **BudouX**           | 完全ビルド時静的レンダリング。Chromium 依存を避けて静的 SVG を採用し、OGP の日本語改行品質を BudouX で担保     |
+| インフラ         | **Cloudflare Workers + Static Assets**（`wrangler.jsonc`）                             | 初期は完全静的アセット配信のみ（アダプタ不要・無料・最速）。PR ごとにプレビュー URL を発行（`noindex` 付与）   |
+| Lint / Format    | **Biome v2.6** 一本化（`biome.jsonc`）                                                 | 依存最小を貫き単一 Rust バイナリへ統一。`.astro` は `overrides` で実験的対応の誤検知を回避                     |
+| 型検査           | **TypeScript (`strictest`)** + **`astro check`**                                       | `noUncheckedIndexedAccess` を含む厳格な型安全性と `.astro` テンプレート検証                                    |
+| テスト・監査     | **Vitest**（単体・設計・記事・ビルド後監査）+ **Playwright**（CI 専用 E2E / a11y）     | VM 内の高速検証（`pnpm verify`）と CI 上のブラウザ検証（E2E・axe・横溢れ検知）を責務分離                       |
+| リモート開発基盤 | **クラウド AI エージェント**（特定ツール非依存）+ **GitHub CLI (`gh`)** + **Lefthook** | 無料枠の決定論的 CI に徹し、AI の独立セカンドオピニオン監査は必要なときだけ別セッションで実施                  |
 
 ## 4. ディレクトリ構成と責務境界
 
@@ -275,13 +275,13 @@ export const collections = { posts, projects };
 
 対象ブラウザは **最新 2 世代の Chrome / Safari / Firefox** とする。実験的 Web 標準はすべてプログレッシブ・エンハンスメントとして設計し、非対応ブラウザでも機能・可読性を一切損なわない。
 
-| 機能                                 | 対応ブラウザでの挙動                     | 非対応ブラウザでの劣化（Fallback）             |
-| :----------------------------------- | :--------------------------------------- | :--------------------------------------------- |
-| Cross-Document View Transitions      | 滑らかなクロスフェード遷移               | 標準の即時 MPA 遷移                            |
-| Speculation Rules API                | ホバー／表示領域内リンクの事前読込       | クリック時の通常遷移                           |
-| CSS Anchor Positioning（脚注）       | 基準要素の直近に Popover 配置            | 画面中央モーダルまたは記事末尾の通常脚注リンク |
-| `interpolate-size: allow-keywords`   | `<details>` の滑らかな高さアニメーション | 標準の即時開閉                                 |
-| CSS `:has()` フィルタ（`/projects`） | 同一ページ内で即時絞り込み               | 全件表示（閲覧に支障なし）                     |
+| 機能                                 | 対応ブラウザでの挙動                     | 非対応ブラウザでの劣化（Fallback）                     |
+| :----------------------------------- | :--------------------------------------- | :----------------------------------------------------- |
+| Cross-Document View Transitions      | 滑らかなクロスフェード遷移               | 標準の即時 MPA 遷移                                    |
+| Speculation Rules API                | ホバー／表示領域内リンクの事前読込       | クリック時の通常遷移                                   |
+| Popover API（脚注）                  | ボタンで脚注を画面中央に開く             | 記事末尾の脚注一覧を読む（印刷・リーダー表示でも同じ） |
+| `interpolate-size: allow-keywords`   | `<details>` の滑らかな高さアニメーション | 標準の即時開閉                                         |
+| CSS `:has()` フィルタ（`/projects`） | 同一ページ内で即時絞り込み               | 全件表示（閲覧に支障なし）                             |
 
 ### 6.4 タイポグラフィと SEO 基本要素
 
