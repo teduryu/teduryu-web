@@ -61,20 +61,10 @@ describe('Content Quality & Safety Audit', () => {
     }
   });
 
-  it('数式を使わない記事で math: true が立っていない（ブロック・インライン厳密判定）', () => {
+  it('廃止した math フラグを frontmatter に書いていない（数式は全記事で使える）', () => {
     for (const file of files) {
-      const raw = fs.readFileSync(file, 'utf8');
-      const fmMatch = raw.match(/^---\n([\s\S]*?)\n---/);
-      if (!fmMatch) continue;
-      const hasMathFlag = /^math:\s*true\b/m.test(fmMatch[1] ?? '');
-      if (hasMathFlag) {
-        const body = raw.slice(fmMatch[0].length).replace(/```[\s\S]*?```/g, '');
-        const hasBlockMath = /\$\$[\s\S]+?\$\$/.test(body);
-        const hasInlineMath = /(?<!\\)\$(?!\s)[^$\n]+?(?<!\s)\$/.test(body);
-        expect(hasBlockMath || hasInlineMath, `math: true set without LaTeX math in ${file}`).toBe(
-          true,
-        );
-      }
+      const frontmatter = fs.readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
+      expect(frontmatter, `Obsolete math flag in ${file}`).not.toMatch(/^math:/m);
     }
   });
 

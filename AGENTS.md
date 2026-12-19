@@ -17,7 +17,7 @@
    - キャッチフレーズ、ブログ UI 上の日付表示（`publishedAt` は並び替え・RSS 用の内部データのみ、`updatedAt` は持たない）、読了時間、種別ラベル、プロジェクト一覧のメタ列、ステータスドット、`Active:`/`Stack:` 帯、枠付きバッジを追加しない。
    - セクション間は余白で区切り、ヘッダー貫通下線やリスト外枠線を引かない。ヘッダー左右端は本文カラムと 1px 単位で揃える。UX アフォーダンス（行ホバー、右端 `→`、現在地ナビ下線、パンくず、末尾戻りリンク 1 本）は維持する。
 4. **Build-Time Rendering Only & Pure Strict CSP**
-   - コードハイライト（Expressive Code）、数式（KaTeX、`math: true` のみ）、OGP（Satori + Resvg + BudouX、`export const prerender = true;` 必須、TTF/OTF は `src/assets/fonts/` に分離）、RSS、`llms.txt` はすべてビルド時生成とする。
+   - コードハイライト（Expressive Code）、数式（KaTeX の MathML 出力、全記事で有効）、OGP（Satori + Resvg + BudouX、`export const prerender = true;` 必須、TTF/OTF は `src/assets/fonts/` に分離）、RSS、`llms.txt` はすべてビルド時生成とする。
    - 図解は静的 SVG を同ディレクトリに Colocation する（ビルド時 Chromium 依存の Mermaid 等を無断追加しない）。
    - Astro v6 Built-in CSP を前提とし、外部 CDN スクリプト・`unsafe-inline`・`wasm-unsafe-eval` を要求する実装を禁止する。
 

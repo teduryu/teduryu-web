@@ -15,7 +15,6 @@ const posts = defineCollection({
     publishedAt: z.coerce.date(),
     tags: z.array(z.string().min(1)).default([]),
     draft: z.boolean().default(false),
-    math: z.boolean().default(false),
   }),
 });
 

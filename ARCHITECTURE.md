@@ -187,7 +187,6 @@ const posts = defineCollection({
     publishedAt: z.coerce.date(),
     tags: z.array(z.string().min(1)).default([]),
     draft: z.boolean().default(false),
-    math: z.boolean().default(false),
   }),
 });
 
@@ -297,13 +296,13 @@ export const collections = { posts, projects };
 
 ## 7. ブログ表現・ビルドパイプラインと純粋 Strict CSP
 
-| 機能                   | 実装方式                                                                 | クライアント JS / 注意点                                                  |
-| :--------------------- | :----------------------------------------------------------------------- | :------------------------------------------------------------------------ |
-| コードブロック         | `astro-expressive-code`（Shiki ベース、行ハイライト・diff・コピー）      | コピー処理のみ極小（上限 5 KB）。Built-in CSP でハッシュ自動許可          |
-| 数式                   | `remark-math` + `rehype-katex`（`math: true` の記事のみ KaTeX CSS 読込） | 0 KB                                                                      |
-| 図解・アーキテクチャ図 | 静的 SVG（淡い背景面 `--bg-subtle` 上に配置）                            | 0 KB。将来必要時のみ `rehype-mermaid` を検討                              |
-| 動的 OGP               | `src/pages/og/[...slug].png.ts`（`export const prerender = true` 必須）  | 0 KB。Satori 用 TTF/OTF サブセット＋BudouX で日本語の自然な文節改行を実現 |
-| AI 索引                | `src/pages/llms.txt.ts` でサイト概要・プロジェクト・記事一覧を出力       | 0 KB                                                                      |
+| 機能                   | 実装方式                                                                         | クライアント JS / 注意点                                                  |
+| :--------------------- | :------------------------------------------------------------------------------- | :------------------------------------------------------------------------ |
+| コードブロック         | `astro-expressive-code`（Shiki ベース、行ハイライト・diff・コピー）              | コピー処理のみ極小（上限 5 KB）。Built-in CSP でハッシュ自動許可          |
+| 数式                   | `remark-math` + `rehype-katex`（MathML 出力のため KaTeX CSS 不要、全記事で有効） | 0 KB                                                                      |
+| 図解・アーキテクチャ図 | 静的 SVG（淡い背景面 `--bg-subtle` 上に配置）                                    | 0 KB。将来必要時のみ `rehype-mermaid` を検討                              |
+| 動的 OGP               | `src/pages/og/[...slug].png.ts`（`export const prerender = true` 必須）          | 0 KB。Satori 用 TTF/OTF サブセット＋BudouX で日本語の自然な文節改行を実現 |
+| AI 索引                | `src/pages/llms.txt.ts` でサイト概要・プロジェクト・記事一覧を出力               | 0 KB                                                                      |
 
 ### 7.1 純粋な Strict CSP と HTTP セキュリティヘッダ
 
@@ -387,7 +386,7 @@ Phase 1〜3 は完全静的サイト（`output: 'static'`）として `@astrojs/
 
 - **「2 回注意した規約はテストコードにする」**：
   - `tests/unit/architecture.test.ts`：禁止依存、CSS / `<style>` ブロック内のライト専用・OKLCH 規約、`About`/検索/解析の非混入、`og` の `prerender = true`、`public/_headers` の必須セキュリティヘッダを検証。
-  - `tests/unit/content-audit.test.ts`：ディレクトリ命名（`YYYY-MM-DD-slug`）、見出し階層、MDX 画像の非空 `alt` と同ディレクトリ実在確認、`math: true` の厳密整合、AI 定型句、シークレット形式、および CI Secret（`DENYLIST_PATTERNS`）による非公開ワード検査を実行。
+  - `tests/unit/content-audit.test.ts`：ディレクトリ命名（`YYYY-MM-DD-slug`）、見出し階層、MDX 画像の非空 `alt` と同ディレクトリ実在確認、廃止した `math` フラグの非混入、AI 定型句、シークレット形式、および CI Secret（`DENYLIST_PATTERNS`）による非公開ワード検査を実行。
   - `tests/postbuild/dist-audit.test.ts`：ビルド後の `dist/` を走査し、通常ページの **0 KB JS**・コード記事ページの Expressive Code 上限・必須生成物（`index.html`, `404.html`, `rss.xml`, `llms.txt`）を検証。
 - **オンデマンド独立監査**：重要な設計変更や公開前記事でセカンドオピニオンが欲しいときは、執筆・実装セッションとは別のエージェントセッションで `docs/playbooks/review-pr.md` を実行し、`gh pr diff` を客観監査させる（Actions 側の LLM 課金ゼロ）。
 
