@@ -36,6 +36,8 @@ const focusableCodeBlocks = {
 export default defineConfig({
   site: siteUrl,
   output: 'static',
+  // 内部 URL は末尾スラッシュありに統一する（Workers の auto-trailing-slash と canonical に合わせる）。
+  trailingSlash: 'always',
   integrations: [
     expressiveCode({
       themes: ['github-light'],
