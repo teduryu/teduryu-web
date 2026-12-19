@@ -60,14 +60,14 @@ AI が自律的に記事やプロジェクト記録を生成する際、以下�
   - 記載可：課題設定、抽象化したアーキテクチャ図（静的 SVG）、一般的な技術選定の理由、公開許可済みの画面キャプチャ。
   - 記載禁止：ソースコードの機密実装、API キー・トークン・シークレット、内部エンドポイントやステージング URL、未公開の顧客・取引先・チームメンバー情報、学内限定 URL や認証が必要な資料の中身。
 - **個人情報**：
-  - 著者名義・所属の表記は `src/config/site.ts` の方針に従い、本文中に本名・メールアドレス・電話番号・詳細な居住地を無断記載しない（CI Secret `DENYLIST_PATTERNS` で自動検査）。
+  - 著者名義・所属の表記は `src/config/site.ts` の方針に従い、本文中に本名・メールアドレス・電話番号・詳細な居住地を無断記載しない（CI Secret `DENYLIST_PATTERNS` で自動検査）。サイトの連絡先は `site.ts` の `contact.email` だけで、フッターに出す。記事本文には書かない。
 - **著作権・引用**：
   - 第三者の図表・コード・文章を引用する場合は、必要最小限の引用要件を満たし出典を明記する。権利が不明な画像やスクリーンショットを流用しない。
 
 ## 6. 執筆から公開までの標準リモートワークフロー（シンプル PR 型）
 
-1. Gemini Task で `gh repo clone` → `bash scripts/bootstrap.sh` → `bash scripts/context-snapshot.sh` を実行し、既存記事・タグ・ブランチ状況を把握する。
+1. クラウドエージェントで `gh repo clone` → `bash scripts/bootstrap.sh` → `bash scripts/context-snapshot.sh` を実行し、既存記事・タグ・ブランチ状況を把握する。
 2. `docs/playbooks/new-post.md`（または `new-project.md`）に従い、`post/<slug>`（または `project/<slug>`）ブランチを切って **`draft: false`** で記事を作成する（未完成の下書きを保存する場合のみ `draft: true`）。
 3. VM 内で `pnpm verify`（`content-audit.test.ts` と `dist-audit.test.ts` を含む）をすべて通す。
 4. `gh pr create` で PR を作成し、`ci.yml` の通過と Cloudflare Workers プレビュー URL（`noindex` 付き）の生成を確認する。
-5. 必要に応じ別 Gemini Task（`docs/playbooks/review-pr.md`）で独立監査を行い、人間がプレビュー URL を確認して `main` へマージ・即本番公開する。
+5. 必要に応じ別セッション（`docs/playbooks/review-pr.md`）で独立監査を行い、人間がプレビュー URL を確認して `main` へマージ・即本番公開する。

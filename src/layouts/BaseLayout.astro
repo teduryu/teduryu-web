@@ -74,6 +74,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
         <a href={SITE.links.github} rel="noopener noreferrer">GitHub</a>
         <a href={SITE.links.ryvekt} rel="noopener noreferrer">RYVEKT</a>
         <a href={SITE.links.rss}>RSS</a>
+        <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>
       </div>
     </footer>
   </body>
@@ -159,7 +160,8 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
 
   .footer-links {
     display: flex;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
   }
 
   .footer-links a {

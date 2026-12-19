@@ -1,6 +1,6 @@
-# AGENTS.md — teduryu-web (v6 / Final)
+# AGENTS.md — teduryu-web (v6)
 
-本リポジトリは `teduryu` の個人ホームページ（Private / All Rights Reserved）であり、**Web 標準・完全 Zero-Runtime-JS・システムフォント・型安全・Gemini Task × GitHub CLI（`gh`）リモート開発のモデルケース**である。本ファイルは **200 行以内**（コードから推測できない制約とポインタのみ）を維持する。
+本リポジトリは `teduryu` の個人ホームページ（Private / All Rights Reserved）であり、**Web 標準・完全 Zero-Runtime-JS・システムフォント・型安全・クラウド AI エージェント × GitHub CLI（`gh`）リモート開発のモデルケース**である（使うツールは問わない）。本ファイルは **200 行以内**（コードから推測できない制約とポインタのみ）を維持する。
 
 ## 1. 最優先の設計制約（Non-Negotiable Constraints）
 
@@ -30,7 +30,7 @@
 | 全体設計・スキーマ・CSS トークン・CSP・Workers 設定 | `ARCHITECTURE.md`                                      |
 | 設計判断の背景（なぜ作らないか）                    | `docs/adr/`                                            |
 | 記事・プロジェクト執筆の文体・AI 臭排除・機密基準   | `docs/EDITORIAL.md`                                    |
-| Gemini Task × `gh` CLI 標準リモート開発ループ       | `docs/playbooks/remote-dev.md`                         |
+| クラウドエージェント × `gh` CLI 標準開発ループ      | `docs/playbooks/remote-dev.md`                         |
 | 新規記事 / 新規プロジェクト記録の作成手順           | `docs/playbooks/new-post.md` / `new-project.md`        |
 | 独立 PR 監査 / サイト包括監査手順                   | `docs/playbooks/review-pr.md` / `audit-site.md`        |
 | クローン直後の環境構築 / 現状スナップショット取得   | `scripts/bootstrap.sh` / `scripts/context-snapshot.sh` |
@@ -53,16 +53,17 @@ Node.js 22 LTS と `pnpm` を使用（`npm` / `yarn` 禁止）。Lint / Format �
 ## 4. 非自明な責務境界と機密ガードレール
 
 - `content/posts/YYYY-MM-DD-slug/index.mdx` は `generateId` で日付を剥がし `/writing/slug` とする。公開予定の記事 PR は `draft: false` で作成し、プレビュー確認後にマージ公開する（`draft: true` は未完成の仕掛かり記事専用）。
-- `src/config/site.ts` が URL（`SITE_URL`）・名義・所属・外部リンクの単一ソース。コンポーネントや記事に本名・ドメイン・個人連絡先を直書きしない。
+- `src/config/site.ts` が URL（`SITE_URL`）・名義・所属・連絡用メールアドレス（`contact.email`）・外部リンクの単一ソース。コンポーネントや記事に本名・ドメイン・個人連絡先を直書きしない（掲載する連絡先は `contact.email` の 1 件だけ）。
 - `visibility: 'private'` のプロジェクト紹介には、**機密実装・API キー・内部エンドポイント・未公開顧客情報・学内限定 URL** を絶対に記載しない（詳細は `docs/EDITORIAL.md`）。
 - `src/lib/` は純粋関数のみとし、対応するテストを `tests/unit/` に書く。
 
-## 5. リモート開発（Gemini Task × `gh`）厳守事項
+## 5. リモート開発（クラウドエージェント × `gh`）厳守事項
 
 1. **1 タスク ＝ 1 ブランチ ＝ 1 PR**：必ず `feat/*`, `fix/*`, `post/*`, `project/*`, `chore/*` ブランチを切り、`gh pr create` で PR を作成する。
-2. **禁止操作**：`main` への直接プッシュ、`git push --force`、AI による自己マージ（`gh pr merge`）、手動 `wrangler deploy`、Lefthook（`--no-verify`）のバイパスを禁止する。
+2. **禁止操作**：`main` への直接プッシュ、`git push --force`、AI による自己マージ（`gh pr merge`）、手動 `wrangler deploy`、Lefthook（`--no-verify`）のバイパスを禁止する。`main` にはブランチ保護がない（無料の非公開リポジトリでは使えない）ので、これは設定ではなく規律で守る。本番公開は `ci.yml` の成功後にだけ走る（ADR 0002）。
 3. **保護ファイルの明示**：`public/_headers`, `wrangler.jsonc`, `src/config/site.ts`, `.github/workflows/*` を変更した場合は、PR 本文に必ず変更理由と影響範囲を明記する。
-4. **規約のコード化**：人間から **2 回指摘された規約** は Markdown への追記で済ませず、`tests/unit/` または `tests/postbuild/` に機械検証として追加する。
+4. **文書より実装**：`ARCHITECTURE.md` などの文書と実装・テストが食い違っていたら、実装とテストを正とし、文書を直す PR を出す（文書に合わせて実装を変えない）。
+5. **規約のコード化**：人間から **2 回指摘された規約** は Markdown への追記で済ませず、`tests/unit/` または `tests/postbuild/` に機械検証として追加する。
 
 ## 6. PR 作成前の完了チェックリスト（必須）
 

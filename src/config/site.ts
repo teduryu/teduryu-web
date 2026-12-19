@@ -7,6 +7,9 @@ export const SITE = {
   locale: 'ja_JP',
   lang: 'ja',
   affiliation: '東京科学大学 環境・社会理工学院 / RYVEKT',
+  contact: {
+    email: 'teduryu@gmail.com',
+  },
   links: {
     github: 'https://github.com/teduryu',
     ryvekt: 'https://ryvekt-web.pages.dev',
