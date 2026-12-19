@@ -23,7 +23,7 @@ const externalLinks = [
 
 <BaseLayout title={title} description={summary} {...(ogImage ? { ogImage } : {})}>
   <article>
-    <Breadcrumb parentLabel="Projects" parentHref="/projects" currentLabel={title} />
+    <Breadcrumb parentLabel="Projects" parentHref="/projects/" currentLabel={title} />
 
     <header class="page-header">
       <h1>{title}</h1>
@@ -46,7 +46,7 @@ const externalLinks = [
     </div>
 
     <div class="detail-end">
-      <a class="return-link" href="/projects">← Projects 一覧へ戻る</a>
+      <a class="return-link" href="/projects/">← Projects 一覧へ戻る</a>
     </div>
   </article>
 </BaseLayout>

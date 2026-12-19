@@ -1,11 +1,18 @@
+import { createHash } from 'node:crypto';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 import expressiveCode from 'astro-expressive-code';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
+import { SPECULATION_RULES_JSON } from './src/config/speculation-rules';
 
 const siteUrl = process.env.SITE_URL ?? 'https://teduryu-web.noyu.workers.dev';
+
+const sha256 = (text) => createHash('sha256').update(text).digest('base64');
+
+// is:inline の speculationrules は Astro の自動ハッシュに入らないので、自分で許可する。
+const speculationRulesHash = `sha256-${sha256(SPECULATION_RULES_JSON)}`;
 
 /**
  * 横スクロールするコードブロックをキーボードで操作できるようにする。
@@ -45,6 +52,8 @@ const rehypeFocusableBlockMath = () => (tree) => {
 export default defineConfig({
   site: siteUrl,
   output: 'static',
+  // 内部 URL は末尾スラッシュありに統一する（Workers の auto-trailing-slash と canonical に合わせる）。
+  trailingSlash: 'always',
   integrations: [
     expressiveCode({
       themes: ['github-light'],
@@ -82,6 +91,9 @@ export default defineConfig({
         "object-src 'none'",
         "base-uri 'self'",
       ],
+      scriptDirective: {
+        hashes: [speculationRulesHash],
+      },
     },
   },
 });

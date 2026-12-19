@@ -3,11 +3,11 @@ import { expect, test } from '@playwright/test';
 
 const CORE_ROUTES = [
   '/',
-  '/projects',
-  '/projects/teduryu-web',
-  '/writing',
-  '/writing/zero-js-astro-v6',
-  '/writing/tags/astro',
+  '/projects/',
+  '/projects/teduryu-web/',
+  '/writing/',
+  '/writing/zero-js-astro-v6/',
+  '/writing/tags/astro/',
 ] as const;
 
 test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
@@ -60,7 +60,7 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
   test('記事詳細で Expressive Code・MathML 数式・Popover 脚注・OGP メタが機能する', async ({
     page,
   }) => {
-    await page.goto('/writing/zero-js-astro-v6');
+    await page.goto('/writing/zero-js-astro-v6/');
 
     await expect(page.locator('.expressive-code')).toBeVisible();
     await expect(page.locator('math[display="block"]')).toBeVisible();
