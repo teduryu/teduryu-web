@@ -30,7 +30,7 @@ const projects = sortProjects(await getCollection('projects'));
       <ul class="item-list">
         {projects.map((project) => (
           <ProjectRow
-            href={`/projects/${project.id}`}
+            href={`/projects/${project.id}/`}
             title={project.data.title}
             summary={project.data.summary}
             affiliation={project.data.affiliation}
