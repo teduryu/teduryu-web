@@ -2,17 +2,11 @@
   .prose {
     max-width: var(--measure-prose);
     color: var(--fg-primary);
-    font-size: 0.96rem;
+    /* 本文は画面の幅によらず 16px（2026-12-19 Ryota が決定） */
+    font-size: 1rem;
     line-height: 1.85;
     /* 長い URL や識別子が狭い画面からはみ出さないよう、入りきらないときだけ折り返す */
     overflow-wrap: break-word;
-  }
-
-  /* スマホでは本文を 16px にして読みやすくする（2026-12-19 Ryota が決定） */
-  @media (width < 48rem) {
-    .prose {
-      font-size: 1rem;
-    }
   }
 
   .prose > * + * {
