@@ -10,7 +10,7 @@ interface Props {
   ogImage?: string;
   ogType?: 'website' | 'article';
   jsonLd?: Record<string, unknown>;
-  /** ページ上部に置く戻りリンク。トップでは置かない（ADR 0005）。 */
+  /** ヘッダー左に置く戻りリンク。トップでは置かず、代わりに slot="top" の見出しを置く（ADR 0005・0006）。 */
   back?: { href: string; label: string };
 }
 
@@ -55,16 +55,15 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     {jsonLdText && <script type="application/ld+json" is:inline set:html={jsonLdText} />}
   </head>
   <body>
-    {back && (
-      <nav class="shell back-nav" aria-label="戻る">
-        <a class="back-link" href={back.href}>← {back.label}</a>
-      </nav>
-    )}
-    <main class:list={['shell', 'site-main', { 'has-back': back }]}>
-      <slot />
-    </main>
-    <footer class="shell site-footer">
-      <ul class="footer-links">
+    <header class:list={['shell', 'site-top', { 'is-home': !back }]}>
+      {back ? (
+        <nav aria-label="戻る">
+          <a class="back-link" href={back.href}>← {back.label}</a>
+        </nav>
+      ) : (
+        <slot name="top" />
+      )}
+      <ul class="top-links">
         <li>
           <a href={SITE.links.github} rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
             <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false">
@@ -84,13 +83,25 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
           </a>
         </li>
       </ul>
-    </footer>
+    </header>
+    <main class="shell site-main">
+      <slot />
+    </main>
   </body>
 </html>
 
 <style>
-  .back-nav {
-    padding-top: clamp(1.5rem, 5vw, 2.25rem);
+  /* ヘッダー: 左に戻りリンク、右に GitHub とメールのアイコン（ADR 0006）。固定しない。 */
+  .site-top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-top: clamp(0.75rem, 3vw, 1.5rem);
+  }
+
+  /* トップはサイト名の見出しとアイコンを同じ行に並べる */
+  .site-top.is-home {
+    padding-top: clamp(1.75rem, 5vw, 2.75rem);
   }
 
   .back-link {
@@ -109,29 +120,16 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     }
   }
 
-  .site-main {
-    flex: 1;
-    padding-block: clamp(2.75rem, 6vw, 4.25rem) clamp(4.5rem, 8vw, 6.5rem);
-  }
-
-  .site-main.has-back {
-    padding-top: clamp(1.75rem, 4vw, 2.5rem);
-  }
-
-  .site-footer {
-    padding-block: 1.25rem 2.25rem;
-    border-top: 1px solid var(--border-subtle);
-  }
-
-  .footer-links {
+  .top-links {
     display: flex;
-    gap: 0.5rem;
-    margin-inline: -0.75rem;
+    gap: 0.25rem;
+    /* アイコンの絵の右端を本文カラムの右端に揃える */
+    margin-inline: auto -0.75rem;
     padding: 0;
     list-style: none;
   }
 
-  .footer-links a {
+  .top-links a {
     display: grid;
     place-items: center;
     width: 2.75rem;
@@ -142,8 +140,13 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
   }
 
   @media (hover: hover) {
-    .footer-links a:hover {
+    .top-links a:hover {
       color: var(--fg-primary);
     }
+  }
+
+  .site-main {
+    flex: 1;
+    padding-block: clamp(1.25rem, 3.5vw, 2.25rem) clamp(4.5rem, 8vw, 6.5rem);
   }
 </style>
