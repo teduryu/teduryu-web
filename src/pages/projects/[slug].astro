@@ -1,5 +1,8 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
+import Callout from '../../components/mdx/Callout.astro';
+import Figure from '../../components/mdx/Figure.astro';
+import Footnote from '../../components/mdx/Footnote.astro';
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
 
 export async function getStaticPaths() {
@@ -24,5 +27,6 @@ const { Content } = await render(project);
   links={project.data.links}
   ogImage={`/og/projects/${project.id}.png`}
 >
-  <Content />
+  {/* 記事では import せずに使えるよう、MDX コンポーネントはここから渡す */}
+  <Content components={{ Callout, Figure, Footnote }} />
 </ProjectLayout>

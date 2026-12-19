@@ -56,9 +56,12 @@ describe('Post-Build dist/ Audit', () => {
         let totalBytes = 0;
         for (const [, attrs, inlineBody] of scripts) {
           const srcMatch = (attrs ?? '').match(/\bsrc=["']([^"']+)["']/i);
-          if (srcMatch?.[1]?.startsWith('/')) {
+          if (srcMatch?.[1]) {
+            // 外部・相対の script は禁止。参照先が dist にないときも黙って 0 バイトにしない。
+            expect(srcMatch[1], `Non-local <script src> in ${file}`).toMatch(/^\//);
             const assetPath = path.join(DIST_DIR, srcMatch[1]);
-            if (fs.existsSync(assetPath)) totalBytes += fs.statSync(assetPath).size;
+            expect(fs.existsSync(assetPath), `Missing script ${srcMatch[1]} in ${file}`).toBe(true);
+            totalBytes += fs.statSync(assetPath).size;
           } else {
             totalBytes += Buffer.byteLength(inlineBody ?? '', 'utf8');
           }
