@@ -1,5 +1,4 @@
 ---
-import Breadcrumb from '../components/ui/Breadcrumb.astro';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
@@ -23,11 +22,8 @@ const externalLinks = [
 
 <BaseLayout title={title} description={summary} {...(ogImage ? { ogImage } : {})}>
   <article>
-    <Breadcrumb parentLabel="Projects" parentHref="/projects/" currentLabel={title} />
-
     <header class="page-header">
       <h1>{title}</h1>
-      <p class="page-desc">{summary}</p>
       {externalLinks.length > 0 && (
         <ul class="ext-links">
           {externalLinks.map((link) => (
@@ -59,12 +55,6 @@ const externalLinks = [
   .page-header h1 {
     font-size: clamp(1.5rem, 3vw, 1.95rem);
     margin-bottom: 0.65rem;
-  }
-
-  .page-desc {
-    color: var(--fg-secondary);
-    font-size: 0.94rem;
-    max-width: 54ch;
   }
 
   .ext-links {

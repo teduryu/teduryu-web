@@ -1,5 +1,4 @@
 ---
-import Breadcrumb from '../components/ui/Breadcrumb.astro';
 import { SITE } from '../config/site';
 import BaseLayout from './BaseLayout.astro';
 
@@ -33,8 +32,6 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <article>
-    <Breadcrumb parentLabel="Writing" parentHref="/writing/" currentLabel={title} />
-
     <header class="page-header">
       <h1>{title}</h1>
     </header>
