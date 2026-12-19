@@ -37,7 +37,7 @@
 
 ## 3. ツールチェインと標準コマンド
 
-Node.js 22 LTS と `pnpm` を使用（`npm` / `yarn` 禁止）。Lint / Format は **Biome v2.6 一本**（Prettier / ESLint 禁止、`.astro` 誤検知は `biome.jsonc` の `overrides` で制御）。
+Node.js 24 LTS と `pnpm` を使用（`npm` / `yarn` 禁止）。Lint / Format は **Biome v2.6 一本**（Prettier / ESLint 禁止、`.astro` 誤検知は `biome.jsonc` の `overrides` で制御）。
 
 | 目的                                        | コマンド                             |
 | :------------------------------------------ | :----------------------------------- |

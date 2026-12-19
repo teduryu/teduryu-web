@@ -64,7 +64,7 @@
 | レイヤー         | 選定技術                                                                               | 選定理由                                                                                                          |
 | :--------------- | :------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
 | フレームワーク   | **Astro v6**（Vite 7、`output: 'static'`）                                             | Zero-JS デフォルト、Content Layer API、Built-in CSP、将来の Live Content Collections 拡張性                       |
-| ランタイム / PM  | **Node.js 22 LTS** + **pnpm**（`packageManager` 固定）                                 | Astro v6 の必須要件（Node 22.12+）。クラウド VM ごとの環境ブレを `.node-version` と `--frozen-lockfile` で排除    |
+| ランタイム / PM  | **Node.js 24 LTS** + **pnpm**（`packageManager` 固定）                                 | Astro v6 の必須要件（Node 22.12+）。クラウド VM ごとの環境ブレを `.node-version` と `--frozen-lockfile` で排除    |
 | スタイリング     | **Modern Vanilla CSS** + **Astro Scoped CSS** + **システムフォント**                   | 外部フレームワーク・Web フォント非依存。`@layer`・ライト専用 OKLCH・Anchor Positioning・`:has()` を標準仕様で活用 |
 | 遷移・先読み     | **Cross-Document View Transitions** + **Speculation Rules**                            | JS ルーター（`<ClientRouter />`）を排除し、純粋な MPA のまま高速・滑らかな遷移を実現                              |
 | コンテンツ表現   | **MDX** / **Expressive Code (Shiki)** / **KaTeX** / **静的SVG** / **BudouX**           | 完全ビルド時静的レンダリング。Chromium 依存を避けて静的 SVG を採用し、OGP の日本語改行品質を BudouX で担保        |
@@ -373,7 +373,7 @@ Phase 1〜3 は完全静的サイト（`output: 'static'`）として `@astrojs/
 
 ### 9.2 Execution Layer（決定論的ゲートとリモート安全装置）
 
-- **冪等ブートストラップ（`scripts/bootstrap.sh`）**：`gh repo clone`（`--depth=50`）直後に Node 22 確認・`pnpm` 準備（`corepack` フォールバック含む）・`pnpm install --frozen-lockfile`・`lefthook install` を 1 コマンドで完了させる。
+- **冪等ブートストラップ（`scripts/bootstrap.sh`）**：`gh repo clone`（`--depth=50`）直後に Node 24 確認・`pnpm` 準備（`corepack` フォールバック含む）・`pnpm install --frozen-lockfile`・`lefthook install` を 1 コマンドで完了させる。
 - **Lefthook + 単一ゲート `pnpm verify`**：`git commit` / `git push` 時に `lefthook.yml` が必ず発火し、PR 作成前に `pnpm verify` でビルド後テストまで一括検証する。
 - **リモート操作の絶対禁止事項（ブランチ保護なしが前提）**：無料プランの非公開リポジトリでは `main` のブランチ保護・ルールセットが使えないため、保護設定には頼らない（ADR 0002）。AI エージェントによる `main` への直プッシュ、`--force`、自己マージ（`gh pr merge`）、手動 `wrangler deploy`、`--no-verify` はエージェントの規律として禁止する。機械的な守りは「マージの手前」ではなく「公開の手前」に置き、`main` が壊れても CI が通らない限り本番に出ない（`deploy.yml` は `ci.yml` の成功後にだけ動く）。
 
