@@ -118,12 +118,31 @@
     color: var(--fg-secondary);
   }
 
-  .prose math[display="block"] {
-    display: block;
+  /*
+   * ブロック数式は図と同じく、狭い画面でも縮めたり折り返したりせず、枠の中で横にずらして見る
+   * （2026-12-19 Ryota が決定）。枠は rehype プラグイン（src/lib/display-math.ts）が付ける。
+   * 数式を行の中の 1 つの塊として中央に置くと、入りきらないときは左端そろえになり、左が切れない。
+   */
+  .prose .math-display {
     overflow-x: auto;
+    overscroll-behavior-x: contain;
+    text-align: center;
     padding-block: 0.5rem;
     margin-block: 1.25em;
+  }
+
+  .prose .math-display math {
+    /* `inline math` を読めないブラウザは inline-block のまま（どちらも幅は中身なり） */
+    display: inline-block;
     font-size: 1.05em;
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  @supports (display: inline math) {
+    .prose .math-display math {
+      display: inline math;
+    }
   }
 
   .prose .endnotes {

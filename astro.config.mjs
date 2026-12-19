@@ -8,6 +8,7 @@ import remarkMath from 'remark-math';
 import { PALETTE } from './src/config/palette';
 import { SITE } from './src/config/site';
 import { SPECULATION_RULES_JSON } from './src/config/speculation-rules';
+import { rehypeScrollableDisplayMath } from './src/lib/display-math';
 import { rehypeEndnotes } from './src/lib/endnotes';
 
 const sha256 = (text) => createHash('sha256').update(text).digest('base64');
@@ -32,22 +33,6 @@ const focusableCodeBlocks = {
       visit(renderData.blockAst);
     },
   },
-};
-
-/**
- * 横にはみ出すブロック数式（MathML）をキーボードで横スクロールできるようにする。
- * <math display="block"> に tabindex="0" を付ける（axe: scrollable-region-focusable）。
- */
-const rehypeFocusableBlockMath = () => (tree) => {
-  const visit = (node) => {
-    const isBlockMath =
-      node.type === 'element' && node.tagName === 'math' && node.properties?.display === 'block';
-    if (isBlockMath) {
-      node.properties = { ...node.properties, tabIndex: 0 };
-    }
-    for (const child of node.children ?? []) visit(child);
-  };
-  visit(tree);
 };
 
 export default defineConfig({
@@ -82,7 +67,11 @@ export default defineConfig({
   markdown: {
     syntaxHighlight: false,
     remarkPlugins: [remarkMath],
-    rehypePlugins: [[rehypeKatex, { output: 'mathml' }], rehypeFocusableBlockMath, rehypeEndnotes],
+    rehypePlugins: [
+      [rehypeKatex, { output: 'mathml' }],
+      rehypeScrollableDisplayMath,
+      rehypeEndnotes,
+    ],
   },
   security: {
     csp: {
