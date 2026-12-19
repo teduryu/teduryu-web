@@ -142,10 +142,6 @@
     color: var(--fg-primary);
   }
 
-  .prose .endnote-back {
-    text-decoration: none;
-  }
-
   @media print {
     .prose .endnote-back {
       display: none;
