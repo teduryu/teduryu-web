@@ -73,6 +73,11 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     await expect(page.locator('#fn-1')).toBeVisible();
     await page.getByRole('button', { name: '脚注を閉じる' }).click();
     await expect(page.locator('#fn-1')).toBeHidden();
+
+    // 記事末尾の脚注一覧にも同じ脚注があり、本文へ戻れる
+    await expect(page.locator('#fn-note-1')).toContainText(':has()');
+    await expect(page.locator('#fn-note-1 a[href="#fnref-1"]')).toHaveCount(1);
+    await expect(page.locator('#fnref-1')).toHaveCount(1);
   });
 
   test('存在しないパスで 404 ページが返る', async ({ page }) => {

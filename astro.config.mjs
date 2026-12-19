@@ -6,6 +6,7 @@ import expressiveCode from 'astro-expressive-code';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 import { SPECULATION_RULES_JSON } from './src/config/speculation-rules';
+import { rehypeEndnotes } from './src/lib/endnotes';
 
 const siteUrl = process.env.SITE_URL ?? 'https://teduryu-web.noyu.workers.dev';
 
@@ -81,7 +82,7 @@ export default defineConfig({
   markdown: {
     syntaxHighlight: false,
     remarkPlugins: [remarkMath],
-    rehypePlugins: [[rehypeKatex, { output: 'mathml' }], rehypeFocusableBlockMath],
+    rehypePlugins: [[rehypeKatex, { output: 'mathml' }], rehypeFocusableBlockMath, rehypeEndnotes],
   },
   security: {
     csp: {

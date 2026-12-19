@@ -8,7 +8,7 @@ const { id, label = id } = Astro.props;
 const popoverId = `fn-${id}`;
 ---
 
-<span class="fn-wrap">
+<span class="fn-wrap" id={`fnref-${id}`}>
   <button
     type="button"
     class="fn-trigger"
