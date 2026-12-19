@@ -1,0 +1,20 @@
+/**
+ * CSS 変数を読めない描画先（Satori の OG 画像、Expressive Code の設定）のための色の単一ソース。
+ * CSS からは src/styles/tokens.css のカスタムプロパティを使う。
+ * `oklch` の値は tokens.css と同じでなければならない（tests/unit/architecture.test.ts で検査）。
+ */
+export const PALETTE = {
+  oklch: {
+    '--bg-subtle': 'oklch(0.962 0.003 260)',
+    '--border-subtle': 'oklch(0.93 0.003 260)',
+  },
+  /** Satori は OKLCH を描けないので、OG 画像だけ 16 進で持つ。 */
+  og: {
+    canvas: '#fcfcfd',
+    ink: '#22242a',
+    heading: '#1f2128',
+    secondary: '#525763',
+    muted: '#6b707c',
+    rule: '#e4e6eb',
+  },
+} as const;
