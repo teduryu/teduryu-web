@@ -50,9 +50,7 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     ).toHaveAttribute('aria-current', 'page');
   });
 
-  test('記事詳細で Expressive Code・MathML 数式・Popover 脚注・OGP メタが機能する', async ({
-    page,
-  }) => {
+  test('記事詳細で Expressive Code・MathML 数式・OGP メタが機能する', async ({ page }) => {
     await page.goto('/writing/zero-js-astro-v6/');
 
     await expect(page.locator('.expressive-code')).toBeVisible();
@@ -60,17 +58,6 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
 
     const ogImage = await page.locator('meta[property="og:image"]').getAttribute('content');
     expect(ogImage).toContain('/og/writing/zero-js-astro-v6.png');
-
-    // Popover API 脚注を開閉できる
-    await page.getByRole('button', { name: '脚注 1 を表示' }).click();
-    await expect(page.locator('#fn-1')).toBeVisible();
-    await page.getByRole('button', { name: '脚注を閉じる' }).click();
-    await expect(page.locator('#fn-1')).toBeHidden();
-
-    // 記事末尾の脚注一覧にも同じ脚注があり、本文へ戻れる
-    await expect(page.locator('#fn-note-1')).toContainText(':has()');
-    await expect(page.locator('#fn-note-1 a[href="#fnref-1"]')).toHaveCount(1);
-    await expect(page.locator('#fnref-1')).toHaveCount(1);
   });
 
   test('存在しないパスで 404 ページが返る', async ({ page }) => {

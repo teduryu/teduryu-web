@@ -7,23 +7,11 @@ draft: false
 
 import pipelineSvg from './pipeline.svg';
 
-個人サイトをゼロから組み直すにあたり、クライアント側のランタイム JS と外部 Web フォントを完全に外した。結論から言えば、Astro v6 の静的出力と 2026 年時点の標準 HTML/CSS だけで、カテゴリ絞り込み・脚注・数式・ページ遷移・OGP 生成まで実用上の不足なく完結する。
+個人サイトをゼロから組み直すにあたり、クライアント側のランタイム JS と外部 Web フォントを完全に外した。結論から言えば、Astro v6 の静的出力と 2026 年時点の標準 HTML/CSS だけで、脚注・数式・ページ遷移・OGP 生成まで実用上の不足なく完結する。
 
 ## JS を書かずに済ませた UI とその実装
 
-従来の静的サイトでクライアント JS を持ち込みやすい箇所は、絞り込み UI・脚注ポップアップ・ページ遷移ルーターの 3 つだった。これらを HTML/CSS 標準へ置き換えた。
-
-`/projects` のカテゴリ絞り込みは、ラジオボタンと CSS `:has()` だけで組んでいる<Footnote id="1">非対応ブラウザでは `:has()` ブロックが無視され、全件が表示されたままになるため閲覧性を損なわない。</Footnote>。
-
-```css title="src/pages/projects/index.astro"
-#projects-view:has(#pf-personal:checked) [data-affiliation='ryvekt'] {
-  display: none;
-}
-
-#projects-view:has(#pf-ryvekt:checked) [data-affiliation='personal'] {
-  display: none;
-}
-```
+従来の静的サイトでクライアント JS を持ち込みやすい箇所は、脚注ポップアップとページ遷移ルーターの 2 つだった。これらを HTML/CSS 標準へ置き換えた。
 
 脚注は HTML 標準の `popover="auto"` と `popovertarget` を使い、インライン `style` 属性も使わずに開閉できる構造にした。ページ遷移は JS ルーター（`<ClientRouter />`）を入れず、`@view-transition { navigation: auto; }` と Speculation Rules に任せている。
 
@@ -49,4 +37,4 @@ $$
   caption="エフェメラル VM 内ではブラウザを使わずに高速検証し、実ブラウザの E2E・a11y 検証は GitHub Actions に集約した。"
 />
 
-この構成にしてから、記事追加やレイアウト調整のたびに `dist/` の成果物とアクセシビリティ違反を自動で検知できるようになった。次は実際の個人開発・RYVEKT プロジェクトのケーススタディを順次追加していく。
+この構成にしてから、記事追加やレイアウト調整のたびに `dist/` の成果物とアクセシビリティ違反を自動で検知できるようになった。
