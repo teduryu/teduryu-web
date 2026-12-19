@@ -42,6 +42,7 @@ const popoverId = `fn-${id}`;
   }
 
   .fn-trigger {
+    position: relative;
     display: inline;
     padding: 0 0.18em;
     border: 0;
@@ -55,8 +56,17 @@ const popoverId = `fn-${id}`;
     border-radius: 3px;
   }
 
-  .fn-trigger:hover {
-    background-color: var(--bg-subtle);
+  /* 小さな上付きの [1] でも指で押せるよう、見えない押せる範囲を周りに広げる */
+  .fn-trigger::after {
+    content: '';
+    position: absolute;
+    inset: -0.75rem -0.35rem;
+  }
+
+  @media (hover: hover) {
+    .fn-trigger:hover {
+      background-color: var(--bg-subtle);
+    }
   }
 
   .fn-popover {
@@ -97,14 +107,18 @@ const popoverId = `fn-${id}`;
     color: var(--fg-muted);
     font-size: 1rem;
     line-height: 1;
-    padding: 0.15rem 0.3rem;
+    /* 見た目の位置は変えずに、押せる範囲を約 40px 角に広げる */
+    padding: 0.75rem;
+    margin: -0.6rem -0.45rem;
     cursor: pointer;
     border-radius: 4px;
   }
 
-  .fn-close:hover {
-    color: var(--fg-primary);
-    background-color: var(--bg-subtle);
+  @media (hover: hover) {
+    .fn-close:hover {
+      color: var(--fg-primary);
+      background-color: var(--bg-subtle);
+    }
   }
 
   .fn-popover-body {

@@ -11,10 +11,15 @@ const { src, alt, caption } = Astro.props;
 const resolvedSrc = typeof src === 'string' ? src : src.src;
 const width = typeof src === 'string' ? undefined : src.width;
 const height = typeof src === 'string' ? undefined : src.height;
+// 図解（SVG）は狭い画面で縮めすぎると文字が読めないので、読める幅を保って横スクロールにする。
+const isDiagram = /\.svg(?:$|\?)/i.test(resolvedSrc);
 ---
 
 <figure class="mdx-figure">
-  <div class="figure-frame">
+  <div
+    class:list={['figure-frame', { 'is-diagram': isDiagram }]}
+    tabindex={isDiagram ? 0 : undefined}
+  >
     <img src={resolvedSrc} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
   </div>
   {caption && <figcaption class="figure-caption">{caption}</figcaption>}
@@ -37,6 +42,19 @@ const height = typeof src === 'string' ? undefined : src.height;
     max-width: 100%;
     height: auto;
     border-radius: 4px;
+  }
+
+  .figure-frame.is-diagram {
+    /* はみ出したときに左端が切れないよう、収まるときだけ中央に置く */
+    justify-content: safe center;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .figure-frame.is-diagram img {
+    /* 文字（12px）がおよそ 10px 以上で読める幅を保つ。これより狭い画面では横にずらして見る */
+    flex-shrink: 0;
+    min-width: 40rem;
   }
 
   .figure-caption {

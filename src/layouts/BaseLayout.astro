@@ -78,12 +78,15 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
 </html>
 
 <style>
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background-color: color-mix(in oklch, var(--bg-canvas) 94%, transparent);
-    backdrop-filter: blur(8px);
+  /* スマホ（縦・横とも）では固定せず、本文を広く使う。広い画面だけ上に固定する */
+  @media (min-width: 48rem) and (min-height: 36rem) {
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: color-mix(in oklch, var(--bg-canvas) 94%, transparent);
+      backdrop-filter: blur(8px);
+    }
   }
 
   .header-inner {
@@ -99,12 +102,16 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     font-weight: 600;
     letter-spacing: -0.015em;
     color: var(--fg-primary);
-    padding: 0.25rem 0;
+    /* 見た目の位置は変えずに、タップできる高さを約 44px に広げる */
+    padding: 0.625rem 0;
+    margin-block: -0.375rem;
     transition: color 140ms ease;
   }
 
-  .brand:hover {
-    color: var(--accent);
+  @media (hover: hover) {
+    .brand:hover {
+      color: var(--accent);
+    }
   }
 
   .site-nav {
@@ -114,15 +121,18 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
   }
 
   .site-nav a {
-    padding: 0.25rem 0;
+    padding: 0.625rem 0;
+    margin-block: -0.375rem;
     font-size: 0.88rem;
     color: var(--fg-muted);
     position: relative;
     transition: color 140ms ease;
   }
 
-  .site-nav a:hover {
-    color: var(--fg-primary);
+  @media (hover: hover) {
+    .site-nav a:hover {
+      color: var(--fg-primary);
+    }
   }
 
   .site-nav a[aria-current='page'] {
@@ -135,7 +145,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: 0.375rem;
     height: 1.5px;
     background-color: var(--fg-primary);
   }
@@ -147,8 +157,11 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
 
   .site-footer {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    /* 幅が足りない画面（360px 前後）では、リンクの並びを 2 段目に回す */
+    gap: 0.5rem 1.5rem;
     padding-block: 1.75rem 2.5rem;
     border-top: 1px solid var(--border-subtle);
     font-size: 0.84rem;
@@ -162,10 +175,16 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
   }
 
   .footer-links a {
+    display: inline-block;
+    /* 見た目の位置は変えずに、タップできる高さを約 44px に広げる */
+    padding-block: 0.6rem;
+    margin-block: -0.6rem;
     transition: color 140ms ease;
   }
 
-  .footer-links a:hover {
-    color: var(--fg-primary);
+  @media (hover: hover) {
+    .footer-links a:hover {
+      color: var(--fg-primary);
+    }
   }
 </style>
