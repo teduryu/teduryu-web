@@ -105,11 +105,18 @@ describe('Post-Build dist/ Audit', () => {
     }
   });
 
-  it('ブロック数式の <math display="block"> はキーボードでフォーカスできる', () => {
+  it('ブロック数式は、キーボードでフォーカスできる横スクロール枠（div.math-display）の中にある', () => {
     for (const file of walk(DIST_DIR, ['.html'])) {
       const html = fs.readFileSync(file, 'utf8');
-      for (const [tag] of html.matchAll(/<math\b[^>]*display="block"[^>]*>/gi)) {
-        expect(tag, `Block math without tabindex="0" in ${file}`).toMatch(/\btabindex="0"/i);
+      const blockMathCount = [...html.matchAll(/<math\b[^>]*display="block"/gi)].length;
+      const frames = [
+        ...html.matchAll(
+          /<div\b[^>]*class="math-display"[^>]*>(?:<span\b[^>]*>)*<math\b[^>]*display="block"/gi,
+        ),
+      ];
+      expect(frames.length, `Block math outside .math-display in ${file}`).toBe(blockMathCount);
+      for (const [frame] of frames) {
+        expect(frame, `.math-display without tabindex="0" in ${file}`).toMatch(/\btabindex="0"/i);
       }
     }
   });
