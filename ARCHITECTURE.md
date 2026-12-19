@@ -114,7 +114,7 @@
 │   │   └── fonts/                # OGP 生成専用（Satori 用 TTF/OTF サブセット）
 │   ├── components/
 │   │   ├── ui/                   # Breadcrumb, ProjectRow, PostRow, TagBar
-│   │   └── mdx/                  # Callout, Figure, Footnote（index.ts からページ側で MDX に渡す。記事では import しない）
+│   │   └── mdx/                  # Callout, Figure, Footnote（ページ側の <Content components> で渡す。記事では import しない）
 │   ├── config/
 │   │   └── site.ts               # サイトURL・名義・所属・外部リンクの単一ソース
 │   ├── layouts/
