@@ -92,6 +92,19 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
       expect(position).toBe('static');
     });
 
+    test('記事の図は読める幅を保ち、枠の中で横にずらせる', async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 800 });
+      await page.goto('/writing/zero-js-astro-v6/');
+      const frame = page.locator('.figure-frame.is-diagram').first();
+      await frame.scrollIntoViewIfNeeded();
+      const { scrollable, imageWidth } = await frame.evaluate((el) => ({
+        scrollable: el.scrollWidth > el.clientWidth,
+        imageWidth: el.querySelector('img')?.getBoundingClientRect().width ?? 0,
+      }));
+      expect(scrollable).toBe(true);
+      expect(imageWidth).toBeGreaterThanOrEqual(600);
+    });
+
     test('ヘッダー・フッター・戻りリンクのタップ領域が高さ 40px 以上ある', async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 800 });
       await page.goto('/writing/zero-js-astro-v6/');
