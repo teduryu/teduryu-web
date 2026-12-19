@@ -10,7 +10,7 @@ interface Props {
   ogImage?: string;
   ogType?: 'website' | 'article';
   jsonLd?: Record<string, unknown>;
-  /** ヘッダー左に置く戻りリンク。トップでは置かない（ADR 0005・0006）。 */
+  /** ヘッダー左に置く戻りリンク。トップでは置かず、代わりに slot="top" の見出しを置く（ADR 0005・0006）。 */
   back?: { href: string; label: string };
 }
 
@@ -55,11 +55,13 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     {jsonLdText && <script type="application/ld+json" is:inline set:html={jsonLdText} />}
   </head>
   <body>
-    <header class="shell site-top">
-      {back && (
+    <header class:list={['shell', 'site-top', { 'is-home': !back }]}>
+      {back ? (
         <nav aria-label="戻る">
           <a class="back-link" href={back.href}>← {back.label}</a>
         </nav>
+      ) : (
+        <slot name="top" />
       )}
       <ul class="top-links">
         <li>
@@ -95,6 +97,11 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     align-items: center;
     gap: 1rem;
     padding-top: clamp(0.75rem, 3vw, 1.5rem);
+  }
+
+  /* トップはサイト名の見出しとアイコンを同じ行に並べる */
+  .site-top.is-home {
+    padding-top: clamp(1.75rem, 5vw, 2.75rem);
   }
 
   .back-link {

@@ -25,6 +25,18 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     });
   }
 
+  test('トップはサイト名の見出しとアイコンがヘッダーの同じ行に並ぶ', async ({ page }) => {
+    await page.goto('/');
+    const header = page.locator('header.site-top');
+    const title = header.getByRole('heading', { level: 1, name: 'teduryu' });
+    await expect(title).toBeVisible();
+    const titleBox = await title.boundingBox();
+    const iconBox = await header.locator('.top-links').boundingBox();
+    const titleMid = (titleBox?.y ?? 0) + (titleBox?.height ?? 0) / 2;
+    const iconMid = (iconBox?.y ?? 0) + (iconBox?.height ?? 0) / 2;
+    expect(Math.abs(titleMid - iconMid)).toBeLessThan(8);
+  });
+
   test('2 階層を行き来できる（トップの見出しリンクとヘッダーの戻りリンク）', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('navigation', { name: '戻る' })).toHaveCount(0);

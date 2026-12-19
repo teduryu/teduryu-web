@@ -22,9 +22,7 @@ const personJsonLd = {
 ---
 
 <BaseLayout jsonLd={personJsonLd}>
-  <section class="intro">
-    <h1>{SITE.handle}</h1>
-  </section>
+  <h1 slot="top" class="site-name">{SITE.handle}</h1>
 
   <section class="section" aria-labelledby="heading-projects">
     <div class="section-head">
@@ -68,11 +66,7 @@ const personJsonLd = {
 </BaseLayout>
 
 <style>
-  .intro {
-    padding-bottom: clamp(1.25rem, 3vw, 2rem);
-  }
-
-  .intro h1 {
+  .site-name {
     font-size: clamp(1.5rem, 3vw, 1.85rem);
     line-height: 1.3;
   }
