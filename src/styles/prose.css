@@ -8,6 +8,13 @@
     overflow-wrap: break-word;
   }
 
+  /* スマホでは本文を 16px にして読みやすくする（2026-12-19 Ryota が決定） */
+  @media (width < 48rem) {
+    .prose {
+      font-size: 1rem;
+    }
+  }
+
   .prose > * + * {
     margin-top: 1.35em;
   }

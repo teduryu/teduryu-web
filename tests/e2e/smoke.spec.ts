@@ -105,6 +105,16 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
       expect(imageWidth).toBeGreaterThanOrEqual(600);
     });
 
+    test('スマホでは記事本文が 16px になる', async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 800 });
+      await page.goto('/writing/zero-js-astro-v6/');
+      const fontSize = await page
+        .locator('.prose')
+        .first()
+        .evaluate((el) => getComputedStyle(el).fontSize);
+      expect(fontSize).toBe('16px');
+    });
+
     test('ヘッダー・フッター・戻りリンクのタップ領域が高さ 40px 以上ある', async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 800 });
       await page.goto('/writing/zero-js-astro-v6/');
