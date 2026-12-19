@@ -1,5 +1,8 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
+import Callout from '../../components/mdx/Callout.astro';
+import Figure from '../../components/mdx/Figure.astro';
+import Footnote from '../../components/mdx/Footnote.astro';
 import PostLayout from '../../layouts/PostLayout.astro';
 import { filterAndSortPosts } from '../../lib/content';
 
@@ -25,5 +28,6 @@ const { Content } = await render(post);
   publishedAt={post.data.publishedAt}
   ogImage={`/og/writing/${post.id}.png`}
 >
-  <Content />
+  {/* 記事では import せずに使えるよう、MDX コンポーネントはここから渡す */}
+  <Content components={{ Callout, Figure, Footnote }} />
 </PostLayout>

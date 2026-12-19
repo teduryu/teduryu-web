@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const CONTENT_DIR = path.join(process.cwd(), 'content');
+const IMPORT_FROM_SRC = /^import .+ from ['"](\.\.\/)+src\//m;
 
 function walkMdx(dir: string): string[] {
   if (!fs.existsSync(dir)) return [];
@@ -60,20 +61,10 @@ describe('Content Quality & Safety Audit', () => {
     }
   });
 
-  it('数式を使わない記事で math: true が立っていない（ブロック・インライン厳密判定）', () => {
+  it('廃止した math フラグを frontmatter に書いていない（数式は全記事で使える）', () => {
     for (const file of files) {
-      const raw = fs.readFileSync(file, 'utf8');
-      const fmMatch = raw.match(/^---\n([\s\S]*?)\n---/);
-      if (!fmMatch) continue;
-      const hasMathFlag = /^math:\s*true\b/m.test(fmMatch[1] ?? '');
-      if (hasMathFlag) {
-        const body = raw.slice(fmMatch[0].length).replace(/```[\s\S]*?```/g, '');
-        const hasBlockMath = /\$\$[\s\S]+?\$\$/.test(body);
-        const hasInlineMath = /(?<!\\)\$(?!\s)[^$\n]+?(?<!\s)\$/.test(body);
-        expect(hasBlockMath || hasInlineMath, `math: true set without LaTeX math in ${file}`).toBe(
-          true,
-        );
-      }
+      const frontmatter = fs.readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
+      expect(frontmatter, `Obsolete math flag in ${file}`).not.toMatch(/^math:/m);
     }
   });
 
@@ -105,6 +96,13 @@ describe('Content Quality & Safety Audit', () => {
       for (const word of envDenylist) {
         expect(text, `Denylisted term detected in ${file}`).not.toContain(word);
       }
+    }
+  });
+
+  it('記事は src/ のファイルを相対パスで import しない（コンポーネントはページ側から渡す）', () => {
+    for (const file of files) {
+      const text = fs.readFileSync(file, 'utf8');
+      expect(text, `MDX imports from src/ in ${file}`).not.toMatch(IMPORT_FROM_SRC);
     }
   });
 });

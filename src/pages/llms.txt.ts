@@ -1,12 +1,11 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
 import { SITE } from '../config/site';
+import { filterAndSortPosts, sortProjects } from '../lib/content';
 
 export const GET: APIRoute = async () => {
-  const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime(),
-  );
-  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  const posts = filterAndSortPosts(await getCollection('posts'), true);
+  const projects = sortProjects(await getCollection('projects'));
 
   const lines: string[] = [
     `# ${SITE.title}`,
