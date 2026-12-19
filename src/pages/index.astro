@@ -28,7 +28,9 @@ const personJsonLd = {
 
   <section class="section" aria-labelledby="heading-projects">
     <div class="section-head">
-      <h2 id="heading-projects" class="section-title">Projects</h2>
+      <h2 id="heading-projects" class="section-title">
+        <a href="/projects/">Projects <span aria-hidden="true">→</span></a>
+      </h2>
     </div>
     {featuredProjects.length > 0 ? (
       <ul class="item-list">
@@ -46,7 +48,9 @@ const personJsonLd = {
 
   <section class="section" aria-labelledby="heading-writing">
     <div class="section-head">
-      <h2 id="heading-writing" class="section-title">Writing</h2>
+      <h2 id="heading-writing" class="section-title">
+        <a href="/writing/">Writing <span aria-hidden="true">→</span></a>
+      </h2>
     </div>
     {recentPosts.length > 0 ? (
       <ul class="item-list">
@@ -95,6 +99,21 @@ const personJsonLd = {
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--fg-muted);
+  }
+
+  /* 見出しから一覧へ行く（ヘッダーを置かないので、ここが一覧への入口になる） */
+  .section-title a {
+    display: inline-block;
+    padding-block: 0.6rem;
+    margin-block: -0.6rem;
+    color: inherit;
+    transition: color 140ms ease;
+  }
+
+  @media (hover: hover) {
+    .section-title a:hover {
+      color: var(--accent);
+    }
   }
 
   .item-list {

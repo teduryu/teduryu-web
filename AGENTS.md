@@ -13,9 +13,9 @@
    - **ライトテーマ専用**（`color-scheme: light`）。ダークモード・`light-dark()`・テーマ切替スクリプトを追加しない。
    - CSS / `<style>` 内の色の直書き（`#fff`・`rgb()`・`oklch()` など）を禁止し、`src/styles/tokens.css` の OKLCH カスタムプロパティのみを使用する。CSS 変数を読めない Satori（OG 画像）と Expressive Code の設定は `src/config/palette.ts` から色を受け取る。
 3. **2-Tier IA & 情報の引き算**
-   - 構造は **トップ（`/`）→ 一覧（`/projects`, `/writing`）→ 詳細** の 2 階層のみ。ヘッダーは `teduryu` / `Projects` / `Writing` に限定する（`Top` 重複・`About` ページ・検索・テーマボタン禁止）。
+   - 構造は **トップ（`/`）→ 一覧（`/projects`, `/writing`）→ 詳細** の 2 階層のみ。ヘッダーは置かない。トップ以外のページは上部に戻りリンク 1 本だけ（一覧は `← teduryu`、詳細は `← Projects` / `← Writing`）、一覧へはトップの見出しリンクから行く。`About` ページ・検索・テーマボタンは置かない（ADR 0005）。
    - キャッチフレーズ、ブログ UI 上の日付表示（`publishedAt` は並び替え・RSS 用の内部データのみ、`updatedAt` は持たない）、読了時間、種別ラベル、プロジェクト一覧のメタ列、ステータスドット、`Active:`/`Stack:` 帯、枠付きバッジを追加しない。
-   - セクション間は余白で区切り、ヘッダー貫通下線やリスト外枠線を引かない。ヘッダー左右端は本文カラムと 1px 単位で揃える。UX アフォーダンス（行ホバー、右端 `→`、現在地ナビ下線、末尾戻りリンク 1 本）は維持する。所属・紹介文・一覧の説明文・タグ・パンくず・トップの「すべて見る」は載せない（ADR 0004）。
+   - セクション間は余白で区切り、リスト外枠線を引かない。一覧の項目は薄い面（`--bg-subtle` の角丸）で区切り、左右端は本文カラムと揃える。UX アフォーダンス（行ホバー、右端 `→`、上部と末尾の戻りリンク）は維持する。フッターは GitHub とメールのアイコン 2 つだけ（ADR 0005）。所属・紹介文・一覧の説明文・タグ・パンくず・トップの「すべて見る」は載せない（ADR 0004）。
 4. **Build-Time Rendering Only & Pure Strict CSP**
    - コードハイライト（Expressive Code）、数式（KaTeX の MathML 出力、全記事で有効）、OGP（Satori + Resvg + BudouX、`export const prerender = true;` 必須、TTF/OTF は `src/assets/fonts/` に分離）、RSS、`llms.txt` はすべてビルド時生成とする。
    - 図解は静的 SVG を同ディレクトリに Colocation する（ビルド時 Chromium 依存の Mermaid 等を無断追加しない）。

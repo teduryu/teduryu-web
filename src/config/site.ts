@@ -10,7 +10,6 @@ export const SITE = {
   },
   links: {
     github: 'https://github.com/teduryu',
-    ryvekt: 'https://ryvekt-web.pages.dev',
     rss: '/rss.xml',
   },
 } as const;

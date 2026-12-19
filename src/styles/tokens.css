@@ -28,7 +28,5 @@
     --measure-prose: 62ch;
     --gutter: clamp(1.25rem, 5vw, 2.5rem);
     --space-section: clamp(2.5rem, 5.5vw, 3.75rem);
-    /* 固定ヘッダーの高さ＋ゆとり。ページ内リンクの飛び先が隠れないようにする */
-    --header-offset: 6rem;
   }
 }
