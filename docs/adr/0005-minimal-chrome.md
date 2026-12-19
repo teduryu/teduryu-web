@@ -1,6 +1,6 @@
 # ADR 0005: ヘッダーを置かず、一覧は面で区切り、フッターはアイコン 2 つにする
 
-- **Status**: Accepted
+- **Status**: Accepted（1 の一部と 4 は ADR 0006 で置き換え）
 - **Date**: 2026-12-19
 
 ## Context
