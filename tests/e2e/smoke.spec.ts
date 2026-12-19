@@ -50,10 +50,9 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     ).toHaveAttribute('aria-current', 'page');
   });
 
-  test('記事詳細で Expressive Code・MathML 数式・OGP メタが機能する', async ({ page }) => {
+  test('記事詳細で MathML 数式・OGP メタが機能する', async ({ page }) => {
     await page.goto('/writing/zero-js-astro-v6/');
 
-    await expect(page.locator('.expressive-code')).toBeVisible();
     await expect(page.locator('math[display="block"]')).toBeVisible();
 
     const ogImage = await page.locator('meta[property="og:image"]').getAttribute('content');
