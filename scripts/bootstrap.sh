@@ -9,9 +9,9 @@ if ! command -v pnpm >/dev/null 2>&1; then
 fi
 
 NODE_MAJOR="$(node -p "process.versions.node.split('.')[0]")"
-if [ "$NODE_MAJOR" -lt 22 ]; then
+if [ "$NODE_MAJOR" -lt 24 ]; then
   mkdir -p "$PNPM_HOME"
-  pnpm env use --global 22
+  pnpm env use --global 24
 fi
 
 echo "Node: $(node -v) | pnpm: $(pnpm -v)"
