@@ -3,6 +3,7 @@ import path from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import { loadDefaultJapaneseParser } from 'budoux';
 import satori from 'satori';
+import { PALETTE } from '../config/palette';
 import { SITE } from '../config/site';
 
 export interface OgOptions {
@@ -47,8 +48,8 @@ export async function renderOgPng({ title, section, subtitle }: OgOptions): Prom
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '72px 84px',
-        backgroundColor: '#fcfcfd',
-        color: '#22242a',
+        backgroundColor: PALETTE.og.canvas,
+        color: PALETTE.og.ink,
         fontFamily: 'BIZ UDPGothic',
       },
       children: [
@@ -59,7 +60,7 @@ export async function renderOgPng({ title, section, subtitle }: OgOptions): Prom
               display: 'flex',
               alignItems: 'center',
               fontSize: '24px',
-              color: '#6b707c',
+              color: PALETTE.og.muted,
               letterSpacing: '0.02em',
             },
             children: section ? `${SITE.handle}  /  ${section}` : SITE.handle,
@@ -84,7 +85,7 @@ export async function renderOgPng({ title, section, subtitle }: OgOptions): Prom
                     fontWeight: 700,
                     lineHeight: 1.38,
                     letterSpacing: '-0.02em',
-                    color: '#1f2128',
+                    color: PALETTE.og.heading,
                   },
                   children: titleChunks.map((chunk) => ({
                     type: 'span',
@@ -104,7 +105,7 @@ export async function renderOgPng({ title, section, subtitle }: OgOptions): Prom
                           display: 'flex',
                           fontSize: '24px',
                           lineHeight: 1.6,
-                          color: '#525763',
+                          color: PALETTE.og.secondary,
                         },
                         children: subtitle,
                       },
@@ -122,15 +123,15 @@ export async function renderOgPng({ title, section, subtitle }: OgOptions): Prom
               alignItems: 'center',
               justifyContent: 'space-between',
               paddingTop: '28px',
-              borderTop: '1px solid #e4e6eb',
+              borderTop: `1px solid ${PALETTE.og.rule}`,
               fontSize: '21px',
-              color: '#6b707c',
+              color: PALETTE.og.muted,
             },
             children: [
               {
                 type: 'span',
                 props: {
-                  style: { color: '#1f2128', fontWeight: 700 },
+                  style: { color: PALETTE.og.heading, fontWeight: 700 },
                   children: SITE.handle,
                 },
               },

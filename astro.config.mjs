@@ -5,6 +5,7 @@ import { defineConfig } from 'astro/config';
 import expressiveCode from 'astro-expressive-code';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
+import { PALETTE } from './src/config/palette';
 import { SPECULATION_RULES_JSON } from './src/config/speculation-rules';
 import { rehypeEndnotes } from './src/lib/endnotes';
 
@@ -63,16 +64,16 @@ export default defineConfig({
       styleOverrides: {
         borderRadius: '6px',
         borderWidth: '1px',
-        borderColor: 'oklch(0.93 0.003 260)',
+        borderColor: PALETTE.oklch['--border-subtle'],
         codeFontFamily: "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
         codeFontSize: '0.84rem',
         codeLineHeight: '1.65',
         frames: {
           shadowColor: 'transparent',
           frameBoxShadowCssValue: 'none',
-          editorActiveTabBackground: 'oklch(0.962 0.003 260)',
-          editorTabBarBackground: 'oklch(0.962 0.003 260)',
-          editorTabBarBorderBottomColor: 'oklch(0.93 0.003 260)',
+          editorActiveTabBackground: PALETTE.oklch['--bg-subtle'],
+          editorTabBarBackground: PALETTE.oklch['--bg-subtle'],
+          editorTabBarBorderBottomColor: PALETTE.oklch['--border-subtle'],
         },
       },
     }),

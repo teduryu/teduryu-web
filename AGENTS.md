@@ -11,7 +11,7 @@
 2. **No CSS Frameworks & Light-Only Palette**
    - Tailwind CSS や CSS-in-JS を導入しない。`src/styles/` の Modern Vanilla CSS（`@layer reset, tokens, base, prose, utilities;`）と Astro Scoped `<style>` のみ使用する。
    - **ライトテーマ専用**（`color-scheme: light`）。ダークモード・`light-dark()`・テーマ切替スクリプトを追加しない。
-   - CSS / `<style>` 内の `#fff`・`rgb()` 直書きを禁止し、`src/styles/tokens.css` の OKLCH カスタムプロパティのみを使用する。
+   - CSS / `<style>` 内の色の直書き（`#fff`・`rgb()`・`oklch()` など）を禁止し、`src/styles/tokens.css` の OKLCH カスタムプロパティのみを使用する。CSS 変数を読めない Satori（OG 画像）と Expressive Code の設定は `src/config/palette.ts` から色を受け取る。
 3. **2-Tier IA & 情報の引き算**
    - 構造は **トップ（`/`）→ 一覧（`/projects`, `/writing`）→ 詳細** の 2 階層のみ。ヘッダーは `teduryu` / `Projects` / `Writing` に限定する（`Top` 重複・`About` ページ・検索・テーマボタン禁止）。
    - キャッチフレーズ、ブログ UI 上の日付表示（`publishedAt` は並び替え・RSS 用の内部データのみ、`updatedAt` は持たない）、読了時間、種別ラベル、プロジェクト一覧のメタ列、ステータスドット、`Active:`/`Stack:` 帯、枠付きバッジを追加しない。

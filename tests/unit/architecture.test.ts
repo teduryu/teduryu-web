@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { PALETTE } from '../../src/config/palette';
 
 const ROOT = process.cwd();
 
@@ -57,7 +58,7 @@ describe('Architecture Fitness Functions (Static)', () => {
         );
         if (!file.endsWith('tokens.css')) {
           expect(css, `Hardcoded hex/rgb color in ${file}`).not.toMatch(
-            /:\s*[^;\n]*(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b|\brgba?\()/,
+            /:\s*[^;\n]*(?:#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\()/,
           );
         }
       }
@@ -90,5 +91,12 @@ describe('Architecture Fitness Functions (Static)', () => {
     // meta の CSP では frame-ancestors が効かないので、ヘッダーで届ける
     expect(headers).toContain("Content-Security-Policy: frame-ancestors 'none'");
     expect(headers).toContain('X-Frame-Options: DENY');
+  });
+
+  it('CSS 変数を読めない描画先用の PALETTE が tokens.css と同じ値を持つ', () => {
+    const tokens = fs.readFileSync(path.join(ROOT, 'src/styles/tokens.css'), 'utf8');
+    for (const [name, value] of Object.entries(PALETTE.oklch)) {
+      expect(tokens, `${name} in PALETTE differs from tokens.css`).toContain(`${name}: ${value};`);
+    }
   });
 });
