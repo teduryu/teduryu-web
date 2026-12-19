@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  extractUniqueTags,
-  filterAndSortPosts,
-  getFeaturedProjects,
-  sortProjects,
-} from '../../src/lib/content';
+import { filterAndSortPosts, getFeaturedProjects, sortProjects } from '../../src/lib/content';
 
 describe('content pure utilities', () => {
   const samplePosts = [
@@ -14,7 +9,6 @@ describe('content pure utilities', () => {
         title: 'Older Post',
         description: 'desc',
         publishedAt: new Date('2026-10-01'),
-        tags: ['css', 'astro'],
         draft: false,
       },
     },
@@ -24,7 +18,6 @@ describe('content pure utilities', () => {
         title: 'Draft Post',
         description: 'desc',
         publishedAt: new Date('2026-12-18'),
-        tags: ['wip'],
         draft: true,
       },
     },
@@ -34,7 +27,6 @@ describe('content pure utilities', () => {
         title: 'Newer Post',
         description: 'desc',
         publishedAt: new Date('2026-12-01'),
-        tags: ['astro', 'workers'],
         draft: false,
       },
     },
@@ -48,11 +40,6 @@ describe('content pure utilities', () => {
     expect(dev.map((p) => p.id)).toEqual(['draft-post', 'newer', 'older']);
   });
 
-  it('タグを重複排除してソートする', () => {
-    const prod = filterAndSortPosts(samplePosts, true);
-    expect(extractUniqueTags(prod)).toEqual(['astro', 'css', 'workers']);
-  });
-
   it('プロジェクトを order 昇順で並べ、featured を優先抽出する', () => {
     const projects = [
       {
@@ -60,7 +47,6 @@ describe('content pure utilities', () => {
         data: {
           title: 'Beta',
           summary: 's',
-          affiliation: 'personal' as const,
           visibility: 'public' as const,
           featured: false,
           order: 10,
@@ -71,7 +57,6 @@ describe('content pure utilities', () => {
         data: {
           title: 'Alpha',
           summary: 's',
-          affiliation: 'ryvekt' as const,
           visibility: 'private' as const,
           featured: true,
           order: 20,

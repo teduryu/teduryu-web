@@ -13,7 +13,6 @@ const posts = defineCollection({
     title: z.string().min(1),
     description: z.string().min(1),
     publishedAt: z.coerce.date(),
-    tags: z.array(z.string().min(1)).default([]),
     draft: z.boolean().default(false),
   }),
 });
@@ -29,7 +28,6 @@ const projects = defineCollection({
     .object({
       title: z.string().min(1),
       summary: z.string().min(1),
-      affiliation: z.enum(['personal', 'ryvekt']),
       visibility: z.enum(['public', 'private']),
       featured: z.boolean().default(false),
       order: z.number().int().default(100),

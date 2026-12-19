@@ -2,7 +2,7 @@
 interface Props {
   href: string;
   title: string;
-  description: string;
+  description?: string;
 }
 
 const { href, title, description } = Astro.props;
@@ -12,7 +12,7 @@ const { href, title, description } = Astro.props;
   <a class="row-trigger" href={href}>
     <span class="row-content">
       <span class="post-title">{title}</span>
-      <span class="row-summary">{description}</span>
+      {description && <span class="row-summary">{description}</span>}
     </span>
     <span class="row-arrow" aria-hidden="true">→</span>
   </a>

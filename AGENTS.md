@@ -15,7 +15,7 @@
 3. **2-Tier IA & 情報の引き算**
    - 構造は **トップ（`/`）→ 一覧（`/projects`, `/writing`）→ 詳細** の 2 階層のみ。ヘッダーは `teduryu` / `Projects` / `Writing` に限定する（`Top` 重複・`About` ページ・検索・テーマボタン禁止）。
    - キャッチフレーズ、ブログ UI 上の日付表示（`publishedAt` は並び替え・RSS 用の内部データのみ、`updatedAt` は持たない）、読了時間、種別ラベル、プロジェクト一覧のメタ列、ステータスドット、`Active:`/`Stack:` 帯、枠付きバッジを追加しない。
-   - セクション間は余白で区切り、ヘッダー貫通下線やリスト外枠線を引かない。ヘッダー左右端は本文カラムと 1px 単位で揃える。UX アフォーダンス（行ホバー、右端 `→`、現在地ナビ下線、パンくず、末尾戻りリンク 1 本）は維持する。
+   - セクション間は余白で区切り、ヘッダー貫通下線やリスト外枠線を引かない。ヘッダー左右端は本文カラムと 1px 単位で揃える。UX アフォーダンス（行ホバー、右端 `→`、現在地ナビ下線、末尾戻りリンク 1 本）は維持する。所属・紹介文・一覧の説明文・タグ・パンくず・トップの「すべて見る」は載せない（ADR 0004）。
 4. **Build-Time Rendering Only & Pure Strict CSP**
    - コードハイライト（Expressive Code）、数式（KaTeX の MathML 出力、全記事で有効）、OGP（Satori + Resvg + BudouX、`export const prerender = true;` 必須、TTF/OTF は `src/assets/fonts/` に分離）、RSS、`llms.txt` はすべてビルド時生成とする。
    - 図解は静的 SVG を同ディレクトリに Colocation する（ビルド時 Chromium 依存の Mermaid 等を無断追加しない）。
@@ -53,7 +53,7 @@ Node.js 24 LTS と `pnpm` を使用（`npm` / `yarn` 禁止）。Lint / Format �
 ## 4. 非自明な責務境界と機密ガードレール
 
 - `content/posts/YYYY-MM-DD-slug/index.mdx` は `generateId` で日付を剥がし `/writing/slug` とする。公開予定の記事 PR は `draft: false` で作成し、プレビュー確認後にマージ公開する（`draft: true` は未完成の仕掛かり記事専用）。
-- `src/config/site.ts` が URL（`SITE_URL`）・名義・所属・連絡用メールアドレス（`contact.email`）・外部リンクの単一ソース。コンポーネントや記事に本名・ドメイン・個人連絡先を直書きしない（掲載する連絡先は `contact.email` の 1 件だけ）。
+- `src/config/site.ts` が URL（`SITE_URL`）・名義・連絡用メールアドレス（`contact.email`）・外部リンクの単一ソース。コンポーネントや記事に本名・ドメイン・個人連絡先を直書きしない（掲載する連絡先は `contact.email` の 1 件だけ）。
 - `visibility: 'private'` のプロジェクト紹介には、**機密実装・API キー・内部エンドポイント・未公開顧客情報・学内限定 URL** を絶対に記載しない（詳細は `docs/EDITORIAL.md`）。
 - `src/lib/` は純粋関数のみとし、対応するテストを `tests/unit/` に書く。
 

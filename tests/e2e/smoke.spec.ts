@@ -7,7 +7,6 @@ const CORE_ROUTES = [
   '/projects/teduryu-web/',
   '/writing/',
   '/writing/zero-js-astro-v6/',
-  '/writing/tags/astro/',
 ] as const;
 
 test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
@@ -38,12 +37,6 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
         .getByRole('navigation', { name: '主要ナビゲーション' })
         .getByRole('link', { name: 'Projects' }),
     ).toHaveAttribute('aria-current', 'page');
-
-    // CSS :has() フィルタラジオ操作が機能する
-    await page.locator('label[for="pf-personal"]').click();
-    await expect(page.locator('#pf-personal')).toBeChecked();
-    await page.locator('label[for="pf-ryvekt"]').click();
-    await expect(page.locator('#pf-ryvekt')).toBeChecked();
 
     await page
       .getByRole('navigation', { name: '主要ナビゲーション' })

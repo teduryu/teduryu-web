@@ -38,7 +38,7 @@
 
 ### 4.1 Writing（`content/posts/YYYY-MM-DD-slug/index.mdx`）
 
-- **Frontmatter**：`title`, `description`（一覧に 1〜2 行で収まる簡潔な要約）, `publishedAt`（並び替え・RSS 用の内部データ。UI 非表示・本文中に重複記載しない、`updatedAt` は持たない）, `tags`（既存タグを優先再利用し、記事あたり 1〜3 個に絞る）, `draft`（公開予定 PR では `false`、未完成の仕掛かり記事のみ `true`）。数式は全記事でそのまま使え、フラグは要らない。
+- **Frontmatter**：`title`, `description`（一覧に 1〜2 行で収まる簡潔な要約）, `publishedAt`（並び替え・RSS 用の内部データ。UI 非表示・本文中に重複記載しない、`updatedAt` は持たない）, `draft`（公開予定 PR では `false`、未完成の仕掛かり記事のみ `true`）。数式は全記事でそのまま使え、フラグは要らない。
 - **見出し階層**：`h1` は `PostLayout.astro` が `title` から自動出力するため、本文は **`h2`（`##`）から開始** し、見出しレベルを飛ばさない（`h2` → `h4` は禁止）。
 - **コードと数式**：コードブロックには言語名と必要に応じたファイル名タイトルを付ける。数式は `$...$`（インライン）と `$$...$$`（ブロック）で書く。
 - **図解と画像**：記事固有の図解は軽量な静的 SVG を同ディレクトリに Colocation し、すべての画像に内容を説明する非空の `alt` を付与する（`content-audit.test.ts` で実在と `alt` を自動検証）。

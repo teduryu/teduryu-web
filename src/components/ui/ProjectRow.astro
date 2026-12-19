@@ -2,18 +2,17 @@
 interface Props {
   href: string;
   title: string;
-  summary: string;
-  affiliation?: 'personal' | 'ryvekt';
+  summary?: string;
 }
 
-const { href, title, summary, affiliation } = Astro.props;
+const { href, title, summary } = Astro.props;
 ---
 
-<li class="item-row project-item" data-affiliation={affiliation}>
+<li class="item-row">
   <a class="row-trigger" href={href}>
     <span class="row-content">
       <span class="project-name">{title}</span>
-      <span class="row-summary">{summary}</span>
+      {summary && <span class="row-summary">{summary}</span>}
     </span>
     <span class="row-arrow" aria-hidden="true">→</span>
   </a>

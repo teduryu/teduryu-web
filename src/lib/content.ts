@@ -4,7 +4,6 @@ export interface PostLike {
     title: string;
     description: string;
     publishedAt: Date;
-    tags: string[];
     draft: boolean;
   };
 }
@@ -14,7 +13,6 @@ export interface ProjectLike {
   data: {
     title: string;
     summary: string;
-    affiliation: 'personal' | 'ryvekt';
     visibility: 'public' | 'private';
     featured: boolean;
     order: number;
@@ -37,14 +35,4 @@ export function getFeaturedProjects<T extends ProjectLike>(projects: readonly T[
   const sorted = sortProjects(projects);
   const featured = sorted.filter((p) => p.data.featured);
   return (featured.length > 0 ? featured : sorted).slice(0, limit);
-}
-
-export function extractUniqueTags(posts: readonly PostLike[]): string[] {
-  const tags = new Set<string>();
-  for (const post of posts) {
-    for (const tag of post.data.tags) {
-      tags.add(tag);
-    }
-  }
-  return [...tags].sort((a, b) => a.localeCompare(b, 'ja'));
 }

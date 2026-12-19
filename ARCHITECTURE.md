@@ -10,7 +10,7 @@
 
 - **立ち位置**：対外的なポートフォリオ（インターン・共同開発・実績紹介）と、自由気ままに技術記事・メモを蓄積する個人基地のハイブリッド。
 - **名義・所属ポリシー**：
-  - 基本名義は `teduryu` とし、所属（東京科学大学 環境・社会理工学院）および `RYVEKT` での活動を明記する。
+  - 基本名義は `teduryu` とし、所属（大学・学院名）は載せない。`RYVEKT` はフッターのリンク 1 本だけにする（ADR 0004）。
   - 本名は載せず、`teduryu` 名義で運用する（本名の切り替え設定は 2026-12-19 に廃止）。
 - **ドメイン・公開・権利**：
   - 当面は Cloudflare の `*.workers.dev` で公開し、`SITE_URL`（環境変数＋`src/config/site.ts`）の差し替えのみで将来的に独自ドメインへ移行できる設計とする。
@@ -25,7 +25,7 @@
 - **ライトテーマ専用**：ダークモードおよびテーマ切替 UI は設けず、単一の洗練されたライトパレット（OKLCH）を磨き上げる。
 - **情報の徹底的な引き算**：キャッチフレーズ、ブログの公開日付・更新日付表示（`publishedAt` のみ並び替え・RSS 用の内部メタデータとして保持、`updatedAt` は持たない）、読了時間、`Article`/`Note` 種別ラベル、プロジェクト一覧のメタ列、ステータスドット、枠付きバッジなどのテックブログ的装飾をすべて排除する。
 - **余白・軸・適度な罫線**：セクション間は罫線ではなく余白で区切る。ヘッダーの貫通下線やリスト外枠線を排し、左右の垂直軸を本文カラムと 1px 単位で揃える。罫線はリスト項目同士のあいだ（極薄）とフッター境界など最小限に留める。
-- **迷いのない UX（明快なアフォーダンス）**：情報量はミニマムに保ちつつ、リスト行のホバー面と右端の `→`、現在地を示すナビの下線、詳細ページのパンくず＋末尾の戻り導線により、操作上の迷いをゼロにする。
+- **迷いのない UX（明快なアフォーダンス）**：情報量はミニマムに保ちつつ、リスト行のホバー面と右端の `→`、現在地を示すナビの下線、詳細ページ末尾の戻り導線により、操作上の迷いをゼロにする。
 
 ### 1.3 4つの技術的理想（Core Principles）
 
@@ -43,21 +43,20 @@
 重複導線と中身の薄い独立ページ（`About`）を廃し、**「トップ → 一覧 → 詳細」の明快な 2 階層構造**に一本化する。
 
 - **ヘッダー**：左に `teduryu`（トップへ戻る）、右に `Projects` と `Writing` のみ（ユーティリティボタンなし）。
-- **フッター**：左に `© teduryu`、右に `GitHub` / `RYVEKT` / `RSS` を集約。
+- **フッター**：左に `© teduryu`、右に `GitHub` / `RYVEKT` / メールアドレスを置く。RSS はフッターにリンクを出さず、`<head>` の `rel="alternate"` で知らせる。
 
-| パス                  | 役割             | レンダリング | 備考                                                                                                             |
-| :-------------------- | :--------------- | :----------- | :--------------------------------------------------------------------------------------------------------------- |
-| `/`                   | トップページ     | Static       | `teduryu` 見出し＋簡潔なプロフィール（キャッチフレーズなし）、主要 Projects（抜粋）、最新 Writing（抜粋）        |
-| `/projects`           | プロジェクト一覧 | Static       | `すべて` / `個人開発` / `RYVEKT` を CSS `:has()` で即時絞り込み                                                  |
-| `/projects/[slug]`    | プロジェクト詳細 | Static       | パンくず（`Projects / タイトル`）、背景・課題・静的 SVG 図解・補足 `<details>`、末尾に一覧戻り                   |
-| `/writing`            | 記事・メモ一覧   | Static       | 日付・読了時間なしの純粋なタイトル＋要約リスト、タグ絞り込みリンク                                               |
-| `/writing/tags/[tag]` | タグ別一覧       | Static       | 静的ルート分割によるタグ絞り込み（Zero-JS・URL共有・SEO対応）                                                    |
-| `/writing/[slug]`     | 記事詳細         | Static       | パンくず（`Writing / 記事`）、タイトル・本文・Popover 脚注と末尾の脚注一覧・数式・コードブロック、末尾に一覧戻り |
-| `/404`                | Not Found ページ | Static       | `wrangler.jsonc` の `not_found_handling: "404-page"` と連動                                                      |
-| `/rss.xml`            | RSS 2.0 フィード | Build-time   | `posts` コレクションから自動生成（`draft: false` のみ、内部 `publishedAt` を使用）                               |
-| `/llms.txt`           | AI向けサイト索引 | Build-time   | サイト概要・主要プロジェクト・記事一覧の Markdown 索引                                                           |
-| `/og/[...slug].png`   | 動的OGP画像      | Build-time   | Satori + Resvg + BudouX で事前生成（`prerender = true` 必須）＋デフォルト画像フォールバック                      |
-| `/sitemap-index.xml`  | サイトマップ     | Build-time   | `@astrojs/sitemap` による自動生成                                                                                |
+| パス                 | 役割             | レンダリング | 備考                                                                                                |
+| :------------------- | :--------------- | :----------- | :-------------------------------------------------------------------------------------------------- |
+| `/`                  | トップページ     | Static       | `teduryu` 見出し、主要 Projects と最新 Writing のタイトルだけ（紹介文・説明文・「すべて見る」なし） |
+| `/projects`          | プロジェクト一覧 | Static       | タイトル＋要約のリスト（説明文・絞り込みなし）                                                      |
+| `/projects/[slug]`   | プロジェクト詳細 | Static       | タイトルと本文（見出し下の要約文なし）、静的 SVG 図解・補足 `<details>`、末尾に一覧戻り             |
+| `/writing`           | 記事・メモ一覧   | Static       | 日付・読了時間なしの純粋なタイトル＋要約リスト（説明文・タグなし）                                  |
+| `/writing/[slug]`    | 記事詳細         | Static       | タイトル・本文・Popover 脚注と末尾の脚注一覧・数式・コードブロック、末尾に一覧戻り                  |
+| `/404`               | Not Found ページ | Static       | `wrangler.jsonc` の `not_found_handling: "404-page"` と連動                                         |
+| `/rss.xml`           | RSS 2.0 フィード | Build-time   | `posts` コレクションから自動生成（`draft: false` のみ、内部 `publishedAt` を使用）                  |
+| `/llms.txt`          | AI向けサイト索引 | Build-time   | サイト概要・主要プロジェクト・記事一覧の Markdown 索引                                              |
+| `/og/[...slug].png`  | 動的OGP画像      | Build-time   | Satori + Resvg + BudouX で事前生成（`prerender = true` 必須）＋デフォルト画像フォールバック         |
+| `/sitemap-index.xml` | サイトマップ     | Build-time   | `@astrojs/sitemap` による自動生成                                                                   |
 
 ## 3. 技術スタックと選定理由
 
@@ -108,21 +107,21 @@
 │   ├── favicon.svg
 ├── scripts/
 │   ├── bootstrap.sh              # VM クローン直後の冪等セットアップ（Node確認・corepack・依存導入・lefthook）
-│   └── context-snapshot.sh       # 既存記事・タグ（YAML完全パース）・直近コミット・Issue/PR を一括取得
+│   └── context-snapshot.sh       # 既存記事・プロジェクト・直近コミット・Issue/PR を一括取得
 ├── src/
 │   ├── assets/
 │   │   └── fonts/                # OGP 生成専用（Satori 用 BIZ UDPGothic の完全版 TTF と OFL.txt。配信はしない）
 │   ├── components/
-│   │   ├── ui/                   # Breadcrumb, ProjectRow, PostRow, TagBar
+│   │   ├── ui/                   # ProjectRow, PostRow
 │   │   └── mdx/                  # Callout, Figure, Footnote（ページ側の <Content components> で渡す。記事では import しない）
 │   ├── config/
-│   │   └── site.ts               # サイトURL・名義・所属・外部リンクの単一ソース
+│   │   └── site.ts               # サイトURL・名義・連絡先・外部リンクの単一ソース
 │   ├── layouts/
 │   │   ├── BaseLayout.astro      # head, ヘッダー・フッター, SEO/JSON-LD, Speculation Rules（テーマJS・Webフォントなし）
-│   │   ├── PostLayout.astro      # パンくず・記事本文・末尾戻り導線
-│   │   └── ProjectLayout.astro   # パンくず・ケーススタディ本文・末尾戻り導線
+│   │   ├── PostLayout.astro      # 記事本文・末尾戻り導線
+│   │   └── ProjectLayout.astro   # ケーススタディ本文・末尾戻り導線
 │   ├── lib/                      # 純粋関数（Vitest 対象）
-│   │   ├── content.ts            # ソート・タグ集計・draft 除外ロジック
+│   │   ├── content.ts            # ソート・draft 除外ロジック
 │   │   ├── og.ts                 # Satori + Resvg + BudouX OGP PNG 生成ロジック
 │   │   └── slug.ts               # YYYY-MM-DD-slug から slug を抽出する正規化関数
 │   ├── pages/
@@ -133,8 +132,7 @@
 │   │   │   └── [slug].astro
 │   │   ├── writing/
 │   │   │   ├── index.astro
-│   │   │   ├── [slug].astro
-│   │   │   └── tags/[tag].astro
+│   │   │   └── [slug].astro
 │   │   ├── og/[...slug].png.ts
 │   │   ├── rss.xml.ts
 │   │   └── llms.txt.ts
@@ -185,7 +183,6 @@ const posts = defineCollection({
     title: z.string().min(1),
     description: z.string().min(1),
     publishedAt: z.coerce.date(),
-    tags: z.array(z.string().min(1)).default([]),
     draft: z.boolean().default(false),
   }),
 });
@@ -201,7 +198,6 @@ const projects = defineCollection({
     .object({
       title: z.string().min(1),
       summary: z.string().min(1),
-      affiliation: z.enum(['personal', 'ryvekt']),
       visibility: z.enum(['public', 'private']),
       featured: z.boolean().default(false),
       order: z.number().int().default(100),
@@ -280,13 +276,12 @@ export const collections = { posts, projects };
 
 対象ブラウザは **最新 2 世代の Chrome / Safari / Firefox** とする。実験的 Web 標準はすべてプログレッシブ・エンハンスメントとして設計し、非対応ブラウザでも機能・可読性を一切損なわない。
 
-| 機能                                 | 対応ブラウザでの挙動                     | 非対応ブラウザでの劣化（Fallback）                     |
-| :----------------------------------- | :--------------------------------------- | :----------------------------------------------------- |
-| Cross-Document View Transitions      | 滑らかなクロスフェード遷移               | 標準の即時 MPA 遷移                                    |
-| Speculation Rules API                | ホバー／表示領域内リンクの事前読込       | クリック時の通常遷移                                   |
-| Popover API（脚注）                  | ボタンで脚注を画面中央に開く             | 記事末尾の脚注一覧を読む（印刷・リーダー表示でも同じ） |
-| `interpolate-size: allow-keywords`   | `<details>` の滑らかな高さアニメーション | 標準の即時開閉                                         |
-| CSS `:has()` フィルタ（`/projects`） | 同一ページ内で即時絞り込み               | 全件表示（閲覧に支障なし）                             |
+| 機能                               | 対応ブラウザでの挙動                     | 非対応ブラウザでの劣化（Fallback）                     |
+| :--------------------------------- | :--------------------------------------- | :----------------------------------------------------- |
+| Cross-Document View Transitions    | 滑らかなクロスフェード遷移               | 標準の即時 MPA 遷移                                    |
+| Speculation Rules API              | ホバー／表示領域内リンクの事前読込       | クリック時の通常遷移                                   |
+| Popover API（脚注）                | ボタンで脚注を画面中央に開く             | 記事末尾の脚注一覧を読む（印刷・リーダー表示でも同じ） |
+| `interpolate-size: allow-keywords` | `<details>` の滑らかな高さアニメーション | 標準の即時開閉                                         |
 
 ### 6.4 タイポグラフィと SEO 基本要素
 

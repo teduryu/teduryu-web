@@ -1,22 +1,17 @@
 ---
 import { getCollection } from 'astro:content';
 import PostRow from '../../components/ui/PostRow.astro';
-import TagBar from '../../components/ui/TagBar.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { extractUniqueTags, filterAndSortPosts } from '../../lib/content';
+import { filterAndSortPosts } from '../../lib/content';
 
 const posts = filterAndSortPosts(await getCollection('posts'), import.meta.env.PROD);
-const tags = extractUniqueTags(posts);
 ---
 
-<BaseLayout title="Writing" description="技術記事と設計メモの一覧。">
+<BaseLayout title="Writing" description="記事の一覧。">
   <section>
     <header class="page-header">
       <h1>Writing</h1>
-      <p class="page-desc">実装や設計の中で得た知見、検証メモのアーカイブ。</p>
     </header>
-
-    <TagBar tags={tags} />
 
     {posts.length > 0 ? (
       <ul class="item-list">
@@ -42,12 +37,6 @@ const tags = extractUniqueTags(posts);
   .page-header h1 {
     font-size: clamp(1.5rem, 3vw, 1.95rem);
     margin-bottom: 0.6rem;
-  }
-
-  .page-desc {
-    color: var(--fg-secondary);
-    font-size: 0.94rem;
-    max-width: 54ch;
   }
 
   .item-list {
