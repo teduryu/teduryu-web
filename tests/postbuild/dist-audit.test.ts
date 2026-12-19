@@ -101,4 +101,13 @@ describe('Post-Build dist/ Audit', () => {
       }
     }
   });
+
+  it('ブロック数式の <math display="block"> はキーボードでフォーカスできる', () => {
+    for (const file of walk(DIST_DIR, ['.html'])) {
+      const html = fs.readFileSync(file, 'utf8');
+      for (const [tag] of html.matchAll(/<math\b[^>]*display="block"[^>]*>/gi)) {
+        expect(tag, `Block math without tabindex="0" in ${file}`).toMatch(/\btabindex="0"/i);
+      }
+    }
+  });
 });

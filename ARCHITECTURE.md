@@ -357,7 +357,7 @@ Phase 1〜3 は完全静的サイト（`output: 'static'`）として `@astrojs/
 | `pnpm test:e2e`       | `playwright test`（`wrangler dev` のビルド済み成果物に対して実行）                   | GitHub Actions CI                                                                    |
 
 - **GitHub Actions（無料枠完結の決定論的パイプライン）**：
-  - `ci.yml`：全 PR で `pnpm verify`（CI Secret `DENYLIST_PATTERNS` による機密ワード検査を含む）→ 保護ファイル変更アラート → `pnpm test:e2e`（2 階層遷移・CSS `:has()` フィルタ・静的タグ・Popover 脚注・横スクロール溢れ検知・`@axe-core/playwright` WCAG 違反 0、壊れやすいピクセル完全一致スナップショットは持たない）を実行。
+  - `ci.yml`：全 PR で `pnpm verify`（CI Secret `DENYLIST_PATTERNS` による機密ワード検査を含む）→ 保護ファイル変更アラート → `pnpm test:e2e`（2 階層遷移・CSS `:has()` フィルタ・静的タグ・Popover 脚注・横スクロール溢れ検知・`@axe-core/playwright` WCAG 違反 0 をデスクトップ幅とスマホ幅の両方で、再試行で通った失敗も失敗として扱う、壊れやすいピクセル完全一致スナップショットは持たない）を実行。
   - `deploy.yml`：単独では動かず、`ci.yml` の検査ジョブが**すべて成功した後にだけ** `ci.yml` から呼ばれる（`workflow_call`）。検査に通った `dist/` をそのまま受け取り、作り直さない。PR 時は `dist/_headers` に `X-Robots-Tag: noindex` を追記した上で `wrangler versions upload` でプレビュー URL を発行・PR コメント投稿、`main` マージ時に `wrangler deploy` で本番自動デプロイ。
 
 ## 9. AI ハーネス設計（クラウドエージェント × `gh` CLI ネイティブ構成）
