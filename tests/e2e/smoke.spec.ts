@@ -83,6 +83,15 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
       });
     }
 
+    test('スマホではヘッダーを固定しない', async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 800 });
+      await page.goto('/writing/zero-js-astro-v6/');
+      const position = await page
+        .locator('.site-header')
+        .evaluate((el) => getComputedStyle(el).position);
+      expect(position).toBe('static');
+    });
+
     test('ヘッダー・フッター・戻りリンクのタップ領域が高さ 40px 以上ある', async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 800 });
       await page.goto('/writing/zero-js-astro-v6/');

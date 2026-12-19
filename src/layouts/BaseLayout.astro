@@ -78,12 +78,15 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
 </html>
 
 <style>
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background-color: color-mix(in oklch, var(--bg-canvas) 94%, transparent);
-    backdrop-filter: blur(8px);
+  /* スマホ（縦・横とも）では固定せず、本文を広く使う。広い画面だけ上に固定する */
+  @media (min-width: 48rem) and (min-height: 36rem) {
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: color-mix(in oklch, var(--bg-canvas) 94%, transparent);
+      backdrop-filter: blur(8px);
+    }
   }
 
   .header-inner {

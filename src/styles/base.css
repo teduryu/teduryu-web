@@ -1,6 +1,9 @@
 @layer base {
-  html {
-    scroll-padding-top: var(--header-offset);
+  /* ヘッダーを固定する広い画面だけ、ページ内リンクの飛び先をヘッダーの下に出す */
+  @media (min-width: 48rem) and (min-height: 36rem) {
+    html {
+      scroll-padding-top: var(--header-offset);
+    }
   }
 
   body {
