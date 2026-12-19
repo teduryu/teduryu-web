@@ -111,7 +111,7 @@
 │   └── context-snapshot.sh       # 既存記事・タグ（YAML完全パース）・直近コミット・Issue/PR を一括取得
 ├── src/
 │   ├── assets/
-│   │   └── fonts/                # OGP 生成専用（Satori 用 TTF/OTF サブセット）
+│   │   └── fonts/                # OGP 生成専用（Satori 用 BIZ UDPGothic の完全版 TTF と OFL.txt。配信はしない）
 │   ├── components/
 │   │   ├── ui/                   # Breadcrumb, ProjectRow, PostRow, TagBar
 │   │   └── mdx/                  # Callout, Figure, Footnote（ページ側の <Content components> で渡す。記事では import しない）
@@ -296,13 +296,13 @@ export const collections = { posts, projects };
 
 ## 7. ブログ表現・ビルドパイプラインと純粋 Strict CSP
 
-| 機能                   | 実装方式                                                                         | クライアント JS / 注意点                                                  |
-| :--------------------- | :------------------------------------------------------------------------------- | :------------------------------------------------------------------------ |
-| コードブロック         | `astro-expressive-code`（Shiki ベース、行ハイライト・diff・コピー）              | コピー処理のみ極小（上限 5 KB）。Built-in CSP でハッシュ自動許可          |
-| 数式                   | `remark-math` + `rehype-katex`（MathML 出力のため KaTeX CSS 不要、全記事で有効） | 0 KB                                                                      |
-| 図解・アーキテクチャ図 | 静的 SVG（淡い背景面 `--bg-subtle` 上に配置）                                    | 0 KB。将来必要時のみ `rehype-mermaid` を検討                              |
-| 動的 OGP               | `src/pages/og/[...slug].png.ts`（`export const prerender = true` 必須）          | 0 KB。Satori 用 TTF/OTF サブセット＋BudouX で日本語の自然な文節改行を実現 |
-| AI 索引                | `src/pages/llms.txt.ts` でサイト概要・プロジェクト・記事一覧を出力               | 0 KB                                                                      |
+| 機能                   | 実装方式                                                                         | クライアント JS / 注意点                                                         |
+| :--------------------- | :------------------------------------------------------------------------------- | :------------------------------------------------------------------------------- |
+| コードブロック         | `astro-expressive-code`（Shiki ベース、行ハイライト・diff・コピー）              | コピー処理のみ極小（上限 5 KB）。Built-in CSP でハッシュ自動許可                 |
+| 数式                   | `remark-math` + `rehype-katex`（MathML 出力のため KaTeX CSS 不要、全記事で有効） | 0 KB                                                                             |
+| 図解・アーキテクチャ図 | 静的 SVG（淡い背景面 `--bg-subtle` 上に配置）                                    | 0 KB。将来必要時のみ `rehype-mermaid` を検討                                     |
+| 動的 OGP               | `src/pages/og/[...slug].png.ts`（`export const prerender = true` 必須）          | 0 KB。Satori 用 TTF（完全版、配信しない）＋BudouX で日本語の自然な文節改行を実現 |
+| AI 索引                | `src/pages/llms.txt.ts` でサイト概要・プロジェクト・記事一覧を出力               | 0 KB                                                                             |
 
 ### 7.1 純粋な Strict CSP と HTTP セキュリティヘッダ
 
