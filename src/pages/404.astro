@@ -2,7 +2,12 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="404" description="ページが見つかりませんでした。" noindex={true}>
+<BaseLayout
+  title="404"
+  description="ページが見つかりませんでした。"
+  noindex={true}
+  back={{ href: '/', label: 'teduryu' }}
+>
   <section class="not-found">
     <h1>ページが見つかりませんでした</h1>
     <p>お探しのページは移動または削除された可能性があります。</p>

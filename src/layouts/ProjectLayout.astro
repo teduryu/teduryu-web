@@ -20,7 +20,12 @@ const externalLinks = [
 ].filter((item): item is { label: string; href: string } => item !== null);
 ---
 
-<BaseLayout title={title} description={summary} {...(ogImage ? { ogImage } : {})}>
+<BaseLayout
+  title={title}
+  description={summary}
+  {...(ogImage ? { ogImage } : {})}
+  back={{ href: '/projects/', label: 'Projects' }}
+>
   <article>
     <header class="page-header">
       <h1>{title}</h1>

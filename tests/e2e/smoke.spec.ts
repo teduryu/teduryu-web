@@ -25,29 +25,48 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     });
   }
 
-  test('2 階層ナビゲーション遷移と現在地表示（aria-current）が機能する', async ({ page }) => {
+  test('ヘッダーなしで 2 階層を行き来できる（見出しリンクと上部の戻りリンク）', async ({
+    page,
+  }) => {
     await page.goto('/');
-    await page
-      .getByRole('navigation', { name: '主要ナビゲーション' })
-      .getByRole('link', { name: 'Projects' })
-      .click();
-    await expect(page).toHaveURL(/\/projects\/?$/);
-    await expect(
-      page
-        .getByRole('navigation', { name: '主要ナビゲーション' })
-        .getByRole('link', { name: 'Projects' }),
-    ).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('header.site-header')).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: '戻る' })).toHaveCount(0);
 
     await page
-      .getByRole('navigation', { name: '主要ナビゲーション' })
-      .getByRole('link', { name: 'Writing' })
+      .getByRole('heading', { level: 2, name: /Projects/ })
+      .getByRole('link')
+      .click();
+    await expect(page).toHaveURL(/\/projects\/?$/);
+
+    await page
+      .getByRole('navigation', { name: '戻る' })
+      .getByRole('link', { name: /teduryu/ })
+      .click();
+    await expect(page).toHaveURL(/\/$/);
+
+    await page
+      .getByRole('heading', { level: 2, name: /Writing/ })
+      .getByRole('link')
       .click();
     await expect(page).toHaveURL(/\/writing\/?$/);
-    await expect(
-      page
-        .getByRole('navigation', { name: '主要ナビゲーション' })
-        .getByRole('link', { name: 'Writing' }),
-    ).toHaveAttribute('aria-current', 'page');
+
+    await page.goto('/writing/zero-js-astro-v6/');
+    await page
+      .getByRole('navigation', { name: '戻る' })
+      .getByRole('link', { name: /Writing/ })
+      .click();
+    await expect(page).toHaveURL(/\/writing\/?$/);
+  });
+
+  test('フッターは GitHub とメールのアイコン 2 つだけ', async ({ page }) => {
+    await page.goto('/');
+    const links = page.locator('footer a');
+    await expect(links).toHaveCount(2);
+    await expect(page.locator('footer').getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+      'href',
+      /github\.com/,
+    );
+    await expect(page.locator('footer a[href^="mailto:"]')).toHaveCount(1);
   });
 
   test('記事詳細で MathML 数式・OGP メタが機能する', async ({ page }) => {
@@ -83,15 +102,6 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
       });
     }
 
-    test('スマホではヘッダーを固定しない', async ({ page }) => {
-      await page.setViewportSize({ width: 390, height: 800 });
-      await page.goto('/writing/zero-js-astro-v6/');
-      const position = await page
-        .locator('.site-header')
-        .evaluate((el) => getComputedStyle(el).position);
-      expect(position).toBe('static');
-    });
-
     test('記事の図は読める幅を保ち、枠の中で横にずらせる', async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 800 });
       await page.goto('/writing/zero-js-astro-v6/');
@@ -117,10 +127,12 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
       }
     });
 
-    test('ヘッダー・フッター・戻りリンクのタップ領域が高さ 40px 以上ある', async ({ page }) => {
+    test('上部の戻りリンク・フッター・末尾の戻りリンクのタップ領域が高さ 40px 以上ある', async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: 360, height: 800 });
       await page.goto('/writing/zero-js-astro-v6/');
-      const targets = page.locator('.site-header a, .site-footer a, .return-link');
+      const targets = page.locator('.back-nav a, .site-footer a, .return-link');
       const count = await targets.count();
       expect(count).toBeGreaterThan(0);
       for (let i = 0; i < count; i += 1) {
