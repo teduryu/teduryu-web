@@ -6,39 +6,41 @@ draft: false
 ---
 
 import pipelineSvg from './pipeline.svg';
+import pipelineNarrowSvg from './pipeline-narrow.svg';
 
-個人サイトを作り直した。最初に決めたのは、読む人のブラウザで JS を動かさないことだった。脚注・数式・ページ遷移・OG 画像までは、標準の HTML と CSS とビルド時の処理だけで作れた。ただ、iPhone の Safari だけは遷移がもたついたので、1 KB 以内の先読みスクリプトを例外として足した。
+個人サイトを作り直した。最初に決めたのは、読む人のブラウザでJSを動かさないことだった。脚注・数式・ページ遷移・OG画像までは、標準のHTMLとCSSとビルド時の処理だけで作れた。ただ、iPhoneのSafariだけは遷移がもたついたので、1 KB以内の先読みスクリプトを例外として足した。
 
-## JS なしで作れたもの
+## JSなしで作れたもの
 
-JS を持ち込みたくなる場所は、脚注のポップアップとページ遷移の 2 つだった。
+JSを持ち込みたくなる場所は、脚注のポップアップとページ遷移の2つだった。
 
-脚注は HTML の `popover="auto"` と `popovertarget` で開け閉めしている。番号を押すと注が浮かび、外を押すと閉じる。インラインの `style` 属性も使っていない。
+脚注はHTMLの`popover="auto"`と`popovertarget`で開け閉めしている。番号を押すと注が浮かび、外を押すと閉じる。インラインの`style`属性も使っていない。
 
-ページ遷移は JS のルーター（`<ClientRouter />`）を入れず、`@view-transition { navigation: auto; }` と Speculation Rules に任せた。Chrome では、リンクにポインタを乗せた時点で次のページを先に描き始める。
+ページ遷移はJSのルーター（`<ClientRouter />`）を入れず、`@view-transition { navigation: auto; }`とSpeculation Rulesに任せた。Chromeでは、リンクにポインタを乗せた時点で次のページを先に描き始める。
 
-<Callout title="数式は MathML で出す">
-  KaTeX の普通の HTML 出力は、要素ごとにインラインの `style` 属性を付ける。CSP で `unsafe-inline` を許していないので、そのままでは崩れる。`rehype-katex` に `output: 'mathml'` を渡すと MathML だけが出力され、KaTeX の CSS も Web フォントも要らなくなった。
+<Callout title="数式はMathMLで出す">
+  KaTeXの普通のHTML出力は、要素ごとにインラインの`style`属性を付ける。CSPで`unsafe-inline`を許していないので、そのままでは崩れる。`rehype-katex`に`output: 'mathml'`を渡すとMathMLだけが出力され、KaTeXのCSSもWebフォントも要らなくなった。
 </Callout>
 
-## Safari だけは先読みを足した
+## Safariだけは先読みを足した
 
-iPhone の Safari でページを移ると、押してから画面が変わり始めるまでに止まって見える間があった。Safari は Speculation Rules にも `<link rel="prefetch">` にも既定では対応していない。そこで、画面に見えているリンクの先を `fetch` で取っておくスクリプトを全ページに載せ、HTML を 5 分だけキャッシュするようにした。Speculation Rules が使えるブラウザでは、このスクリプトは何もしない。
+iPhoneのSafariでページを移ると、押してから画面が変わり始めるまでに止まって見える間があった。SafariはSpeculation Rulesにも`<link rel="prefetch">`にも既定では対応していない。そこで、画面に見えているリンクの先を`fetch`で取っておくスクリプトを全ページに載せ、HTMLを5分だけキャッシュするようにした。Speculation Rulesが使えるブラウザでは、このスクリプトは何もしない。
 
-JS の量はビルドのたびに数え、1 ページで 1 KB（1,024 bytes）を超えたら CI を落とす。コードブロックのある記事だけは、コピー用のスクリプトの分を足して 6 KB（6,144 bytes）までにしている。
+JSの量はビルドのたびに数え、1ページで1 KB（1,024 bytes）を超えたらCIを落とす。コードブロックのある記事だけは、コピー用のスクリプトの分を足して6 KB（6,144 bytes）までにしている。
 
-## 色は OS の明暗に合わせる
+## 色はOSの明暗に合わせる
 
-最初はライトテーマだけにしていた。切り替えボタンを置くと JS が要るからだ。ところが夜に iPhone をダークモードで使うと、このページだけが白く光った。OS の設定に合わせるだけなら、CSS の `prefers-color-scheme` で色のトークンの値を入れ替えれば済む。そこでダークモードにも対応した。JS は増えていない。
+最初はライトテーマだけにしていた。切り替えボタンを置くとJSが要るからだ。ところが夜にiPhoneをダークモードで使うと、このページだけが白く光った。OSの設定に合わせるだけなら、CSSの`prefers-color-scheme`で色のトークンの値を入れ替えれば済む。そこでダークモードにも対応した。JSは増えていない。
 
-## 検証は 2 段に分けた
+## 検証は2段に分けた
 
 <Figure
   src={pipelineSvg}
-  alt="ローカルの pnpm verify と GitHub Actions の Playwright・axe・Preview デプロイの 2 段階検証フロー"
-  caption="手元ではブラウザを使わずに速く確かめ、実際のブラウザを使う検査は GitHub Actions でまとめて流す。"
+  narrow={pipelineNarrowSvg}
+  alt="ローカルのpnpm verifyとGitHub ActionsのPlaywright・axe・Previewデプロイの2段階検証フロー"
+  caption="手元ではブラウザを使わずに速く確かめ、実際のブラウザを使う検査はGitHub Actionsでまとめて流す。"
 />
 
-手元では `pnpm verify` で lint・型・設計のルール・記事の監査・ビルド後の JS の量を確かめる。ブラウザを使う E2E と a11y の検査は GitHub Actions に任せた。
+手元では`pnpm verify`でlint・型・設計のルール・記事の監査・ビルド後のJSの量を確かめる。ブラウザを使うE2Eとa11yの検査はGitHub Actionsに任せた。
 
-本番に出るのは、この検査に通った版だけにしている。最初は CI の結果を待たずに公開していて、検査に落ちた版がそのまま本番に出たことがあったからだ。
+本番に出るのは、この検査に通った版だけにしている。最初はCIの結果を待たずに公開していて、検査に落ちた版がそのまま本番に出たことがあったからだ。

@@ -7,36 +7,38 @@ order: 1
 ---
 
 import archSvg from './arch.svg';
+import archNarrowSvg from './arch-narrow.svg';
 
 ## 作った理由
 
-作ったものと書いたメモを 1 か所に置きたかった。もう一つ、ほかの Web サイトを作るときに使い回せる型にしたかった。そのため、読む人のブラウザで動く JS・Web フォント・アクセス解析は入れないところから始めた。
+作ったものと書いたメモを1か所に置きたかった。もう一つ、ほかのWebサイトを作るときに使い回せる型にしたかった。そのため、読む人のブラウザで動くJS・Webフォント・アクセス解析は入れないところから始めた。
 
 ## 決めたこと
 
-ページはトップ・一覧・詳細の 2 階層だけにした。About・検索・テーマの切り替えボタンは置いていない。所属や紹介文、タグ、パンくずも、ページを読むのに要らないものとして一つずつ消した。
+ページはトップ・一覧・詳細の2階層だけにした。About・検索・テーマの切り替えボタンは置いていない。所属や紹介文、タグ、パンくずも、ページを読むのに要らないものとして一つずつ消した。
 
-文字は OS の標準フォントを使う。色は OKLCH のトークンにまとめ、OS の明暗設定に合わせて切り替える。
+文字はOSの標準フォントを使う。色はOKLCHのトークンにまとめ、OSの明暗設定に合わせて切り替える。
 
-フレームワークは Astro v6 の静的出力（`output: 'static'`）。記事とプロジェクトは Content Layer API と Zod のスキーマで中身を確かめている。CSS はフレームワークを使わず、Cascade Layers（`@layer reset, tokens, base, prose, utilities`）と Astro の Scoped CSS だけで書いた。
+フレームワークはAstro v6の静的出力（`output: 'static'`）。記事とプロジェクトはContent Layer APIとZodのスキーマで中身を確かめている。CSSはフレームワークを使わず、Cascade Layers（`@layer reset, tokens, base, prose, utilities`）とAstroのScoped CSSだけで書いた。
 
-脚注は Popover API、ページ遷移は View Transitions と Speculation Rules に任せた。iPhone の Safari だけは遷移がもたついたので、見えているリンクの先を取っておく 1 KB 以内のスクリプトを足した。
+脚注はPopover API、ページ遷移はView TransitionsとSpeculation Rulesに任せた。iPhoneのSafariだけは遷移がもたついたので、見えているリンクの先を取っておく1 KB以内のスクリプトを足した。
 
 ## 公開までの流れ
 
 <Figure
   src={archSvg}
-  alt="content/ の MDX と静的 SVG を Astro v6 でビルドし、Cloudflare Workers Static Assets へ配信する構成図"
-  caption="記事・図・OG 画像・RSS・llms.txt はすべてビルドのときに作り、配信するのは静的なファイルだけ。"
+  narrow={archNarrowSvg}
+  alt="content/のMDXと静的SVGをAstro v6でビルドし、Cloudflare Workers Static Assetsへ配信する構成図"
+  caption="記事・図・OG画像・RSS・llms.txtはすべてビルドのときに作り、配信するのは静的なファイルだけ。"
 />
 
-配信は Cloudflare Workers の静的アセット。PR ごとに検索に載らないプレビュー URL が出て、`main` にマージすると、CI の検査に通った版だけが本番に出る。
+配信はCloudflare Workersの静的アセット。PRごとに検索に載らないプレビューURLが出て、`main`にマージすると、CIの検査に通った版だけが本番に出る。
 
-決めごとは文書に書くだけにせず、テストにしている。Vitest で lint・型・設計のルール・記事の監査・ビルド後の JS の量を、Playwright で実際のブラウザでの動きと a11y（axe）を、ライトとダークの両方で確かめる。
+決めごとは文書に書くだけにせず、テストにしている。Vitestでlint・型・設計のルール・記事の監査・ビルド後のJSの量を、Playwrightで実際のブラウザでの動きとa11y（axe）を、ライトとダークの両方で確かめる。
 
 <details>
   <summary>補足：非公開リポジトリでの運用</summary>
 
-リポジトリは非公開で、変更はすべてブランチと PR を通す。保護したファイル（`public/_headers`・`wrangler.jsonc`・`src/config/site.ts`・`.github/workflows/*`）を変えると CI が警告を出す。機密の語が混ざっていないかを調べる仕組みも CI にある。
+リポジトリは非公開で、変更はすべてブランチとPRを通す。保護したファイル（`public/_headers`・`wrangler.jsonc`・`src/config/site.ts`・`.github/workflows/*`）を変えるとCIが警告を出す。機密の語が混ざっていないかを調べる仕組みもCIにある。
 
 </details>

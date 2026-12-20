@@ -5,8 +5,15 @@
     background-color: var(--bg-canvas);
     color: var(--fg-primary);
     font-family: var(--font-sans);
-    font-size: 0.96875rem;
+    font-size: var(--text-base);
     font-kerning: normal;
+    /*
+     * 和文と英数字の間は、手でスペースを入れずにブラウザに少し空けてもらう（2026-12-20 Ryota が決定）。
+     * 対応していないブラウザ（Firefox など）では空かない。
+     */
+    text-autospace: normal;
+    /* タップしたときの灰色の四角は出さず、各部品の :active の色で手応えを出す */
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1,
@@ -25,6 +32,15 @@
     text-wrap: pretty;
   }
 
+  /*
+   * 文節で折り返す見出しとタイトル。ビルド時に BudouX で文節の切れ目に <wbr> を入れておき
+   * （src/lib/phrase.ts）、それ以外の場所では折り返さない。1 文節が行に入りきらないときだけ途中で折る。
+   */
+  .phrase {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
   code,
   pre {
     font-family: var(--font-mono);
@@ -33,7 +49,7 @@
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
-    border-radius: var(--radius-xs);
+    border-radius: var(--radius-sm);
   }
 
   .shell {

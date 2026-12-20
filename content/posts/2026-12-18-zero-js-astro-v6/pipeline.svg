@@ -16,18 +16,18 @@
   <rect width="760" height="200" rx="8" fill="#f5f6f8" />
   <g font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" fill="#22242a">
     <rect x="28" y="36" width="320" height="128" rx="6" fill="#ffffff" stroke="#dcdfe5" />
-    <text x="188" y="68" text-anchor="middle" font-size="14" font-weight="600">VM / ローカル（pnpm verify）</text>
-    <text x="188" y="96" text-anchor="middle" font-size="12" fill="#525763">Biome v2.6 + astro check + tsc</text>
-    <text x="188" y="118" text-anchor="middle" font-size="12" fill="#525763">Vitest（設計規約・記事監査）</text>
-    <text x="188" y="140" text-anchor="middle" font-size="12" fill="#525763">astro build + dist/ JS 予算監査</text>
+    <text x="188" y="68" text-anchor="middle" font-size="15" font-weight="600">VM / ローカル（pnpm verify）</text>
+    <text x="188" y="96" text-anchor="middle" font-size="13" fill="#525763">Biome v2.6 + astro check + tsc</text>
+    <text x="188" y="118" text-anchor="middle" font-size="13" fill="#525763">Vitest（設計規約・記事監査）</text>
+    <text x="188" y="140" text-anchor="middle" font-size="13" fill="#525763">astro build + dist/ JS 予算監査</text>
 
     <path d="M356 100 H402" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
     <polygon points="402,95 412,100 402,105" fill="#9ea4b0" />
 
     <rect x="418" y="36" width="314" height="128" rx="6" fill="#ffffff" stroke="#2c5aa0" stroke-width="1.2" />
-    <text x="575" y="68" text-anchor="middle" font-size="14" font-weight="600" fill="#2c5aa0">GitHub Actions CI / Preview</text>
-    <text x="575" y="96" text-anchor="middle" font-size="12" fill="#525763">Playwright E2E + axe a11y 違反 0</text>
-    <text x="575" y="118" text-anchor="middle" font-size="12" fill="#525763">横スクロール溢れ・保護ファイル検知</text>
-    <text x="575" y="140" text-anchor="middle" font-size="12" fill="#525763">Workers Preview URL（noindex）発行</text>
+    <text x="575" y="68" text-anchor="middle" font-size="15" font-weight="600" fill="#2c5aa0">GitHub Actions CI / Preview</text>
+    <text x="575" y="96" text-anchor="middle" font-size="13" fill="#525763">Playwright E2E + axe a11y 違反 0</text>
+    <text x="575" y="118" text-anchor="middle" font-size="13" fill="#525763">横スクロール溢れ・保護ファイル検知</text>
+    <text x="575" y="140" text-anchor="middle" font-size="13" fill="#525763">Workers Preview URL（noindex）発行</text>
   </g>
 </svg>

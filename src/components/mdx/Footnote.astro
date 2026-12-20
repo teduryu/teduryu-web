@@ -53,7 +53,7 @@ const popoverId = `fn-${id}`;
     vertical-align: super;
     line-height: 1;
     cursor: pointer;
-    border-radius: var(--radius-xs);
+    border-radius: var(--radius-sm);
   }
 
   /* 小さな上付きの [1] でも指で押せるよう、見えない押せる範囲を周りに広げる */
@@ -77,7 +77,7 @@ const popoverId = `fn-${id}`;
     border-radius: var(--radius-lg);
     background-color: var(--bg-elevated);
     color: var(--fg-secondary);
-    font-size: 0.86rem;
+    font-size: var(--text-sm);
     line-height: 1.65;
     box-shadow: 0 12px 32px color-mix(in oklch, var(--shadow-ink) 12%, transparent);
   }
@@ -96,7 +96,7 @@ const popoverId = `fn-${id}`;
 
   .fn-popover-label {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: var(--text-xs);
     font-weight: 600;
     color: var(--fg-primary);
   }
@@ -105,7 +105,7 @@ const popoverId = `fn-${id}`;
     border: 0;
     background: transparent;
     color: var(--fg-muted);
-    font-size: 1rem;
+    font-size: var(--text-base);
     line-height: 1;
     /* 見た目の位置は変えずに、押せる範囲を約 40px 角に広げる */
     padding: 0.75rem;

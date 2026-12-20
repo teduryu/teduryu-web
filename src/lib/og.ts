@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
-import { loadDefaultJapaneseParser } from 'budoux';
 import satori, { type SatoriOptions } from 'satori';
 import { PALETTE } from '../config/palette';
 import { SITE } from '../config/site';
+import { segmentJapanese } from './phrase';
 
 /** OG 画像（Satori + Resvg + BudouX）。ビルド時だけ動く（ページ側は prerender = true）。 */
 
@@ -34,8 +34,6 @@ function h(type: string, style: Style, children?: OgChild | OgChild[]): OgElemen
   return { type, props: children === undefined ? { style } : { style, children } };
 }
 
-const parser = loadDefaultJapaneseParser();
-
 let cachedFonts: SatoriOptions['fonts'] | undefined;
 
 function loadFonts(): SatoriOptions['fonts'] {
@@ -51,9 +49,7 @@ function loadFonts(): SatoriOptions['fonts'] {
   return cachedFonts;
 }
 
-export function segmentJapanese(text: string): string[] {
-  return parser.parse(text).filter((chunk) => chunk.length > 0);
-}
+export { segmentJapanese } from './phrase';
 
 /** 上の行：`teduryu  /  Writing` */
 function kicker(section: string | undefined): OgElement {
@@ -70,7 +66,7 @@ function kicker(section: string | undefined): OgElement {
   );
 }
 
-/** タイトルは BudouX の文節ごとに区切り、文節の途中で折り返さない。 */
+/** タイトルと副題は BudouX の文節ごとに区切り、文節の途中で折り返さない。 */
 function titleBlock(title: string, subtitle: string | undefined): OgElement {
   const heading = h(
     'div',
@@ -90,8 +86,14 @@ function titleBlock(title: string, subtitle: string | undefined): OgElement {
         heading,
         h(
           'div',
-          { display: 'flex', fontSize: '24px', lineHeight: 1.6, color: PALETTE.og.secondary },
-          subtitle,
+          {
+            display: 'flex',
+            flexWrap: 'wrap',
+            fontSize: '24px',
+            lineHeight: 1.6,
+            color: PALETTE.og.secondary,
+          },
+          segmentJapanese(subtitle).map((chunk) => h('span', { whiteSpace: 'pre' }, chunk)),
         ),
       ]
     : [heading];

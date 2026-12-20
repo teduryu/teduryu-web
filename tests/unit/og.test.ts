@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildOgElement, renderOgImage, renderOgPng, segmentJapanese } from '../../src/lib/og';
+import { renderTouchIconPng } from '../../src/lib/touch-icon';
 
 type OgTree = ReturnType<typeof buildOgElement>;
 
@@ -75,5 +76,15 @@ describe('OG 画像の配置', () => {
     expect(inkIn(image, { x0: 1120, x1: 1200, y0: 0, y1: 630 })).toBe(false);
     // 下段（サイト名とホスト名）は下の余白（72px）の上に描かれる
     expect(inkIn(image, { x0: 84, x1: 1116, y0: 480, y1: 558 })).toBe(true);
+  });
+});
+
+describe('apple-touch-icon', () => {
+  it('180×180 の PNG を作る', () => {
+    const png = renderTouchIconPng();
+    expect(Array.from(png.subarray(0, 8))).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+    const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
+    // IHDR の幅と高さ（バイト 16〜23）
+    expect([view.getUint32(16), view.getUint32(20)]).toEqual([180, 180]);
   });
 });

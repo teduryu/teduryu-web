@@ -22,4 +22,9 @@ export const PALETTE = {
     muted: '#6b707c',
     rule: '#e4e6eb',
   },
+  /** ブラウザの枠の色（<meta name="theme-color">）。面（--bg-canvas）を 16 進にしたもの。 */
+  themeColor: {
+    light: '#fcfcfd',
+    dark: '#101214',
+  },
 } as const;

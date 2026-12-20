@@ -12,6 +12,7 @@ import { SPECULATION_RULES_JSON } from './src/config/speculation-rules';
 import { focusableCodeBlocks } from './src/lib/code-blocks';
 import { rehypeScrollableDisplayMath } from './src/lib/display-math';
 import { rehypeEndnotes } from './src/lib/endnotes';
+import { rehypePhraseHeadings } from './src/lib/phrase';
 
 const sha256 = (text) => createHash('sha256').update(text).digest('base64');
 
@@ -63,6 +64,7 @@ export default defineConfig({
         [rehypeKatex, { output: 'mathml' }],
         rehypeScrollableDisplayMath,
         rehypeEndnotes,
+        rehypePhraseHeadings,
       ],
     }),
   },

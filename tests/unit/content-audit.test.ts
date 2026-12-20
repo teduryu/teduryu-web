@@ -51,6 +51,37 @@ describe('Content Quality & Safety Audit', () => {
     }
   });
 
+  it('図解（SVG）の Figure には狭い画面用の縦長の図（narrow）がある', () => {
+    for (const file of files) {
+      const raw = fs.readFileSync(file, 'utf8');
+      const svgImports = new Set(
+        [...raw.matchAll(/^import (\w+) from ['"]\.\/[^'"]+\.svg['"];?$/gm)].map((m) => m[1]),
+      );
+      for (const [figure] of raw.matchAll(/<Figure\b[\s\S]*?\/>/g)) {
+        const src = figure.match(/\bsrc=\{(\w+)\}/)?.[1];
+        if (!src || !svgImports.has(src)) continue;
+        expect(figure, `Figure ${src} needs narrow= in ${file}`).toMatch(/\bnarrow=\{\w+\}/);
+      }
+    }
+  });
+
+  it('本文では和文と英数字の間に手でスペースを入れない（ブラウザの text-autospace に任せる）', () => {
+    const cjk = '[\\u3000-\\u303f\\u3040-\\u30ff\\u4e00-\\u9fff\\uff00-\\uffef]';
+    const spaced = new RegExp(`${cjk} +[A-Za-z0-9\`]|[A-Za-z0-9\`] +${cjk}`);
+    for (const file of files) {
+      const body = fs
+        .readFileSync(file, 'utf8')
+        .replace(/^---[\s\S]*?---\n?/, '')
+        .replace(/```[\s\S]*?```/g, '');
+      for (const [index, line] of body.split('\n').entries()) {
+        if (line.startsWith('import ')) continue;
+        expect(line, `Manual space between CJK and ASCII in ${file}:${index + 1}`).not.toMatch(
+          spaced,
+        );
+      }
+    }
+  });
+
   it('記事の図（SVG）はダークモード用の色も持つ（ADR 0008）', () => {
     for (const file of walkFiles(CONTENT_DIR, ['.svg'])) {
       const svg = fs.readFileSync(file, 'utf8');
