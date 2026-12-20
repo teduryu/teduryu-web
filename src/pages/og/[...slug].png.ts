@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { filterAndSortPosts } from '../../lib/content';
-import { renderOgPng } from '../../lib/og';
+import { ogPngResponse } from '../../lib/og';
 import { postOgSlug, projectOgSlug } from '../../lib/routes';
 
 export const prerender = true;
@@ -37,12 +37,4 @@ export const getStaticPaths = (async () => {
   ];
 }) satisfies GetStaticPaths;
 
-export const GET: APIRoute<OgRouteProps> = async ({ props }) => {
-  const png = await renderOgPng(props);
-
-  return new Response(Buffer.from(png), {
-    headers: {
-      'Content-Type': 'image/png',
-    },
-  });
-};
+export const GET: APIRoute<OgRouteProps> = ({ props }) => ogPngResponse(props);
