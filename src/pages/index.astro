@@ -9,6 +9,7 @@ import { PROJECTS_INDEX_PATH, postPath, projectPath, WRITING_INDEX_PATH } from '
 
 const allProjects = await getCollection('projects');
 const featuredProjects = getFeaturedProjects(allProjects, 3);
+const firstThumbIndex = featuredProjects.findIndex((project) => Boolean(project.data.thumbnail));
 
 const allPosts = await getCollection('posts');
 const recentPosts = filterAndSortPosts(allPosts, import.meta.env.PROD).slice(0, 3);
@@ -32,8 +33,15 @@ const personJsonLd = {
       </h2>
     </div>
     <ItemList empty={featuredProjects.length === 0}>
-      {featuredProjects.map((project) => (
-        <ItemRow kind="project" href={projectPath(project.id)} title={project.data.title} />
+      {featuredProjects.map((project, index) => (
+        <ItemRow
+          kind="project"
+          href={projectPath(project.id)}
+          title={project.data.title}
+          thumbnail={project.data.thumbnail}
+          thumbnailDark={project.data.thumbnailDark}
+          eager={index === firstThumbIndex}
+        />
       ))}
     </ItemList>
   </section>

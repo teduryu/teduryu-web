@@ -49,8 +49,8 @@
 
 | パス                 | 役割             | レンダリング | 備考                                                                                                |
 | :------------------- | :--------------- | :----------- | :-------------------------------------------------------------------------------------------------- |
-| `/`                  | トップページ     | Static       | `teduryu` 見出し、主要 Projects と最新 Writing のタイトルだけ（紹介文・説明文・「すべて見る」なし） |
-| `/projects`          | プロジェクト一覧 | Static       | タイトル＋要約のリスト（説明文・絞り込みなし）                                                      |
+| `/`                  | トップページ     | Static       | `teduryu` 見出し、主要 Projects（任意サムネイル＋タイトル、ADR 0009）と最新 Writing（タイトルだけ） |
+| `/projects`          | プロジェクト一覧 | Static       | 任意サムネイル＋タイトル＋要約のリスト（説明文・絞り込みなし、ADR 0009）                            |
 | `/projects/[slug]`   | プロジェクト詳細 | Static       | タイトルと本文（見出し下の要約文なし）、静的 SVG 図解・補足 `<details>`、末尾に一覧戻り             |
 | `/writing`           | 記事・メモ一覧   | Static       | 日付・読了時間なしの純粋なタイトル＋要約リスト（説明文・タグなし）                                  |
 | `/writing/[slug]`    | 記事詳細         | Static       | タイトル・本文・Popover 脚注と末尾の脚注一覧・数式・コードブロック、末尾に一覧戻り                  |
@@ -184,7 +184,7 @@
 スキーマ本体は `src/lib/schema.ts` に置き、`src/content.config.ts` はローダーとスキーマを結ぶだけにする。型（`PostData`・`ProjectData`・`ProjectLinks`）は `z.infer` でスキーマから取り出し、`src/lib/content.ts` やレイアウトで同じ形を手で書き直さない。
 
 - `posts`：`title`・`description`（必須）、`publishedAt`（日付）、`draft`（既定 `false`）。
-- `projects`：`title`・`summary`（必須）、`visibility`（`public` / `private`）、`featured`（既定 `false`）、`order`（既定 100）、`links`（`repo`・`demo`・`website`）。`visibility: 'private'` では `links.repo` を書けない（訪問者には 404 になるため）。
+- `projects`：`title`・`summary`（必須）、`visibility`（`public` / `private`）、`featured`（既定 `false`）、`order`（既定 100）、`links`（`repo`・`demo`・`website`）、`thumbnail`・`thumbnailDark`（任意、一覧のみ表示・`thumbnailDark` 単体は不可、ADR 0009）。`visibility: 'private'` では `links.repo` を書けない（訪問者には 404 になるため）。
 
 ### 公開フローと `draft` の扱い（シンプル PR 型）
 

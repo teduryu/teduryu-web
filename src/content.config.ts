@@ -1,6 +1,6 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { postSchema, projectSchema } from './lib/schema';
+import { createProjectSchema, postSchema } from './lib/schema';
 import { normalizePostSlug, normalizeProjectSlug } from './lib/slug';
 
 const posts = defineCollection({
@@ -18,7 +18,7 @@ const projects = defineCollection({
     base: './content/projects',
     generateId: ({ entry }) => normalizeProjectSlug(entry),
   }),
-  schema: projectSchema,
+  schema: ({ image }) => createProjectSchema(image),
 });
 
 export const collections = { posts, projects };

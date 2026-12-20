@@ -15,4 +15,20 @@ describe('content schema', () => {
       projectSchema.safeParse({ ...base, links: { repo: 'https://github.com/x/y' } }).success,
     ).toBe(false);
   });
+
+  it('プロジェクトの thumbnail と thumbnailDark は任意で、thumbnailDark 単体は不可', () => {
+    const base = { title: 't', summary: 's', visibility: 'public' as const };
+    expect(projectSchema.safeParse(base).success).toBe(true);
+    expect(projectSchema.safeParse({ ...base, thumbnail: './thumb.png' }).success).toBe(true);
+    expect(
+      projectSchema.safeParse({
+        ...base,
+        thumbnail: './thumb.png',
+        thumbnailDark: './thumb-dark.png',
+      }).success,
+    ).toBe(true);
+    expect(projectSchema.safeParse({ ...base, thumbnailDark: './thumb-dark.png' }).success).toBe(
+      false,
+    );
+  });
 });
