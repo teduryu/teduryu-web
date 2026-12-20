@@ -1,0 +1,11 @@
+@layer utilities {
+  /*
+   * 小さなリンクの見た目の位置は変えずに、タップできる高さを約 44px に広げる。
+   * 負の margin で広げた分を打ち消すので、周りの行の高さは変わらない。
+   */
+  .tap-target {
+    display: inline-block;
+    padding-block: 0.6rem;
+    margin-block: -0.6rem;
+  }
+}

@@ -59,7 +59,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     <header class:list={['shell', 'site-top', { 'is-home': !back }]}>
       {back ? (
         <nav aria-label="戻る">
-          <a class="back-link" href={back.href}>← {back.label}</a>
+          <a class="back-link tap-target" href={back.href}>← {back.label}</a>
         </nav>
       ) : (
         <slot name="top" />
@@ -101,13 +101,9 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
   }
 
   .back-link {
-    display: inline-block;
-    /* 見た目の位置は変えずに、タップできる高さを約 44px に広げる */
-    padding-block: 0.6rem;
-    margin-block: -0.6rem;
     font-size: 0.88rem;
     color: var(--fg-secondary);
-    transition: color 140ms ease;
+    transition: color var(--duration-fast) ease;
   }
 
   @media (hover: hover) {
@@ -131,8 +127,8 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     width: 2.75rem;
     height: 2.75rem;
     color: var(--fg-muted);
-    border-radius: 6px;
-    transition: color 140ms ease;
+    border-radius: var(--radius-md);
+    transition: color var(--duration-fast) ease;
   }
 
   @media (hover: hover) {

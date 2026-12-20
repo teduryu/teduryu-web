@@ -29,7 +29,7 @@ const externalLinks = [
     <ul slot="meta" class="ext-links">
       {externalLinks.map((link) => (
         <li>
-          <a href={link.href} rel="noopener noreferrer">
+          <a class="tap-target" href={link.href} rel="noopener noreferrer">
             {link.label} ↗
           </a>
         </li>
@@ -49,12 +49,6 @@ const externalLinks = [
     margin-top: 1rem;
     font-size: 0.86rem;
     color: var(--fg-secondary);
-  }
-
-  .ext-links a {
-    display: inline-block;
-    padding-block: 0.6rem;
-    margin-block: -0.6rem;
   }
 
   @media (hover: hover) {
