@@ -57,6 +57,7 @@ const darkThumb = thumbnail && thumbnailDark ? await optimizeThumbnail(thumbnail
             width={lightThumb.width}
             height={lightThumb.height}
             loading={eager ? 'eager' : 'lazy'}
+            fetchpriority={eager ? 'high' : undefined}
             decoding="async"
           />
         </picture>

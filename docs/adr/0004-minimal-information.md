@@ -1,6 +1,6 @@
 # ADR 0004: 載せる情報を最小限にする
 
-- **Status**: Accepted
+- **Status**: Accepted（7 は ADR 0009 で部分更新）
 - **Date**: 2026-12-19
 
 ## Context
