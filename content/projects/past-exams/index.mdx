@@ -8,17 +8,17 @@ order: 2
 
 ## 何を作ったか
 
-大学の学生どうしで、過去の試験問題を共有する Web アプリを作った。大学の Google アカウントでログインし、管理者が承認した人だけが使える。
+大学の学生どうしで、過去の試験問題を共有するWebアプリを作った。大学のGoogleアカウントでログインし、管理者が承認した人だけが使える。
 
 ## 作り直した
 
-最初は Next.js（App Router）と Firebase で作り、Vercel に置いていた。その後、Vite・React 19・TypeScript・Tailwind CSS 4 で組み直し、Firebase（Auth・Firestore・Storage・Functions）と Cloud Run で動かしている。
+最初はNext.js（App Router）とFirebaseで作り、Vercelに置いていた。その後、Vite・React 19・TypeScript・Tailwind CSS 4で組み直し、Firebase（Auth・Firestore・Storage・Functions）とCloud Runで動かしている。
 
-## iPhone のホーム画面から使うとき
+## iPhoneのホーム画面から使うとき
 
-ホーム画面に追加して開くと、Google のログインが通らなかった。Safari のトラッキング防止（ITP）と、ホーム画面のアプリとして開いたときの WebView の制限に引っかかっていた。ログインの処理を、サイトと同じドメインの下に置き直して通るようにした。
+ホーム画面に追加して開くと、Googleのログインが通らなかった。Safariのトラッキング防止（ITP）と、ホーム画面のアプリとして開いたときのWebViewの制限に引っかかっていた。ログインの処理を、サイトと同じドメインの下に置き直して通るようにした。
 
-問題の PDF を見る画面にも手こずった。拡大・縮小とスクロールの両方を思いどおりに動かすため、スクロールはブラウザ本来の動きだけを正とする作りにした。
+問題のPDFを見る画面にも手こずった。拡大・縮小とスクロールの両方を思いどおりに動かすため、スクロールはブラウザ本来の動きだけを正とする作りにした。
 
 ## ドメインを移した
 
