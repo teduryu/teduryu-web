@@ -1,6 +1,6 @@
 ---
 title: 'teduryu-web'
-summary: 'Astro v6・クライアント JS 1 KB 以内・システムフォント・リモート AI ハーネスで構築した個人サイト兼リファレンス設計'
+summary: 'このサイト自身。読む人のブラウザで JS をほぼ動かさず、ほかのサイトにも使い回せる型として作った'
 visibility: 'private'
 featured: true
 order: 1
@@ -8,33 +8,35 @@ order: 1
 
 import archSvg from './arch.svg';
 
-## 概要と動機
+## 作った理由
 
-ポートフォリオと技術メモを一つの静かな場所に集約しつつ、他の Web プロジェクトへそのまま横展開できるリファレンス構成を作るために設計した。外部 Web フォントとアクセス解析を外し、クライアント側の JS も Safari 向けの 1 KB 以内の先読みスクリプトだけにして、ビルド時処理と決定論的 CI だけで品質を維持する構造を採っている。
+作ったものと書いたメモを 1 か所に置きたかった。もう一つ、ほかの Web サイトを作るときに使い回せる型にしたかった。そのため、読む人のブラウザで動く JS・Web フォント・アクセス解析は入れないところから始めた。
 
-## 設計と技術選定
+## 決めたこと
 
-情報設計は「トップ → 一覧 → 詳細」の 2 階層に限定し、`About` やサイト内検索、テーマ切替を省いた。色は OS の明暗設定に合わせて切り替える OKLCH のトークンに、文字は OS 標準のシステムフォントに絞ることで、CSS の複雑さと初回描画コストを抑えている。
+ページはトップ・一覧・詳細の 2 階層だけにした。About・検索・テーマの切り替えボタンは置いていない。所属や紹介文、タグ、パンくずも、ページを読むのに要らないものとして一つずつ消した。
 
-フレームワークは Astro v6（`output: 'static'`）で、記事とプロジェクトは Content Layer API と Zod のスキーマで検証している。スタイルは外部 CSS フレームワークを使わず、Cascade Layers（`@layer reset, tokens, base, prose, utilities`）と Astro の Scoped CSS だけで書いた。
+文字は OS の標準フォントを使う。色は OKLCH のトークンにまとめ、OS の明暗設定に合わせて切り替える。
 
-記事内の脚注は HTML の Popover API、ページ遷移は Cross-Document View Transitions と Speculation Rules に任せた。Speculation Rules に対応しない iPhone の Safari 向けにだけ、見えているリンクの先を取っておく小さな先読みスクリプトを載せている。
+フレームワークは Astro v6 の静的出力（`output: 'static'`）。記事とプロジェクトは Content Layer API と Zod のスキーマで中身を確かめている。CSS はフレームワークを使わず、Cascade Layers（`@layer reset, tokens, base, prose, utilities`）と Astro の Scoped CSS だけで書いた。
 
-配信は Cloudflare Workers Static Assets（アダプタなしの静的配信）。PR ごとに `X-Robots-Tag: noindex` 付きのプレビュー URL が出て、`main` へのマージ後は CI の検査に通った版だけが本番に出る。
+脚注は Popover API、ページ遷移は View Transitions と Speculation Rules に任せた。iPhone の Safari だけは遷移がもたついたので、見えているリンクの先を取っておく 1 KB 以内のスクリプトを足した。
 
-## 構成と検証
+## 公開までの流れ
 
 <Figure
   src={archSvg}
   alt="content/ の MDX と静的 SVG を Astro v6 でビルドし、Cloudflare Workers Static Assets へ配信する構成図"
-  caption="記事・図解・OGP・RSS・llms.txt はすべてビルド時に静的生成し、エッジからは最小アセットのみを配信する。"
+  caption="記事・図・OG 画像・RSS・llms.txt はすべてビルドのときに作り、配信するのは静的なファイルだけ。"
 />
 
-設計規約はドキュメントに書くだけで終わらせず、Vitest と Playwright の自動検証へ落とし込んだ。`pnpm verify` で Biome lint・`astro check`・静的設計ルール・記事品質監査・ビルド後 `dist/` の JS 予算を一括検査し、GitHub Actions 上で Playwright E2E と `@axe-core/playwright` による WCAG 違反 0 を確認している。
+配信は Cloudflare Workers の静的アセット。PR ごとに検索に載らないプレビュー URL が出て、`main` にマージすると、CI の検査に通った版だけが本番に出る。
+
+決めごとは文書に書くだけにせず、テストにしている。Vitest で lint・型・設計のルール・記事の監査・ビルド後の JS の量を、Playwright で実際のブラウザでの動きと a11y（axe）を、ライトとダークの両方で確かめる。
 
 <details>
-  <summary>補足：非公開リポジトリでの運用ルール</summary>
+  <summary>補足：非公開リポジトリでの運用</summary>
 
-リポジトリは Private（All Rights Reserved）で運用し、すべての変更はブランチと PR を経由する。保護ファイル（`public/_headers`・`wrangler.jsonc`・`src/config/site.ts`・`.github/workflows/*`）の変更有無と機密ワード検査は CI で自動確認している。
+リポジトリは非公開で、変更はすべてブランチと PR を通す。保護したファイル（`public/_headers`・`wrangler.jsonc`・`src/config/site.ts`・`.github/workflows/*`）を変えると CI が警告を出す。機密の語が混ざっていないかを調べる仕組みも CI にある。
 
 </details>

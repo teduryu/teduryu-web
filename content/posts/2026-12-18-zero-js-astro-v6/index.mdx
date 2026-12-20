@@ -1,40 +1,50 @@
 ---
 title: 'Astro v6 と標準 HTML/CSS だけで個人サイトを組む'
-description: 'クライアント JS 1 KB 以内・Web フォント 0 通信・純粋 Strict CSP を両立させる設計判断と検証基盤の記録'
+description: '読む人のブラウザで JS をほぼ動かさずに、脚注・数式・ページ遷移・OG 画像まで作った記録'
 publishedAt: 2026-12-18
 draft: false
 ---
 
 import pipelineSvg from './pipeline.svg';
 
-個人サイトをゼロから組み直すにあたり、外部 Web フォントを外し、クライアント側の JS も Safari 向けの 1 KB 以内の先読みスクリプトだけに絞った。結論から言えば、Astro v6 の静的出力と 2026 年時点の標準 HTML/CSS だけで、脚注・数式・ページ遷移・OGP 生成まで実用上の不足なく完結する。
+個人サイトを作り直した。最初に決めたのは、読む人のブラウザで JS を動かさないことだった。脚注・数式・ページ遷移・OG 画像までは、標準の HTML と CSS とビルド時の処理だけで作れた。ただ、iPhone の Safari だけは遷移がもたついたので、1 KB 以内の先読みスクリプトを例外として足した。
 
-## JS を書かずに済ませた UI とその実装
+## JS なしで作れたもの
 
-従来の静的サイトでクライアント JS を持ち込みやすい箇所は、脚注ポップアップとページ遷移ルーターの 2 つだった。これらを HTML/CSS 標準へ置き換えた。
+JS を持ち込みたくなる場所は、脚注のポップアップとページ遷移の 2 つだった。
 
-脚注は HTML 標準の `popover="auto"` と `popovertarget` を使い、インライン `style` 属性も使わずに開閉できる構造にした。ページ遷移は JS ルーター（`<ClientRouter />`）を入れず、`@view-transition { navigation: auto; }` と Speculation Rules に任せている。Speculation Rules に対応しない iPhone の Safari 向けにだけ、見えているリンクの先を `fetch` で先に取っておく 1 KB 以内のスクリプトを例外として載せた。
+脚注は HTML の `popover="auto"` と `popovertarget` で開け閉めしている。番号を押すと注が浮かび、外を押すと閉じる。インラインの `style` 属性も使っていない。
 
-<Callout title="Strict CSP と数式レンダリングの両立">
-  KaTeX のデフォルト HTML 出力は要素ごとに多数のインライン `style` 属性を付与するため、Strict CSP（`unsafe-inline` なし）と衝突する。`rehype-katex` に `output: 'mathml'` を指定すると、標準の MathML Core のみが出力され、外部 CSS も Web フォントも不要になる。
+ページ遷移は JS のルーター（`<ClientRouter />`）を入れず、`@view-transition { navigation: auto; }` と Speculation Rules に任せた。Chrome では、リンクにポインタを乗せた時点で次のページを先に描き始める。
+
+<Callout title="数式は MathML で出す">
+  KaTeX の普通の HTML 出力は、要素ごとにインラインの `style` 属性を付ける。CSP で `unsafe-inline` を許していないので、そのままでは崩れる。`rehype-katex` に `output: 'mathml'` を渡すと MathML だけが出力され、KaTeX の CSS も Web フォントも要らなくなった。
 </Callout>
 
-## JS 予算と色設計の定量ルール
+## Safari だけは先読みを足した
 
-通常ページのクライアント JS バイト数 $B_{\text{page}}$ は先読みスクリプトの $1\text{ KB}$ までとし、コードブロックを含む記事ページだけ、Expressive Code のコピー用スクリプトの $5\text{ KB}$ を足してよいことにしている。
+iPhone の Safari でページを移ると、押してから画面が変わり始めるまでに止まって見える間があった。Safari は Speculation Rules にも `<link rel="prefetch">` にも既定では対応していない。そこで、画面に見えているリンクの先を `fetch` で取っておくスクリプトを全ページに載せ、HTML を 5 分だけキャッシュするようにした。Speculation Rules が使えるブラウザでは、このスクリプトは何もしない。
+
+JS の量はビルドのたびに数え、次を超えたら CI を落とす。
 
 $$
-B_{\text{page}} \le \begin{cases} 1{,}024\ \text{bytes} & \text{（通常ページ）} \\ 6{,}144\ \text{bytes} & \text{（コードブロックを含む記事ページ）} \end{cases}
+B_{\text{page}} \le \begin{cases} 1{,}024\ \text{bytes} & \text{（通常のページ）} \\ 6{,}144\ \text{bytes} & \text{（コードブロックのある記事）} \end{cases}
 $$
 
-配色も OKLCH のトークンに一本化し、ダークモードは OS の設定に合わせてトークンの値を入れ替えるだけにした。CSS や `.astro` の `<style>` ブロック内に 16 進数カラーが混入していないか、ダーク用の指定がトークンの定義の外にないかを単体テストで毎回検査している。
+コードブロックのある記事だけは、コピー用のスクリプト（5 KB 以内）を足してよいことにしている。
 
-## 2 段階の決定論的検証パイプライン
+## 色は OS の明暗に合わせる
+
+最初はライトテーマだけにしていた。切り替えボタンを置くと JS が要るからだ。ところが夜に iPhone をダークモードで使うと、このページだけが白く光った。OS の設定に合わせるだけなら、CSS の `prefers-color-scheme` で色のトークンの値を入れ替えれば済む。そこでダークモードにも対応した。JS は増えていない。
+
+## 検証は 2 段に分けた
 
 <Figure
   src={pipelineSvg}
   alt="ローカルの pnpm verify と GitHub Actions の Playwright・axe・Preview デプロイの 2 段階検証フロー"
-  caption="エフェメラル VM 内ではブラウザを使わずに高速検証し、実ブラウザの E2E・a11y 検証は GitHub Actions に集約した。"
+  caption="手元ではブラウザを使わずに速く確かめ、実際のブラウザを使う検査は GitHub Actions でまとめて流す。"
 />
 
-この構成にしてから、記事追加やレイアウト調整のたびに `dist/` の成果物とアクセシビリティ違反を自動で検知できるようになった。
+手元では `pnpm verify` で lint・型・設計のルール・記事の監査・ビルド後の JS の量を確かめる。ブラウザを使う E2E と a11y の検査は GitHub Actions に任せた。
+
+本番に出るのは、この検査に通った版だけにしている。最初は CI の結果を待たずに公開していて、検査に落ちた版がそのまま本番に出たことがあったからだ。
