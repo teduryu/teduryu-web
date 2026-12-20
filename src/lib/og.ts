@@ -2,9 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import { loadDefaultJapaneseParser } from 'budoux';
-import satori from 'satori';
+import satori, { type SatoriOptions } from 'satori';
 import { PALETTE } from '../config/palette';
 import { SITE } from '../config/site';
+
+/** OG 画像（Satori + Resvg + BudouX）。ビルド時だけ動く（ページ側は prerender = true）。 */
 
 export interface OgOptions {
   title: string;
@@ -12,21 +14,40 @@ export interface OgOptions {
   subtitle?: string;
 }
 
-const parser = loadDefaultJapaneseParser();
+export const OG_WIDTH = 1200;
+export const OG_HEIGHT = 630;
+/** これより長いタイトルは文字を一段小さくする。 */
+const LONG_TITLE_LENGTH = 28;
+const FONT_FAMILY = 'BIZ UDPGothic';
 const FONTS_DIR = path.join(process.cwd(), 'src/assets/fonts');
 
-let cachedFonts:
-  | Array<{ name: string; data: Buffer; weight: 400 | 700; style: 'normal' }>
-  | undefined;
+type Style = Record<string, string | number>;
 
-function loadFonts() {
-  if (cachedFonts) return cachedFonts;
-  const regular = fs.readFileSync(path.join(FONTS_DIR, 'BIZUDPGothic-Regular.ttf'));
-  const bold = fs.readFileSync(path.join(FONTS_DIR, 'BIZUDPGothic-Bold.ttf'));
-  cachedFonts = [
-    { name: 'BIZ UDPGothic', data: regular, weight: 400, style: 'normal' },
-    { name: 'BIZ UDPGothic', data: bold, weight: 700, style: 'normal' },
-  ];
+/** Satori が受け取る React 風の要素。React は使わないので、最小限の形を自前で持つ。 */
+interface OgElement {
+  type: string;
+  props: { style?: Style; children?: OgChild | OgChild[] };
+}
+type OgChild = OgElement | string;
+
+function h(type: string, style: Style, children?: OgChild | OgChild[]): OgElement {
+  return { type, props: children === undefined ? { style } : { style, children } };
+}
+
+const parser = loadDefaultJapaneseParser();
+
+let cachedFonts: SatoriOptions['fonts'] | undefined;
+
+function loadFonts(): SatoriOptions['fonts'] {
+  cachedFonts ??= [
+    { weight: 400, file: 'BIZUDPGothic-Regular.ttf' },
+    { weight: 700, file: 'BIZUDPGothic-Bold.ttf' },
+  ].map(({ weight, file }) => ({
+    name: FONT_FAMILY,
+    data: fs.readFileSync(path.join(FONTS_DIR, file)),
+    weight: weight as 400 | 700,
+    style: 'normal' as const,
+  }));
   return cachedFonts;
 }
 
@@ -34,129 +55,98 @@ export function segmentJapanese(text: string): string[] {
   return parser.parse(text).filter((chunk) => chunk.length > 0);
 }
 
-export async function renderOgPng({ title, section, subtitle }: OgOptions): Promise<Uint8Array> {
-  const titleChunks = segmentJapanese(title);
-  const host = new URL(SITE.url).host;
-
-  const element = {
-    type: 'div',
-    props: {
-      style: {
-        width: '1200px',
-        height: '630px',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        padding: '72px 84px',
-        backgroundColor: PALETTE.og.canvas,
-        color: PALETTE.og.ink,
-        fontFamily: 'BIZ UDPGothic',
-      },
-      children: [
-        {
-          type: 'div',
-          props: {
-            style: {
-              display: 'flex',
-              alignItems: 'center',
-              fontSize: '24px',
-              color: PALETTE.og.muted,
-              letterSpacing: '0.02em',
-            },
-            children: section ? `${SITE.handle}  /  ${section}` : SITE.handle,
-          },
-        },
-        {
-          type: 'div',
-          props: {
-            style: {
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '24px',
-            },
-            children: [
-              {
-                type: 'div',
-                props: {
-                  style: {
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    fontSize: title.length > 28 ? '46px' : '54px',
-                    fontWeight: 700,
-                    lineHeight: 1.38,
-                    letterSpacing: '-0.02em',
-                    color: PALETTE.og.heading,
-                  },
-                  children: titleChunks.map((chunk) => ({
-                    type: 'span',
-                    props: {
-                      style: { whiteSpace: 'pre' },
-                      children: chunk,
-                    },
-                  })),
-                },
-              },
-              ...(subtitle
-                ? [
-                    {
-                      type: 'div',
-                      props: {
-                        style: {
-                          display: 'flex',
-                          fontSize: '24px',
-                          lineHeight: 1.6,
-                          color: PALETTE.og.secondary,
-                        },
-                        children: subtitle,
-                      },
-                    },
-                  ]
-                : []),
-            ],
-          },
-        },
-        {
-          type: 'div',
-          props: {
-            style: {
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              paddingTop: '28px',
-              borderTop: `1px solid ${PALETTE.og.rule}`,
-              fontSize: '21px',
-              color: PALETTE.og.muted,
-            },
-            children: [
-              {
-                type: 'span',
-                props: {
-                  style: { color: PALETTE.og.heading, fontWeight: 700 },
-                  children: SITE.handle,
-                },
-              },
-              {
-                type: 'span',
-                props: {
-                  children: host,
-                },
-              },
-            ],
-          },
-        },
-      ],
+/** 上の行：`teduryu  /  Writing` */
+function kicker(section: string | undefined): OgElement {
+  return h(
+    'div',
+    {
+      display: 'flex',
+      alignItems: 'center',
+      fontSize: '24px',
+      color: PALETTE.og.muted,
+      letterSpacing: '0.02em',
     },
-  };
+    section ? `${SITE.handle}  /  ${section}` : SITE.handle,
+  );
+}
 
-  // biome-ignore lint/suspicious/noExplicitAny: Satori accepts plain React-like VDOM objects
-  const svg = await satori(element as any, {
-    width: 1200,
-    height: 630,
+/** タイトルは BudouX の文節ごとに区切り、文節の途中で折り返さない。 */
+function titleBlock(title: string, subtitle: string | undefined): OgElement {
+  const heading = h(
+    'div',
+    {
+      display: 'flex',
+      flexWrap: 'wrap',
+      fontSize: title.length > LONG_TITLE_LENGTH ? '46px' : '54px',
+      fontWeight: 700,
+      lineHeight: 1.38,
+      letterSpacing: '-0.02em',
+      color: PALETTE.og.heading,
+    },
+    segmentJapanese(title).map((chunk) => h('span', { whiteSpace: 'pre' }, chunk)),
+  );
+  const children = subtitle
+    ? [
+        heading,
+        h(
+          'div',
+          { display: 'flex', fontSize: '24px', lineHeight: 1.6, color: PALETTE.og.secondary },
+          subtitle,
+        ),
+      ]
+    : [heading];
+  return h('div', { display: 'flex', flexDirection: 'column', gap: '24px' }, children);
+}
+
+/** 下の行：左にサイト名、右にホスト名。上に罫線。 */
+function footer(): OgElement {
+  return h(
+    'div',
+    {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingTop: '28px',
+      borderTop: `1px solid ${PALETTE.og.rule}`,
+      fontSize: '21px',
+      color: PALETTE.og.muted,
+    },
+    [
+      h('span', { color: PALETTE.og.heading, fontWeight: 700 }, SITE.handle),
+      { type: 'span', props: { children: new URL(SITE.url).host } },
+    ],
+  );
+}
+
+export function buildOgElement({ title, section, subtitle }: OgOptions): OgElement {
+  return h(
+    'div',
+    {
+      width: `${OG_WIDTH}px`,
+      height: `${OG_HEIGHT}px`,
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'space-between',
+      padding: '72px 84px',
+      backgroundColor: PALETTE.og.canvas,
+      color: PALETTE.og.ink,
+      fontFamily: FONT_FAMILY,
+    },
+    [kicker(section), titleBlock(title, subtitle), footer()],
+  );
+}
+
+export async function renderOgPng(options: OgOptions): Promise<Uint8Array> {
+  const svg = await satori(buildOgElement(options), {
+    width: OG_WIDTH,
+    height: OG_HEIGHT,
     fonts: loadFonts(),
   });
+  return new Resvg(svg, { fitTo: { mode: 'width', value: OG_WIDTH } }).render().asPng();
+}
 
-  const resvg = new Resvg(svg, {
-    fitTo: { mode: 'width', value: 1200 },
-  });
-  return resvg.render().asPng();
+/** OG 画像ルートの応答。 */
+export async function ogPngResponse(options: OgOptions): Promise<Response> {
+  const png = await renderOgPng(options);
+  return new Response(Buffer.from(png), { headers: { 'Content-Type': 'image/png' } });
 }
