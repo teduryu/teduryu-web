@@ -279,7 +279,7 @@ export const collections = { posts, projects };
 
 | 機能                               | 対応ブラウザでの挙動                     | 非対応ブラウザでの劣化（Fallback）                     |
 | :--------------------------------- | :--------------------------------------- | :----------------------------------------------------- |
-| Cross-Document View Transitions    | 滑らかなクロスフェード遷移               | 標準の即時 MPA 遷移                                    |
+| Cross-Document View Transitions    | 0.1 秒の短いクロスフェード遷移           | 標準の即時 MPA 遷移                                    |
 | Speculation Rules API              | ホバー／表示領域内リンクの事前読込       | クリック時の通常遷移                                   |
 | Popover API（脚注）                | ボタンで脚注を画面中央に開く             | 記事末尾の脚注一覧を読む（印刷・リーダー表示でも同じ） |
 | `interpolate-size: allow-keywords` | `<details>` の滑らかな高さアニメーション | 標準の即時開閉                                         |
