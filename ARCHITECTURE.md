@@ -151,7 +151,8 @@
 │   │   ├── tokens.css            # @layer tokens (ライト専用 OKLCH, システムフォント, space)
 │   │   ├── base.css              # @layer base (html, body, focus-visible)
 │   │   ├── prose.css             # @layer prose (MDX本文タイポグラフィ)
-│   │   └── transitions.css       # @view-transition, 遷移アニメーション
+│   │   ├── transitions.css       # @view-transition, 遷移アニメーション（層の外）
+│   │   └── utilities.css         # .tap-target（タップ領域）
 │   └── content.config.ts         # Astro v6 Content Layer スキーマ定義
 ├── tests/
 │   ├── unit/
@@ -201,39 +202,15 @@
 
 知覚的に均一な明度（L）を持つ OKLCH で単一のライトパレットを定義し、本文は OS 標準のシステムフォントでゼロ通信・高速表示を実現する。
 
-```css
-@layer tokens {
-  :root {
-    color-scheme: light;
+値は `src/styles/tokens.css` を正とし、ここには写さない（写しは実装とずれる元になるため）。トークンは次のまとまりで持つ。
 
-    /* Typography (System Font Stack) */
-    --font-sans:
-      -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
-      "Yu Gothic UI", "BIZ UDPGothic", Meiryo, sans-serif;
-    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+- 文字：`--font-sans`（システムフォント）、`--font-mono`、`--font-size-page-title`（一覧・詳細の見出し）
+- 色：面（`--bg-*`）、文字（`--fg-*`）、線（`--border-*`）、`--accent`。CSS 変数を読めない Satori と Expressive Code は `src/config/palette.ts` から受け取る
+- 角丸：`--radius-xs`〜`--radius-xl`（3・4・6・8・10px）
+- 動き：`--duration-fast`（ホバーなどの色の切り替え）
+- 寸法：`--measure-layout`・`--measure-prose`・`--gutter`・`--space-section`
 
-    /* Surfaces */
-    --bg-canvas: oklch(0.995 0.001 260);
-    --bg-subtle: oklch(0.962 0.003 260);
-    --bg-elevated: oklch(1 0 0);
-
-    /* Ink */
-    --fg-primary: oklch(0.16 0.005 260);
-    --fg-secondary: oklch(0.37 0.006 260);
-    --fg-muted: oklch(0.51 0.006 260);
-
-    /* Hairlines & Accent */
-    --border-subtle: oklch(0.93 0.003 260);
-    --border-strong: oklch(0.76 0.006 260);
-    --accent: oklch(0.44 0.12 255);
-
-    /* Measure & Rhythm */
-    --measure-layout: 44rem;
-    --measure-prose: 62ch;
-    --gutter: clamp(1.25rem, 5vw, 2.5rem);
-  }
-}
-```
+CSS と `<style>` の中の色・角丸・`transition` の時間は直書きせず、トークンを使う（`tests/unit/architecture.test.ts` で検査）。小さなリンクのタップ領域を広げる `.tap-target` は `src/styles/utilities.css`（`@layer utilities`）に置く。`transitions.css` だけは、ブラウザ既定の遷移アニメーションを上書きするためにどの層にも入れない。
 
 ### 6.3 対象ブラウザとプログレッシブ・エンハンスメント基準
 

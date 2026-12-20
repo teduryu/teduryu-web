@@ -102,4 +102,19 @@ describe('Architecture Fitness Functions (Static)', () => {
       );
     }
   });
+
+  it('CSS / <style> の角丸と transition の時間は tokens.css のトークンを使う', () => {
+    const files = walkFiles(path.join(ROOT, 'src'), ['.css', '.astro']).filter(
+      (file) => !file.endsWith('tokens.css'),
+    );
+    for (const file of files) {
+      const css = extractCssBlocks(file, fs.readFileSync(file, 'utf8'));
+      expect(css, `Raw border-radius in ${file}; use --radius-*`).not.toMatch(
+        /border-radius\s*:[^;]*\d(?:px|rem|em)/,
+      );
+      expect(css, `Raw transition duration in ${file}; use --duration-*`).not.toMatch(
+        /transition\s*:[^;]*\d(?:ms|s)\b/,
+      );
+    }
+  });
 });
