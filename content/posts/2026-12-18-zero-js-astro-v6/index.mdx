@@ -1,19 +1,19 @@
 ---
 title: 'Astro v6 と標準 HTML/CSS だけで個人サイトを組む'
-description: 'クライアント JS 0 KB・Web フォント 0 通信・純粋 Strict CSP を両立させる設計判断と検証基盤の記録'
+description: 'クライアント JS 1 KB 以内・Web フォント 0 通信・純粋 Strict CSP を両立させる設計判断と検証基盤の記録'
 publishedAt: 2026-12-18
 draft: false
 ---
 
 import pipelineSvg from './pipeline.svg';
 
-個人サイトをゼロから組み直すにあたり、クライアント側のランタイム JS と外部 Web フォントを完全に外した。結論から言えば、Astro v6 の静的出力と 2026 年時点の標準 HTML/CSS だけで、脚注・数式・ページ遷移・OGP 生成まで実用上の不足なく完結する。
+個人サイトをゼロから組み直すにあたり、外部 Web フォントを外し、クライアント側の JS も Safari 向けの 1 KB 以内の先読みスクリプトだけに絞った。結論から言えば、Astro v6 の静的出力と 2026 年時点の標準 HTML/CSS だけで、脚注・数式・ページ遷移・OGP 生成まで実用上の不足なく完結する。
 
 ## JS を書かずに済ませた UI とその実装
 
 従来の静的サイトでクライアント JS を持ち込みやすい箇所は、脚注ポップアップとページ遷移ルーターの 2 つだった。これらを HTML/CSS 標準へ置き換えた。
 
-脚注は HTML 標準の `popover="auto"` と `popovertarget` を使い、インライン `style` 属性も使わずに開閉できる構造にした。ページ遷移は JS ルーター（`<ClientRouter />`）を入れず、`@view-transition { navigation: auto; }` と Speculation Rules に任せている。
+脚注は HTML 標準の `popover="auto"` と `popovertarget` を使い、インライン `style` 属性も使わずに開閉できる構造にした。ページ遷移は JS ルーター（`<ClientRouter />`）を入れず、`@view-transition { navigation: auto; }` と Speculation Rules に任せている。Speculation Rules に対応しない iPhone の Safari 向けにだけ、見えているリンクの先を `fetch` で先に取っておく 1 KB 以内のスクリプトを例外として載せた。
 
 <Callout title="Strict CSP と数式レンダリングの両立">
   KaTeX のデフォルト HTML 出力は要素ごとに多数のインライン `style` 属性を付与するため、Strict CSP（`unsafe-inline` なし）と衝突する。`rehype-katex` に `output: 'mathml'` を指定すると、標準の MathML Core のみが出力され、外部 CSS も Web フォントも不要になる。
@@ -21,10 +21,10 @@ import pipelineSvg from './pipeline.svg';
 
 ## JS 予算と色設計の定量ルール
 
-通常ページのクライアント JS バイト数 $B_{\text{page}}$ は厳密にゼロとし、コードブロックを含む記事ページのみ Expressive Code のコピー用スクリプトを上限 $5\text{ KB}$ 以下に制限している。
+通常ページのクライアント JS バイト数 $B_{\text{page}}$ は先読みスクリプトの $1\text{ KB}$ までとし、コードブロックを含む記事ページだけ、Expressive Code のコピー用スクリプトの $5\text{ KB}$ を足してよいことにしている。
 
 $$
-B_{\text{page}} = \begin{cases} 0 & \text{（通常ページ）} \\ \le 5{,}120\ \text{bytes} & \text{（コードブロックを含む記事ページ）} \end{cases}
+B_{\text{page}} \le \begin{cases} 1{,}024\ \text{bytes} & \text{（通常ページ）} \\ 6{,}144\ \text{bytes} & \text{（コードブロックを含む記事ページ）} \end{cases}
 $$
 
 配色もライトテーマ専用の OKLCH トークンに一本化し、CSS や `.astro` の `<style>` ブロック内で 16 進数カラーや `prefers-color-scheme: dark` が混入していないかを単体テストで毎回検査している。
