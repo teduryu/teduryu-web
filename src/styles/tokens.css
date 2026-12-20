@@ -27,22 +27,29 @@
     /* 影と背面の暗幕（ライトでは文字色、ダークでは黒を薄めて使う） */
     --shadow-ink: oklch(0.16 0.005 260);
 
-    /* Radius */
-    --radius-xs: 3px;
+    /* Radius（3 段） */
     --radius-sm: 4px;
-    --radius-md: 6px;
-    --radius-lg: 8px;
-    --radius-xl: 10px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
 
     /* Motion */
     --duration-fast: 140ms;
 
-    /* Type scale */
+    /*
+     * Type scale（4 段とページの見出し）。太さは 400 と 600 の 2 つだけにする。
+     * iPhone のヒラギノは W3 と W6 の 2 段なので、550 は 600 と同じに見えていた。
+     */
+    --text-xs: 0.82rem;
+    --text-sm: 0.88rem;
+    --text-base: 1rem;
+    --text-lg: 1.2rem;
     --font-size-page-title: clamp(1.5rem, 3vw, 1.95rem);
 
-    /* Measure & Rhythm */
-    --measure-layout: 44rem;
-    --measure-prose: 62ch;
+    /*
+     * Measure & Rhythm。列の幅を本文の幅（16px で 1 行およそ 39 字）にそろえ、
+     * ヘッダーのアイコン・本文・末尾の罫線の右端を同じにする（2026-12-20 Ryota が決定）。
+     */
+    --measure-layout: 39rem;
     --gutter: clamp(1.25rem, 5vw, 2.5rem);
     --space-section: clamp(2.5rem, 5.5vw, 3.75rem);
   }

@@ -127,4 +127,20 @@ describe('Architecture Fitness Functions (Static)', () => {
       );
     }
   });
+
+  it('文字の大きさは tokens.css の段（--text-*）を使い、太さは 400 と 600 だけにする', () => {
+    const files = walkFiles(path.join(ROOT, 'src'), ['.css', '.astro']).filter(
+      (file) => !file.endsWith('tokens.css'),
+    );
+    for (const file of files) {
+      const css = extractCssBlocks(file, fs.readFileSync(file, 'utf8'));
+      // 親の大きさに対する em（行内コード・脚注番号など）は使ってよい
+      expect(css, `Raw font-size in ${file}; use --text-*`).not.toMatch(
+        /font-size\s*:[^;]*\d(?:px|rem)/,
+      );
+      for (const [, weight] of css.matchAll(/font-weight\s*:\s*(\d+)/g)) {
+        expect(['400', '600'], `font-weight ${weight} in ${file}`).toContain(weight);
+      }
+    }
+  });
 });

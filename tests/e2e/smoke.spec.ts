@@ -96,6 +96,23 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('ページが見つかりません');
   });
 
+  test('PC 幅ではヘッダーのアイコン・本文・末尾の罫線の右端がそろう', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'PC 幅のプロジェクトだけで確かめる');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/writing/zero-js-astro-v6/');
+    const rightOf = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => el.getBoundingClientRect().right);
+    const header = await rightOf('header.site-top');
+    expect(Math.abs((await rightOf('.prose')) - header)).toBeLessThan(1);
+    expect(Math.abs((await rightOf('.detail-end')) - header)).toBeLessThan(1);
+  });
+
   test('PC 幅では記事の図が横スクロールにならない', async ({ page, isMobile }) => {
     test.skip(isMobile, 'PC 幅のプロジェクトだけで確かめる');
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -152,17 +169,24 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
       });
     }
 
-    test('記事の図は読める幅を保ち、枠の中で横にずらせる', async ({ page }) => {
+    test('スマホ幅では記事の図が縦長版に替わり、横スクロールにならない', async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 800 });
-      await page.goto('/writing/zero-js-astro-v6/');
-      const frame = page.locator('.figure-frame.is-diagram').first();
-      await frame.scrollIntoViewIfNeeded();
-      const { scrollable, imageWidth } = await frame.evaluate((el) => ({
-        scrollable: el.scrollWidth > el.clientWidth,
-        imageWidth: el.querySelector('img')?.getBoundingClientRect().width ?? 0,
-      }));
-      expect(scrollable).toBe(true);
-      expect(imageWidth).toBeGreaterThanOrEqual(600);
+      for (const route of ['/writing/zero-js-astro-v6/', '/projects/teduryu-web/']) {
+        await page.goto(route);
+        const frame = page.locator('.figure-frame.is-diagram').first();
+        await frame.scrollIntoViewIfNeeded();
+        const { scrollable, currentSrc, imageWidth } = await frame.evaluate((el) => {
+          const img = el.querySelector('img');
+          return {
+            scrollable: el.scrollWidth > el.clientWidth,
+            currentSrc: img?.currentSrc ?? '',
+            imageWidth: img?.getBoundingClientRect().width ?? 0,
+          };
+        });
+        expect(scrollable, route).toBe(false);
+        expect(currentSrc, route).toContain('-narrow');
+        expect(imageWidth, route).toBeGreaterThanOrEqual(280);
+      }
     });
 
     test('記事本文はスマホでも広い画面でも 16px', async ({ page }) => {

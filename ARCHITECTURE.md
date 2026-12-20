@@ -25,7 +25,8 @@
 - **OS に合わせた配色**：色は OS の明暗設定に合わせて切り替え、テーマ切替 UI は設けない（ADR 0008）。OKLCH のパレットをライトとダークの 2 組で持つ。
 - **情報の徹底的な引き算**：キャッチフレーズ、ブログの公開日付・更新日付表示（`publishedAt` のみ並び替え・RSS 用の内部メタデータとして保持、`updatedAt` は持たない）、読了時間、`Article`/`Note` 種別ラベル、プロジェクト一覧のメタ列、ステータスドット、枠付きバッジなどのテックブログ的装飾をすべて排除する。
 - **余白・軸・適度な罫線**：セクション間は罫線ではなく余白で区切る。リスト外枠線を排し、左右の垂直軸を本文カラムと 1px 単位で揃える。一覧の項目は罫線ではなく薄い面（`--bg-subtle` の角丸）で区切る。罫線は詳細ページ末尾の戻りリンクの上など最小限に留める。
-- **タッチ端末**：ホバーの色は `@media (hover: hover)` の中だけで付ける（タップ後に色が残らないように）。小さなリンクやボタンは、見た目の位置を変えずに padding と負の margin で押せる高さを約 44px に広げる。記事の図解（SVG）は狭い画面でも幅 40rem を保ち、枠の中で横スクロールにする（2026-12-19 Ryota が決定）。ブロック数式も同じく縮めたり折り返したりせず、`div.math-display`（`src/lib/display-math.ts` がビルド時に付ける）の中で横スクロールにする（2026-12-19 Ryota が決定）。記事本文（`.prose`）は画面の幅によらず 16px（`1rem`）にする（同日 Ryota が決定）。
+- **タッチ端末**：ホバーの色は `@media (hover: hover)` の中だけで付ける（タップ後に色が残らないように）。小さなリンクやボタンは、見た目の位置を変えずに padding と負の margin で押せる高さを約 44px に広げる。記事の図解（SVG）は横長の図と縦長の図（`narrow`）の 2 枚を持ち、画面の幅が 44rem 未満では縦長の図を `<picture>` で出す。どちらも列の幅いっぱいに置き、縮めすぎず横スクロールにもしない（2026-12-20 Ryota が決定。12-19 の「幅 40rem で横スクロール」を置き換え）。押したときは `:active` で面や文字の色を変え、行の矢印と本文リンクの下線にはアクセントの色をいつも少し使う（同日 Ryota が決定）。ブロック数式も同じく縮めたり折り返したりせず、`div.math-display`（`src/lib/display-math.ts` がビルド時に付ける）の中で横スクロールにする（2026-12-19 Ryota が決定）。記事本文（`.prose`）は画面の幅によらず 16px（`1rem`）にする（同日 Ryota が決定）。
+- **列と文字組み**：列の幅（`--measure-layout`）は本文の幅と同じ 39rem にし、ヘッダーのアイコン・本文・末尾の罫線の右端をそろえる（2026-12-20 Ryota が決定）。文字の大きさは `--text-xs`・`--text-sm`・`--text-base`・`--text-lg` とページの見出しの 5 段、太さは 400 と 600 だけ、角丸は 3 段にする（`architecture.test.ts` で検査）。和文と英数字の間は `text-autospace` に任せ、本文に手でスペースを入れない（同日 Ryota が決定、`content-audit.test.ts` で検査）。ページの見出し・一覧のタイトル・本文の h2/h3 は、ビルド時に BudouX で文節の切れ目に `<wbr>` を入れ（`src/lib/phrase.ts`）、`.phrase` で文節の途中では折り返さない。
 - **迷いのない UX（明快なアフォーダンス）**：情報量はミニマムに保ちつつ、一覧項目の面とホバー、右端の `→`、ページ上部と詳細ページ末尾の戻りリンクにより、操作上の迷いをゼロにする。
 
 ### 1.3 4つの技術的理想（Core Principles）
@@ -128,11 +129,13 @@
 │   │   ├── content.ts            # ソート・draft 除外ロジック
 │   │   ├── display-math.ts       # ブロック数式を横スクロール枠で包む rehype プラグイン
 │   │   ├── endnotes.ts           # <Footnote> を記事末尾の脚注一覧にも出す rehype プラグイン
-│   │   ├── hast.ts               # 上の 3 つが使う HTML の木の型と巡回
+│   │   ├── hast.ts               # rehype プラグインが使う HTML の木の型と巡回
 │   │   ├── og.ts                 # Satori + Resvg + BudouX OGP PNG 生成ロジック
+│   │   ├── phrase.ts             # BudouX で見出し・タイトルを文節で折り返す（<wbr> と rehype プラグイン）
 │   │   ├── routes.ts             # サイト内 URL の単一ソース（直書きはテストで禁止）
 │   │   ├── schema.ts             # コンテンツの Zod スキーマと、そこから取り出す型
-│   │   └── slug.ts               # ディレクトリ名から slug を作る正規化関数
+│   │   ├── slug.ts               # ディレクトリ名から slug を作る正規化関数
+│   │   └── touch-icon.ts         # iPhone のホーム画面用アイコン（apple-touch-icon）の PNG 生成
 │   ├── pages/
 │   │   ├── index.astro
 │   │   ├── 404.astro
@@ -143,6 +146,7 @@
 │   │   │   ├── index.astro
 │   │   │   └── [slug].astro
 │   │   ├── og/[...slug].png.ts
+│   │   ├── apple-touch-icon.png.ts  # ホーム画面用アイコン（ビルド時に PNG を作る）
 │   │   ├── rss.xml.ts
 │   │   └── llms.txt.ts
 │   ├── styles/
@@ -227,7 +231,7 @@ CSS と `<style>` の中の色・角丸・`transition` の時間は直書きせ�
 
 - **組版**：見出しは `text-wrap: balance` と `font-feature-settings: "palt"`、本文は `text-wrap: pretty` を適用する。
 - **URL の形**：サイト内の URL は末尾スラッシュありに統一する（`astro.config.mjs` の `trailingSlash: 'always'`）。canonical・RSS・`llms.txt` と同じ形にそろえ、Workers の `auto-trailing-slash` によるリダイレクトを挟まない。`tests/postbuild/dist-audit.test.ts` で検証する。
-- **SEO / 構造化データ**：全ページに `canonical` URL、OGP メタタグ（未生成時は `/og-default.png` へフォールバック）、JSON-LD（トップは `Person`、記事は `BlogPosting`）を自動出力する。
+- **SEO / 構造化データ**：検索に載せるページに `canonical` URL（404 のような `noindex` のページには付けない）、`og:site_name`、明暗それぞれの `theme-color`、OGP メタタグ（未生成時は `/og-default.png` へフォールバック）、JSON-LD（トップは `Person`、記事は `BlogPosting`）を自動出力する。
 
 ## 7. ブログ表現・ビルドパイプラインと純粋 Strict CSP
 

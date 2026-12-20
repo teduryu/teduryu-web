@@ -1,7 +1,9 @@
 ---
+import { phraseHtml } from '../../lib/phrase';
+
 /**
  * 一覧の 1 行（トップ・/projects・/writing で共通）。項目ごとに薄い面で区切る（ADR 0005）。
- * kind でタイトルの文字だけを変える（記事は 1rem・550、プロジェクトは 1.02rem・600）。
+ * タイトルは文節で折り返す。kind は記事とプロジェクトの区別として残す（見た目は同じ）。
  */
 interface Props {
   href: string;
@@ -16,7 +18,7 @@ const { href, title, summary, kind } = Astro.props;
 <li class="item-row">
   <a class="row-trigger" href={href}>
     <span class="row-content">
-      <span class:list={['row-title', `row-title-${kind}`]}>{title}</span>
+      <span class:list={['row-title', 'phrase', `row-title-${kind}`]} set:html={phraseHtml(title)} />
       {summary && <span class="row-summary">{summary}</span>}
     </span>
     <span class="row-arrow" aria-hidden="true">→</span>
@@ -34,7 +36,7 @@ const { href, title, summary, kind } = Astro.props;
     gap: 0.25rem 1.25rem;
     align-items: center;
     padding: 1rem 1.15rem;
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
     background-color: var(--bg-subtle);
     transition: background-color var(--duration-fast) ease;
   }
@@ -47,32 +49,33 @@ const { href, title, summary, kind } = Astro.props;
 
   .row-title {
     color: var(--fg-primary);
-    transition: color var(--duration-fast) ease;
-  }
-
-  .row-title-post {
-    font-size: 1rem;
-    font-weight: 550;
-    line-height: 1.5;
-  }
-
-  .row-title-project {
-    font-size: 1.02rem;
+    font-size: var(--text-base);
     font-weight: 600;
-    letter-spacing: -0.015em;
+    line-height: 1.5;
+    transition: color var(--duration-fast) ease;
   }
 
   .row-summary {
     color: var(--fg-secondary);
-    font-size: 0.89rem;
+    font-size: var(--text-sm);
     max-width: 54ch;
     line-height: 1.65;
   }
 
+  /* 矢印はいつもアクセントの色にして、スマホでも押せる行だと分かるようにする */
   .row-arrow {
-    color: var(--fg-muted);
-    font-size: 0.9rem;
-    transition: transform var(--duration-fast) ease, color var(--duration-fast) ease;
+    color: var(--accent);
+    font-size: var(--text-sm);
+    transition: transform var(--duration-fast) ease;
+  }
+
+  /* 押したときは、タッチ端末でも面の色が変わる */
+  .row-trigger:active {
+    background-color: var(--border-subtle);
+  }
+
+  .row-trigger:active .row-title {
+    color: var(--accent);
   }
 
   /* タッチ端末ではタップ後にホバーの色が残るので、ホバーできる端末だけに付ける */
@@ -81,8 +84,7 @@ const { href, title, summary, kind } = Astro.props;
       background-color: var(--border-subtle);
     }
 
-    .row-trigger:hover .row-title,
-    .row-trigger:hover .row-arrow {
+    .row-trigger:hover .row-title {
       color: var(--accent);
     }
 

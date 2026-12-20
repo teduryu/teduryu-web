@@ -1,4 +1,5 @@
 ---
+import { phraseHtml } from '../lib/phrase';
 import BaseLayout from './BaseLayout.astro';
 
 /**
@@ -30,7 +31,7 @@ const { title, description, back, ogType, ogImage, jsonLd, kind } = Astro.props;
 >
   <article>
     <header class="page-header">
-      <h1 class:list={{ 'has-gap': kind === 'project' }}>{title}</h1>
+      <h1 class:list={['phrase', { 'has-gap': kind === 'project' }]} set:html={phraseHtml(title)} />
       <slot name="meta" />
     </header>
 
@@ -39,7 +40,7 @@ const { title, description, back, ogType, ogImage, jsonLd, kind } = Astro.props;
     </div>
 
     <div class="detail-end">
-      <a class="return-link tap-target" href={back.href}>← {back.label} 一覧へ戻る</a>
+      <a class="return-link tap-target" href={back.href}>← {back.label}</a>
     </div>
   </article>
 </BaseLayout>
@@ -64,9 +65,20 @@ const { title, description, back, ogType, ogImage, jsonLd, kind } = Astro.props;
   }
 
   .return-link {
-    font-size: 0.88rem;
+    font-size: var(--text-sm);
     color: var(--fg-secondary);
     transition: color var(--duration-fast) ease;
+  }
+
+  .return-link:active {
+    color: var(--accent);
+  }
+
+  /* 紙では押せないので、末尾の戻りリンクは罫線ごと印刷しない */
+  @media print {
+    .detail-end {
+      display: none;
+    }
   }
 
   @media (hover: hover) {

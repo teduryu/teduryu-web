@@ -47,8 +47,12 @@ const externalLinks = [
     flex-wrap: wrap;
     gap: 1.25rem;
     margin-top: 1rem;
-    font-size: 0.86rem;
+    font-size: var(--text-sm);
     color: var(--fg-secondary);
+  }
+
+  .ext-links a:active {
+    color: var(--accent);
   }
 
   @media (hover: hover) {

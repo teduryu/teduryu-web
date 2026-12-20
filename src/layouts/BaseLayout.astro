@@ -1,6 +1,7 @@
 ---
 import '../styles/main.css';
 import Icon from '../components/ui/Icon.astro';
+import { PALETTE } from '../config/palette';
 import { SITE } from '../config/site';
 import { SPECULATION_RULES_JSON } from '../config/speculation-rules';
 
@@ -40,11 +41,16 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     <meta name="color-scheme" content="light dark" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    {/* 404 のように検索に載せないページは、正規の URL を持たない */}
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content={PALETTE.themeColor.light} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={PALETTE.themeColor.dark} media="(prefers-color-scheme: dark)" />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href={SITE.links.rss} />
     {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.title} />
     <meta property="og:locale" content={SITE.locale} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -102,9 +108,13 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
   }
 
   .back-link {
-    font-size: 0.88rem;
+    font-size: var(--text-sm);
     color: var(--fg-secondary);
     transition: color var(--duration-fast) ease;
+  }
+
+  .back-link:active {
+    color: var(--accent);
   }
 
   @media (hover: hover) {
@@ -129,7 +139,14 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     height: 2.75rem;
     color: var(--fg-muted);
     border-radius: var(--radius-md);
-    transition: color var(--duration-fast) ease;
+    transition:
+      color var(--duration-fast) ease,
+      background-color var(--duration-fast) ease;
+  }
+
+  .top-links a:active {
+    color: var(--fg-primary);
+    background-color: var(--bg-subtle);
   }
 
   @media (hover: hover) {
@@ -138,10 +155,16 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     }
   }
 
+  /* 紙では押せないので、アイコンと戻りリンクは印刷しない */
+  @media print {
+    .top-links,
+    .back-link {
+      display: none;
+    }
+  }
+
   .site-main {
     flex: 1;
-    /* 記事の図が本文の幅（62ch）ではなく、この列の幅（cqi）を基準に広がれるようにする */
-    container-type: inline-size;
     padding-block: clamp(1.25rem, 3.5vw, 2.25rem) clamp(4.5rem, 8vw, 6.5rem);
   }
 </style>
