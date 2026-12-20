@@ -15,6 +15,12 @@ import { rehypeEndnotes } from './src/lib/endnotes';
 
 const sha256 = (text) => createHash('sha256').update(text).digest('base64');
 
+/** Expressive Code のテーマ（ライト・ダーク）ごとに、tokens.css と同じ色を返す。 */
+const byScheme =
+  (token) =>
+  ({ theme }) =>
+    theme.type === 'dark' ? PALETTE.oklchDark[token] : PALETTE.oklch[token];
+
 // is:inline の speculationrules は Astro の自動ハッシュに入らないので、自分で許可する。
 const speculationRulesHash = `sha256-${sha256(SPECULATION_RULES_JSON)}`;
 
@@ -25,22 +31,23 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     expressiveCode({
-      themes: ['github-light'],
+      // OS の明暗設定に合わせてコードの色も切り替える（ADR 0008）
+      themes: ['github-light', 'github-dark'],
       plugins: [focusableCodeBlocks],
-      useDarkModeMediaQuery: false,
+      useDarkModeMediaQuery: true,
       styleOverrides: {
         borderRadius: '6px',
         borderWidth: '1px',
-        borderColor: PALETTE.oklch['--border-subtle'],
+        borderColor: byScheme('--border-subtle'),
         codeFontFamily: "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
         codeFontSize: '0.84rem',
         codeLineHeight: '1.65',
         frames: {
           shadowColor: 'transparent',
           frameBoxShadowCssValue: 'none',
-          editorActiveTabBackground: PALETTE.oklch['--bg-subtle'],
-          editorTabBarBackground: PALETTE.oklch['--bg-subtle'],
-          editorTabBarBorderBottomColor: PALETTE.oklch['--border-subtle'],
+          editorActiveTabBackground: byScheme('--bg-subtle'),
+          editorTabBarBackground: byScheme('--bg-subtle'),
+          editorTabBarBorderBottomColor: byScheme('--border-subtle'),
         },
       },
     }),

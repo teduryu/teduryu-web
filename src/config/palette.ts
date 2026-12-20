@@ -8,6 +8,11 @@ export const PALETTE = {
     '--bg-subtle': 'oklch(0.962 0.003 260)',
     '--border-subtle': 'oklch(0.93 0.003 260)',
   },
+  /** ダークモードの同じトークン（tokens.css の prefers-color-scheme: dark の中と同じ値。ADR 0008）。 */
+  oklchDark: {
+    '--bg-subtle': 'oklch(0.235 0.006 260)',
+    '--border-subtle': 'oklch(0.3 0.006 260)',
+  },
   /** Satori は OKLCH を描けないので、OG 画像だけ 16 進で持つ。 */
   og: {
     canvas: '#fcfcfd',

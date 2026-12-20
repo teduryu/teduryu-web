@@ -22,7 +22,7 @@
 
 ### 1.2 UI / UX の基本哲学（プロトタイプ検証済み）
 
-- **ライトテーマ専用**：ダークモードおよびテーマ切替 UI は設けず、単一の洗練されたライトパレット（OKLCH）を磨き上げる。
+- **OS に合わせた配色**：色は OS の明暗設定に合わせて切り替え、テーマ切替 UI は設けない（ADR 0008）。OKLCH のパレットをライトとダークの 2 組で持つ。
 - **情報の徹底的な引き算**：キャッチフレーズ、ブログの公開日付・更新日付表示（`publishedAt` のみ並び替え・RSS 用の内部メタデータとして保持、`updatedAt` は持たない）、読了時間、`Article`/`Note` 種別ラベル、プロジェクト一覧のメタ列、ステータスドット、枠付きバッジなどのテックブログ的装飾をすべて排除する。
 - **余白・軸・適度な罫線**：セクション間は罫線ではなく余白で区切る。リスト外枠線を排し、左右の垂直軸を本文カラムと 1px 単位で揃える。一覧の項目は罫線ではなく薄い面（`--bg-subtle` の角丸）で区切る。罫線は詳細ページ末尾の戻りリンクの上など最小限に留める。
 - **タッチ端末**：ホバーの色は `@media (hover: hover)` の中だけで付ける（タップ後に色が残らないように）。小さなリンクやボタンは、見た目の位置を変えずに padding と負の margin で押せる高さを約 44px に広げる。記事の図解（SVG）は狭い画面でも幅 40rem を保ち、枠の中で横スクロールにする（2026-12-19 Ryota が決定）。ブロック数式も同じく縮めたり折り返したりせず、`div.math-display`（`src/lib/display-math.ts` がビルド時に付ける）の中で横スクロールにする（2026-12-19 Ryota が決定）。記事本文（`.prose`）は画面の幅によらず 16px（`1rem`）にする（同日 Ryota が決定）。
@@ -65,7 +65,7 @@
 | :--------------- | :------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
 | フレームワーク   | **Astro v6**（Vite 7、`output: 'static'`）                                             | Zero-JS デフォルト、Content Layer API、Built-in CSP、将来の Live Content Collections 拡張性                    |
 | ランタイム / PM  | **Node.js 24 LTS** + **pnpm**（`packageManager` 固定）                                 | Astro v6 の必須要件（Node 22.12+）。クラウド VM ごとの環境ブレを `.node-version` と `--frozen-lockfile` で排除 |
-| スタイリング     | **Modern Vanilla CSS** + **Astro Scoped CSS** + **システムフォント**                   | 外部フレームワーク・Web フォント非依存。`@layer`・ライト専用 OKLCH・Popover API・`:has()` を標準仕様で活用     |
+| スタイリング     | **Modern Vanilla CSS** + **Astro Scoped CSS** + **システムフォント**                   | 外部フレームワーク・Web フォント非依存。`@layer`・OS に合わせて切り替える OKLCH・Popover API・`:has()` を標準仕様で活用     |
 | 遷移・先読み     | **Cross-Document View Transitions** + **Speculation Rules**                            | JS ルーター（`<ClientRouter />`）を排除し、純粋な MPA のまま高速・滑らかな遷移を実現                           |
 | コンテンツ表現   | **MDX** / **Expressive Code (Shiki)** / **KaTeX** / **静的SVG** / **BudouX**           | 完全ビルド時静的レンダリング。Chromium 依存を避けて静的 SVG を採用し、OGP の日本語改行品質を BudouX で担保     |
 | インフラ         | **Cloudflare Workers + Static Assets**（`wrangler.jsonc`）                             | 初期は完全静的アセット配信のみ（アダプタ不要・無料・最速）。PR ごとにプレビュー URL を発行（`noindex` 付与）   |
@@ -148,7 +148,7 @@
 │   ├── styles/
 │   │   ├── main.css              # @layer 宣言とインポート順の単一エントリ
 │   │   ├── reset.css             # @layer reset
-│   │   ├── tokens.css            # @layer tokens (ライト専用 OKLCH, システムフォント, space)
+│   │   ├── tokens.css            # @layer tokens (OKLCH のライト・ダーク, システムフォント, space)
 │   │   ├── base.css              # @layer base (html, body, focus-visible)
 │   │   ├── prose.css             # @layer prose (MDX本文タイポグラフィ)
 │   │   ├── transitions.css       # @view-transition, 遷移アニメーション（層の外）
@@ -198,9 +198,9 @@
 @layer reset, tokens, base, prose, utilities;
 ```
 
-### 6.2 ライト専用 OKLCH トークンとシステムフォント設計
+### 6.2 OKLCH トークンとシステムフォント設計
 
-知覚的に均一な明度（L）を持つ OKLCH で単一のライトパレットを定義し、本文は OS 標準のシステムフォントでゼロ通信・高速表示を実現する。
+知覚的に均一な明度（L）を持つ OKLCH でライトとダークの 2 組のパレットを定義し（ダークは `@media (prefers-color-scheme: dark)` の中で値だけを入れ替える。ADR 0008）、本文は OS 標準のシステムフォントでゼロ通信・高速表示を実現する。
 
 値は `src/styles/tokens.css` を正とし、ここには写さない（写しは実装とずれる元になるため）。トークンは次のまとまりで持つ。
 
@@ -324,7 +324,7 @@ Phase 1〜3 は完全静的サイト（`output: 'static'`）として `@astrojs/
 ### 9.3 Feedback Layer（審美眼のテストコード化とオンデマンド独立監査）
 
 - **「2 回注意した規約はテストコードにする」**：
-  - `tests/unit/architecture.test.ts`：禁止依存、CSS / `<style>` ブロック内のライト専用・OKLCH 規約、`About`/検索/解析の非混入、`og` の `prerender = true`、`public/_headers` の必須セキュリティヘッダを検証。
+  - `tests/unit/architecture.test.ts`：禁止依存、CSS / `<style>` ブロック内の OKLCH 規約（ダーク用の指定は `tokens.css` だけ）、`About`/検索/解析の非混入、`og` の `prerender = true`、`public/_headers` の必須セキュリティヘッダを検証。
   - `tests/unit/content-audit.test.ts`：ディレクトリ命名（`YYYY-MM-DD-slug`）、見出し階層、MDX 画像の非空 `alt` と同ディレクトリ実在確認、廃止した `math` フラグの非混入、AI 定型句、シークレット形式、および CI Secret（`DENYLIST_PATTERNS`）による非公開ワード検査を実行。
   - `tests/postbuild/dist-audit.test.ts`：ビルド後の `dist/` を走査し、通常ページの **0 KB JS**・コード記事ページの Expressive Code 上限・必須生成物（`index.html`, `404.html`, `rss.xml`, `llms.txt`）を検証。
 - **オンデマンド独立監査**：重要な設計変更や公開前記事でセカンドオピニオンが欲しいときは、執筆・実装セッションとは別のエージェントセッションで `docs/playbooks/review-pr.md` を実行し、`gh pr diff` を客観監査させる（Actions 側の LLM 課金ゼロ）。
