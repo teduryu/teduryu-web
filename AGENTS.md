@@ -33,22 +33,25 @@
 | クラウドエージェント × `gh` CLI 標準開発ループ      | `docs/playbooks/remote-dev.md`                         |
 | 新規記事 / 新規プロジェクト記録の作成手順           | `docs/playbooks/new-post.md` / `new-project.md`        |
 | 独立 PR 監査 / サイト包括監査手順                   | `docs/playbooks/review-pr.md` / `audit-site.md`        |
+| 見た目を変えないリファクタリングの確かめ方          | `docs/playbooks/refactor.md`                           |
 | クローン直後の環境構築 / 現状スナップショット取得   | `scripts/bootstrap.sh` / `scripts/context-snapshot.sh` |
 
 ## 3. ツールチェインと標準コマンド
 
 Node.js 24 LTS と `pnpm` を使用（`npm` / `yarn` 禁止）。Lint / Format は **Biome v2.6 一本**（Prettier / ESLint 禁止、`.astro` 誤検知は `biome.jsonc` の `overrides` で制御）。
 
-| 目的                                        | コマンド                             |
-| :------------------------------------------ | :----------------------------------- |
-| 初回セットアップ（VM クローン直後）         | `bash scripts/bootstrap.sh`          |
-| リポジトリ現状スナップショット              | `bash scripts/context-snapshot.sh`   |
-| Lint & Format 検証 / 自動修正               | `pnpm lint` / `pnpm format`          |
-| 型・Astro テンプレート検査                  | `pnpm typecheck`                     |
-| 静的ユニット・設計・記事監査テスト          | `pnpm test:unit`                     |
-| 本番ビルド / ビルド後 `dist/` 監査          | `pnpm build` / `pnpm test:postbuild` |
-| **PR 作成前の必須一括ゲート（VM 内）**      | **`pnpm verify`**                    |
-| E2E / a11y テスト（GitHub Actions CI 実行） | `pnpm test:e2e`                      |
+| 目的                                        | コマンド                                   |
+| :------------------------------------------ | :----------------------------------------- |
+| 初回セットアップ（VM クローン直後）         | `bash scripts/bootstrap.sh`                |
+| リポジトリ現状スナップショット              | `bash scripts/context-snapshot.sh`         |
+| Lint & Format 検証 / 自動修正               | `pnpm lint` / `pnpm format`                |
+| 型・Astro テンプレート検査                  | `pnpm typecheck`                           |
+| 静的ユニット・設計・記事監査テスト          | `pnpm test:unit`                           |
+| 本番ビルド / ビルド後 `dist/` 監査          | `pnpm build` / `pnpm test:postbuild`       |
+| **PR 作成前の必須一括ゲート（VM 内）**      | **`pnpm verify`**                          |
+| E2E / a11y テスト（GitHub Actions CI 実行） | `pnpm test:e2e`                            |
+| リファクタリング前後の dist 比較            | `pnpm dist:baseline` / `pnpm dist:compare` |
+| 計算後スタイルの基準比較（CI、ラベル付き）  | `pnpm test:style`                          |
 
 ## 4. 非自明な責務境界と機密ガードレール
 

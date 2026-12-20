@@ -2,19 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PALETTE } from '../../src/config/palette';
+import { walkFiles } from '../helpers/files';
 
 const ROOT = process.cwd();
-
-function walk(dir: string, exts: string[]): string[] {
-  if (!fs.existsSync(dir)) return [];
-  const results: string[] = [];
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) results.push(...walk(full, exts));
-    else if (exts.some((ext) => entry.name.endsWith(ext))) results.push(full);
-  }
-  return results;
-}
 
 function extractCssBlocks(file: string, content: string): string {
   if (file.endsWith('.css')) return content;
@@ -48,7 +38,7 @@ describe('Architecture Fitness Functions (Static)', () => {
   });
 
   it('CSS / <style> 内でライト専用・OKLCH トークン規約とゼロトラッキングに違反しない', () => {
-    const files = walk(path.join(ROOT, 'src'), ['.css', '.astro', '.ts']);
+    const files = walkFiles(path.join(ROOT, 'src'), ['.css', '.astro', '.ts']);
     for (const file of files) {
       const content = fs.readFileSync(file, 'utf8');
       if (file.endsWith('.css') || file.endsWith('.astro')) {

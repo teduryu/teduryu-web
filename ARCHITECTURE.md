@@ -346,19 +346,23 @@ Phase 1〜3 は完全静的サイト（`output: 'static'`）として `@astrojs/
 
 クラウドエージェントのエフェメラル VM 内ではブラウザ導入を省いて高速・確実に検証し、Playwright E2E / アクセシビリティ検証はキャッシュ済みの GitHub Actions CI に集約する。
 
-| スクリプト            | 実体コマンド                                                                         | 実行場所・タイミング                                                                 |
-| :-------------------- | :----------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------- |
-| `pnpm lint`           | `biome check .`                                                                      | Lefthook (`pre-commit`) / `verify` / CI                                              |
-| `pnpm format`         | `biome check --write .`                                                              | 手動・編集時                                                                         |
-| `pnpm typecheck`      | `astro check && tsc --noEmit`                                                        | Lefthook (`pre-push`) / `verify` / CI                                                |
-| `pnpm test:unit`      | `vitest run tests/unit`                                                              | Lefthook (`pre-push`) / `verify` / CI（静的 Fitness Functions・Content Linter 含む） |
-| `pnpm build`          | `astro build`                                                                        | `verify` / CI / デプロイ                                                             |
-| `pnpm test:postbuild` | `vitest run tests/postbuild`                                                         | `verify` / CI（`dist/` の 0 KB JS 予算・Expressive Code 上限・必須生成物検証）       |
-| `pnpm verify`         | `pnpm lint && pnpm typecheck && pnpm test:unit && pnpm build && pnpm test:postbuild` | **PR 作成前の必須単一ゲート（VM 内実行）**                                           |
-| `pnpm test:e2e`       | `playwright test`（`wrangler dev` のビルド済み成果物に対して実行）                   | GitHub Actions CI                                                                    |
+| スクリプト            | 実体コマンド                                                                                   | 実行場所・タイミング                                                                 |
+| :-------------------- | :--------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------- |
+| `pnpm lint`           | `biome check .`                                                                                | Lefthook (`pre-commit`) / `verify` / CI                                              |
+| `pnpm format`         | `biome check --write .`                                                                        | 手動・編集時                                                                         |
+| `pnpm typecheck`      | `astro check && tsc --noEmit`                                                                  | Lefthook (`pre-push`) / `verify` / CI                                                |
+| `pnpm test:unit`      | `vitest run tests/unit`                                                                        | Lefthook (`pre-push`) / `verify` / CI（静的 Fitness Functions・Content Linter 含む） |
+| `pnpm build`          | `astro build`                                                                                  | `verify` / CI / デプロイ                                                             |
+| `pnpm test:postbuild` | `vitest run tests/postbuild`                                                                   | `verify` / CI（`dist/` の 0 KB JS 予算・Expressive Code 上限・必須生成物検証）       |
+| `pnpm verify`         | `pnpm lint && pnpm typecheck && pnpm test:unit && pnpm build && pnpm test:postbuild`           | **PR 作成前の必須単一ゲート（VM 内実行）**                                           |
+| `pnpm test:e2e`       | `playwright test`（`wrangler dev` のビルド済み成果物に対して実行）                             | GitHub Actions CI                                                                    |
+| `pnpm dist:baseline`  | `bash scripts/build-baseline.sh`（基準ブランチを別の作業ツリーでビルドし `.baseline/dist` へ） | リファクタリング時・CI（ラベル `no-visual-change`）                                  |
+| `pnpm dist:compare`   | `node scripts/compare-dist.ts .baseline/dist dist`（ハッシュをそろえて差分を出す）             | リファクタリング時・CI（同上、結果は報告のみ）                                       |
+| `pnpm test:style`     | `playwright test -c playwright.style.config.ts`（全ページの計算後スタイルを基準と比較）        | GitHub Actions CI（ラベル `no-visual-change` の PR だけ）                            |
 
 - **GitHub Actions（無料枠完結の決定論的パイプライン）**：
   - `ci.yml`：全 PR で `pnpm verify`（CI Secret `DENYLIST_PATTERNS` による機密ワード検査を含む）→ 保護ファイル変更アラート → `pnpm test:e2e`（2 階層遷移・CSS `:has()` フィルタ・静的タグ・Popover 脚注・横スクロール溢れ検知（スマホ幅では 320〜430px の 4 幅）・スマホ幅のタップ領域（高さ 40px 以上）・`@axe-core/playwright` WCAG 違反 0 をデスクトップ幅とスマホ幅の両方で、再試行で通った失敗も失敗として扱う、壊れやすいピクセル完全一致スナップショットは持たない）を実行。
+  - ラベル `no-visual-change` の PR では、続けて基準ブランチを作り直し、`dist/` の差分（報告のみ）と全ページの計算後スタイルの一致（不一致なら失敗）を確かめる（`docs/playbooks/refactor.md`）。
   - `deploy.yml`：単独では動かず、`ci.yml` の検査ジョブが**すべて成功した後にだけ** `ci.yml` から呼ばれる（`workflow_call`）。検査に通った `dist/` をそのまま受け取り、作り直さない。PR 時は `dist/_headers` に `X-Robots-Tag: noindex` を追記した上で `wrangler versions upload` でプレビュー URL を発行・PR コメント投稿、`main` マージ時に `wrangler deploy` で本番自動デプロイ。
 
 ## 9. AI ハーネス設計（クラウドエージェント × `gh` CLI ネイティブ構成）

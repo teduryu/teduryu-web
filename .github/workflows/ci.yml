@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+    # labeled / unlabeled は、ラベル no-visual-change の付け外しで比較をやり直すため。
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
 
@@ -54,6 +56,22 @@ jobs:
 
       - name: Run Playwright E2E & axe a11y checks
         run: pnpm test:e2e
+
+      # 見た目を変えない PR（ラベル no-visual-change）だけ、基準ブランチのビルドと比べる。
+      - name: Build base branch for comparison
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'no-visual-change')
+        run: bash scripts/build-baseline.sh "origin/${{ github.base_ref }}" .baseline/dist
+
+      - name: Show dist differences from base (report only)
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'no-visual-change')
+        run: |
+          if ! node scripts/compare-dist.ts .baseline/dist dist; then
+            echo "::notice::dist に基準との差分があります。このステップのログの diff を確かめてください。"
+          fi
+
+      - name: Compare computed styles with base
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'no-visual-change')
+        run: pnpm test:style
 
       # 検査を通ったビルドそのものをデプロイに渡す（デプロイ側で作り直さない）。
       - name: Upload verified build

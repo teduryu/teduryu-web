@@ -1,23 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { walkFiles } from '../helpers/files';
 
 const CONTENT_DIR = path.join(process.cwd(), 'content');
 const IMPORT_FROM_SRC = /^import .+ from ['"](\.\.\/)+src\//m;
 
-function walkMdx(dir: string): string[] {
-  if (!fs.existsSync(dir)) return [];
-  const results: string[] = [];
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) results.push(...walkMdx(full));
-    else if (/\.mdx?$/.test(entry.name)) results.push(full);
-  }
-  return results;
-}
-
 describe('Content Quality & Safety Audit', () => {
-  const files = walkMdx(CONTENT_DIR);
+  const files = walkFiles(CONTENT_DIR, ['.md', '.mdx']);
 
   it('posts ディレクトリ命名規約（YYYY-MM-DD-slug）を満たす', () => {
     const postsDir = path.join(CONTENT_DIR, 'posts');
