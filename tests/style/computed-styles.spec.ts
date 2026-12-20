@@ -14,6 +14,8 @@ import { walkFiles } from '../helpers/files';
 const HEAD_ORIGIN = `http://127.0.0.1:${HEAD_PORT}`;
 const BASE_ORIGIN = `http://127.0.0.1:${BASE_PORT}`;
 const MAX_REPORTED_DIFFS = 40;
+// 1 ページあたりこれより少ない値しか取れないときは、測り方が壊れているとみなす（空どうしの一致で通さない）。
+const MIN_ENTRIES_PER_PAGE = 1_000;
 
 function routesIn(distDir: string): string[] {
   return walkFiles(distDir, ['index.html']).map((file) => {
@@ -94,23 +96,37 @@ async function collectStyles(page: Page, url: string): Promise<Map<string, strin
   return new Map(entries.map(([key, value]) => [key, normalize(value)]));
 }
 
+function diffStyles(base: Map<string, string>, head: Map<string, string>): string[] {
+  const diffs: string[] = [];
+  for (const [key, baseValue] of base) {
+    const headValue = head.get(key);
+    if (headValue === undefined) diffs.push(`- ${key}: ${baseValue}`);
+    else if (headValue !== baseValue) diffs.push(`~ ${key}: ${baseValue} → ${headValue}`);
+  }
+  for (const [key, headValue] of head) {
+    if (!base.has(key)) diffs.push(`+ ${key}: ${headValue}`);
+  }
+  return diffs;
+}
+
 test.describe('計算後スタイルが基準のビルドと同じ', () => {
   test.skip(!fs.existsSync(baseDir), '基準がない。bash scripts/build-baseline.sh で作る');
+
+  test('測り方の確認: 違うページどうしなら差分が出る', async ({ page }) => {
+    const top = await collectStyles(page, `${HEAD_ORIGIN}/`);
+    const list = await collectStyles(page, `${HEAD_ORIGIN}/writing/`);
+    expect(diffStyles(top, list).length).toBeGreaterThan(0);
+  });
 
   for (const route of ROUTES) {
     test(route, async ({ page }) => {
       const head = await collectStyles(page, `${HEAD_ORIGIN}${route}`);
       const base = await collectStyles(page, `${BASE_ORIGIN}${route}`);
 
-      const diffs: string[] = [];
-      for (const [key, baseValue] of base) {
-        const headValue = head.get(key);
-        if (headValue === undefined) diffs.push(`- ${key}: ${baseValue}`);
-        else if (headValue !== baseValue) diffs.push(`~ ${key}: ${baseValue} → ${headValue}`);
-      }
-      for (const [key, headValue] of head) {
-        if (!base.has(key)) diffs.push(`+ ${key}: ${headValue}`);
-      }
+      expect(base.size, `${route} の基準から値がほとんど取れない`).toBeGreaterThan(
+        MIN_ENTRIES_PER_PAGE,
+      );
+      const diffs = diffStyles(base, head);
 
       const shown = diffs.slice(0, MAX_REPORTED_DIFFS).join('\n');
       const more =
