@@ -17,13 +17,8 @@ jobs:
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
+      # wrangler（devDependencies）を lockfile の版で使うために依存を入れる。
+      - uses: ./.github/actions/setup
 
       - name: Download verified build
         uses: actions/download-artifact@v4
@@ -63,13 +58,8 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
+      # wrangler（devDependencies）を lockfile の版で使うために依存を入れる。
+      - uses: ./.github/actions/setup
 
       - name: Download verified build
         uses: actions/download-artifact@v4
