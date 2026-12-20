@@ -98,6 +98,22 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('ページが見つかりません');
   });
 
+  test('PC 幅では記事の図が横スクロールにならない', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'PC 幅のプロジェクトだけで確かめる');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    for (const route of ['/writing/zero-js-astro-v6/', '/projects/teduryu-web/']) {
+      await page.goto(route);
+      const frame = page.locator('.figure-frame.is-diagram').first();
+      const scrollable = await frame.evaluate((el) => el.scrollWidth > el.clientWidth);
+      expect(scrollable, route).toBe(false);
+      // 図の右端は列（main）の右端にそろう
+      const frameRight = await frame.evaluate((el) => el.getBoundingClientRect().right);
+      const main = page.locator('main');
+      const mainRight = await main.evaluate((el) => el.getBoundingClientRect().right);
+      expect(Math.abs(frameRight - mainRight), route).toBeLessThan(1);
+    }
+  });
+
   test.describe('スマホ幅', () => {
     test.skip(({ isMobile }) => !isMobile, 'スマホ幅のプロジェクトだけで確かめる');
 
