@@ -229,7 +229,7 @@ CSS と `<style>` の中の色・角丸・`transition` の時間は直書きせ�
 
 ### 6.4 タイポグラフィと SEO 基本要素
 
-- **組版**：見出しは `text-wrap: balance` と `font-feature-settings: "palt"`、本文は `text-wrap: pretty` を適用する。
+- **組版**：見出しは `text-wrap: balance` と `font-feature-settings: "palt"`、本文は前から詰めて折り返す（`text-wrap: pretty` は使わない）。
 - **URL の形**：サイト内の URL は末尾スラッシュありに統一する（`astro.config.mjs` の `trailingSlash: 'always'`）。canonical・RSS・`llms.txt` と同じ形にそろえ、Workers の `auto-trailing-slash` によるリダイレクトを挟まない。`tests/postbuild/dist-audit.test.ts` で検証する。
 - **SEO / 構造化データ**：検索に載せるページに `canonical` URL（404 のような `noindex` のページには付けない）、`og:site_name`、明暗それぞれの `theme-color`、OGP メタタグ（未生成時は `/og-default.png` へフォールバック）、JSON-LD（トップは `Person`、記事は `BlogPosting`）を自動出力する。
 
