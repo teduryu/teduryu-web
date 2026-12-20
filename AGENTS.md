@@ -5,7 +5,7 @@
 ## 1. 最優先の設計制約（Non-Negotiable Constraints）
 
 1. **True Zero-Runtime-JS & System Fonts**
-   - 通常閲覧時のクライアント JS は **0 KB** を維持する（コードブロックのコピー処理のみ上限 5 KB 以内で例外）。
+   - 通常閲覧時のクライアント JS は **0 KB** を維持する（例外は 2 つ：コードブロックのコピー処理は上限 5 KB 以内、Safari 向けの先読み `src/scripts/prefetch.ts` は 1 KB 以内。ADR 0007）。
    - 本文は OS 標準のシステムフォントを使用し、外部 Web フォントの読み込みを追加しない。
    - UI は HTML / CSS 標準で実装する（`<details>`、Popover API、CSS `:has()`、Cross-Document View Transitions）。検索機能・テーマ切替・アクセス解析を追加しない。
 2. **No CSS Frameworks & Light-Only Palette**

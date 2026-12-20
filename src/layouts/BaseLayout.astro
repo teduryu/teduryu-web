@@ -87,6 +87,9 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     <main class="shell site-main">
       <slot />
     </main>
+    <script>
+      import '../scripts/prefetch';
+    </script>
   </body>
 </html>
 

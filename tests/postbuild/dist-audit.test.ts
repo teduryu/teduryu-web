@@ -4,7 +4,9 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const DIST_DIR = path.join(process.cwd(), 'dist');
-const MAX_CODE_PAGE_JS_BYTES = 5 * 1024;
+// Safari 向け先読み（src/scripts/prefetch.ts、ADR 0007）は全ページに載る。
+const MAX_PREFETCH_JS_BYTES = 1024;
+const MAX_CODE_PAGE_JS_BYTES = 5 * 1024 + MAX_PREFETCH_JS_BYTES;
 const CSP_META = /<meta\b[^>]*http-equiv="content-security-policy"[^>]*content="([^"]*)"/i;
 const SPECULATION_RULES = /<script\b[^>]*type="speculationrules"[^>]*>([\s\S]*?)<\/script>/gi;
 
@@ -39,7 +41,7 @@ describe('Post-Build dist/ Audit', () => {
     expect(ogPngs.length, 'Expected generated OGP PNGs under dist/og/').toBeGreaterThan(0);
   });
 
-  it('通常ページは 0 KB JS、コードブロック含むページも極小コピー処理のみ', () => {
+  it('通常ページは先読み 1 KB のみ、コードブロック含むページも極小コピー処理のみ', () => {
     const htmlFiles = walk(DIST_DIR, ['.html']);
     expect(htmlFiles.length).toBeGreaterThan(0);
 
@@ -50,26 +52,25 @@ describe('Post-Build dist/ Audit', () => {
         ([, attrs]) => !/type=["'](speculationrules|application\/ld\+json)["']/i.test(attrs ?? ''),
       );
 
-      if (!hasCodeBlock) {
-        expect(scripts.length, `Unexpected <script> on non-code page: ${file}`).toBe(0);
-      } else {
-        let totalBytes = 0;
-        for (const [, attrs, inlineBody] of scripts) {
-          const srcMatch = (attrs ?? '').match(/\bsrc=["']([^"']+)["']/i);
-          if (srcMatch?.[1]) {
-            // 外部・相対の script は禁止。参照先が dist にないときも黙って 0 バイトにしない。
-            expect(srcMatch[1], `Non-local <script src> in ${file}`).toMatch(/^\//);
-            const assetPath = path.join(DIST_DIR, srcMatch[1]);
-            expect(fs.existsSync(assetPath), `Missing script ${srcMatch[1]} in ${file}`).toBe(true);
-            totalBytes += fs.statSync(assetPath).size;
-          } else {
-            totalBytes += Buffer.byteLength(inlineBody ?? '', 'utf8');
-          }
+      let totalBytes = 0;
+      for (const [, attrs, inlineBody] of scripts) {
+        const srcMatch = (attrs ?? '').match(/\bsrc=["']([^"']+)["']/i);
+        if (srcMatch?.[1]) {
+          // 外部・相対の script は禁止。参照先が dist にないときも黙って 0 バイトにしない。
+          expect(srcMatch[1], `Non-local <script src> in ${file}`).toMatch(/^\//);
+          const assetPath = path.join(DIST_DIR, srcMatch[1]);
+          expect(fs.existsSync(assetPath), `Missing script ${srcMatch[1]} in ${file}`).toBe(true);
+          totalBytes += fs.statSync(assetPath).size;
+        } else {
+          totalBytes += Buffer.byteLength(inlineBody ?? '', 'utf8');
         }
-        expect(totalBytes, `JS budget exceeded on code page ${file}`).toBeLessThanOrEqual(
-          MAX_CODE_PAGE_JS_BYTES,
-        );
       }
+      if (!hasCodeBlock) {
+        expect(scripts.length, `Unexpected extra <script> on non-code page: ${file}`).toBe(1);
+      }
+      expect(totalBytes, `JS budget exceeded on ${file}`).toBeLessThanOrEqual(
+        hasCodeBlock ? MAX_CODE_PAGE_JS_BYTES : MAX_PREFETCH_JS_BYTES,
+      );
     }
   });
 
