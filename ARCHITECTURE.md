@@ -122,9 +122,15 @@
 │   │   ├── PostLayout.astro      # 記事本文・末尾戻り導線
 │   │   └── ProjectLayout.astro   # ケーススタディ本文・末尾戻り導線
 │   ├── lib/                      # 純粋関数（Vitest 対象）
+│   │   ├── code-blocks.ts        # Expressive Code の <pre> に tabindex を付けるプラグイン
 │   │   ├── content.ts            # ソート・draft 除外ロジック
+│   │   ├── display-math.ts       # ブロック数式を横スクロール枠で包む rehype プラグイン
+│   │   ├── endnotes.ts           # <Footnote> を記事末尾の脚注一覧にも出す rehype プラグイン
+│   │   ├── hast.ts               # 上の 3 つが使う HTML の木の型と巡回
 │   │   ├── og.ts                 # Satori + Resvg + BudouX OGP PNG 生成ロジック
-│   │   └── slug.ts               # YYYY-MM-DD-slug から slug を抽出する正規化関数
+│   │   ├── routes.ts             # サイト内 URL の単一ソース（直書きはテストで禁止）
+│   │   ├── schema.ts             # コンテンツの Zod スキーマと、そこから取り出す型
+│   │   └── slug.ts               # ディレクトリ名から slug を作る正規化関数
 │   ├── pages/
 │   │   ├── index.astro
 │   │   ├── 404.astro
@@ -168,56 +174,10 @@
 
 `src/content.config.ts` で Astro v6 の `glob()` ローダーと Zod スキーマを用い、ビルド時にメタデータの欠落・型不整合を遮断する。ディレクトリ名の日付プレフィックス（`YYYY-MM-DD-`）は `generateId` で剥がし、URL をクリーンな `/writing/[slug]` に正規化する。`publishedAt` は並び替え順と RSS 生成のためだけに保持し、UI には表示しない（`updatedAt` は持たない）。
 
-```ts
-import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
-import { z } from 'astro/zod';
-import { normalizePostSlug } from './lib/slug';
+スキーマ本体は `src/lib/schema.ts` に置き、`src/content.config.ts` はローダーとスキーマを結ぶだけにする。型（`PostData`・`ProjectData`・`ProjectLinks`）は `z.infer` でスキーマから取り出し、`src/lib/content.ts` やレイアウトで同じ形を手で書き直さない。
 
-const posts = defineCollection({
-  loader: glob({
-    pattern: '*/index.{md,mdx}',
-    base: './content/posts',
-    generateId: ({ entry }) => normalizePostSlug(entry),
-  }),
-  schema: z.object({
-    title: z.string().min(1),
-    description: z.string().min(1),
-    publishedAt: z.coerce.date(),
-    draft: z.boolean().default(false),
-  }),
-});
-
-const projects = defineCollection({
-  loader: glob({
-    pattern: '*/index.{md,mdx}',
-    base: './content/projects',
-    generateId: ({ entry }) => entry.replace(/\/index\.mdx?$/, ''),
-  }),
-  // 非公開リポジトリへのリンクは訪問者には 404 になるので、private では links.repo を持たせない。
-  schema: z
-    .object({
-      title: z.string().min(1),
-      summary: z.string().min(1),
-      visibility: z.enum(['public', 'private']),
-      featured: z.boolean().default(false),
-      order: z.number().int().default(100),
-      links: z
-        .object({
-          repo: z.url().optional(),
-          demo: z.url().optional(),
-          website: z.url().optional(),
-        })
-        .default({}),
-    })
-    .refine((data) => !(data.visibility === 'private' && data.links.repo), {
-      message: "visibility: 'private' のプロジェクトには links.repo を書けません",
-      path: ['links', 'repo'],
-    }),
-});
-
-export const collections = { posts, projects };
-```
+- `posts`：`title`・`description`（必須）、`publishedAt`（日付）、`draft`（既定 `false`）。
+- `projects`：`title`・`summary`（必須）、`visibility`（`public` / `private`）、`featured`（既定 `false`）、`order`（既定 100）、`links`（`repo`・`demo`・`website`）。`visibility: 'private'` では `links.repo` を書けない（訪問者には 404 になるため）。
 
 ### 公開フローと `draft` の扱い（シンプル PR 型）
 

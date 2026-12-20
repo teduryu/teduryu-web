@@ -4,6 +4,7 @@ import Callout from '../../components/mdx/Callout.astro';
 import Figure from '../../components/mdx/Figure.astro';
 import Footnote from '../../components/mdx/Footnote.astro';
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
+import { ogImagePath, projectOgSlug } from '../../lib/routes';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -25,7 +26,7 @@ const { Content } = await render(project);
   title={project.data.title}
   summary={project.data.summary}
   links={project.data.links}
-  ogImage={`/og/projects/${project.id}.png`}
+  ogImage={ogImagePath(projectOgSlug(project.id))}
 >
   {/* 記事では import せずに使えるよう、MDX コンポーネントはここから渡す */}
   <Content components={{ Callout, Figure, Footnote }} />

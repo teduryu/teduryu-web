@@ -3,11 +3,12 @@ import { getCollection } from 'astro:content';
 import PostRow from '../../components/ui/PostRow.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { filterAndSortPosts } from '../../lib/content';
+import { HOME_PATH, postPath } from '../../lib/routes';
 
 const posts = filterAndSortPosts(await getCollection('posts'), import.meta.env.PROD);
 ---
 
-<BaseLayout title="Writing" description="記事の一覧。" back={{ href: '/', label: 'teduryu' }}>
+<BaseLayout title="Writing" description="記事の一覧。" back={{ href: HOME_PATH, label: 'teduryu' }}>
   <section>
     <header class="page-header">
       <h1>Writing</h1>
@@ -17,7 +18,7 @@ const posts = filterAndSortPosts(await getCollection('posts'), import.meta.env.P
       <ul class="item-list">
         {posts.map((post) => (
           <PostRow
-            href={`/writing/${post.id}/`}
+            href={postPath(post.id)}
             title={post.data.title}
             description={post.data.description}
           />

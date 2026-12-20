@@ -1,15 +1,13 @@
 ---
+import { PROJECTS_INDEX_PATH } from '../lib/routes';
+import type { ProjectLinks } from '../lib/schema';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
   title: string;
   summary: string;
   ogImage?: string;
-  links?: {
-    repo?: string | undefined;
-    demo?: string | undefined;
-    website?: string | undefined;
-  };
+  links?: ProjectLinks;
 }
 
 const { title, summary, ogImage, links = {} } = Astro.props;
@@ -24,7 +22,7 @@ const externalLinks = [
   title={title}
   description={summary}
   {...(ogImage ? { ogImage } : {})}
-  back={{ href: '/projects/', label: 'Projects' }}
+  back={{ href: PROJECTS_INDEX_PATH, label: 'Projects' }}
 >
   <article>
     <header class="page-header">
@@ -47,7 +45,7 @@ const externalLinks = [
     </div>
 
     <div class="detail-end">
-      <a class="return-link" href="/projects/">← Projects 一覧へ戻る</a>
+      <a class="return-link" href={PROJECTS_INDEX_PATH}>← Projects 一覧へ戻る</a>
     </div>
   </article>
 </BaseLayout>

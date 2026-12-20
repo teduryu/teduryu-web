@@ -1,5 +1,6 @@
 ---
 import { SITE } from '../config/site';
+import { WRITING_INDEX_PATH } from '../lib/routes';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
@@ -30,7 +31,7 @@ const jsonLd = {
   ogType="article"
   {...(ogImage ? { ogImage } : {})}
   jsonLd={jsonLd}
-  back={{ href: '/writing/', label: 'Writing' }}
+  back={{ href: WRITING_INDEX_PATH, label: 'Writing' }}
 >
   <article>
     <header class="page-header">
@@ -42,7 +43,7 @@ const jsonLd = {
     </div>
 
     <div class="detail-end">
-      <a class="return-link" href="/writing/">← Writing 一覧へ戻る</a>
+      <a class="return-link" href={WRITING_INDEX_PATH}>← Writing 一覧へ戻る</a>
     </div>
   </article>
 </BaseLayout>

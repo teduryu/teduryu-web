@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
@@ -8,6 +9,7 @@ import remarkMath from 'remark-math';
 import { PALETTE } from './src/config/palette';
 import { SITE } from './src/config/site';
 import { SPECULATION_RULES_JSON } from './src/config/speculation-rules';
+import { focusableCodeBlocks } from './src/lib/code-blocks';
 import { rehypeScrollableDisplayMath } from './src/lib/display-math';
 import { rehypeEndnotes } from './src/lib/endnotes';
 
@@ -15,25 +17,6 @@ const sha256 = (text) => createHash('sha256').update(text).digest('base64');
 
 // is:inline の speculationrules は Astro の自動ハッシュに入らないので、自分で許可する。
 const speculationRulesHash = `sha256-${sha256(SPECULATION_RULES_JSON)}`;
-
-/**
- * 横スクロールするコードブロックをキーボードで操作できるようにする。
- * Expressive Code の <pre> に tabindex="0" を付ける（axe: scrollable-region-focusable）。
- */
-const focusableCodeBlocks = {
-  name: 'focusable-code-blocks',
-  hooks: {
-    postprocessRenderedBlock: ({ renderData }) => {
-      const visit = (node) => {
-        if (node.type === 'element' && node.tagName === 'pre') {
-          node.properties = { ...node.properties, tabIndex: 0 };
-        }
-        for (const child of node.children ?? []) visit(child);
-      };
-      visit(renderData.blockAst);
-    },
-  },
-};
 
 export default defineConfig({
   site: SITE.url,
@@ -66,12 +49,15 @@ export default defineConfig({
   ],
   markdown: {
     syntaxHighlight: false,
-    remarkPlugins: [remarkMath],
-    rehypePlugins: [
-      [rehypeKatex, { output: 'mathml' }],
-      rehypeScrollableDisplayMath,
-      rehypeEndnotes,
-    ],
+    // MDX もこの processor のプラグインを引き継ぐ。
+    processor: unified({
+      remarkPlugins: [remarkMath],
+      rehypePlugins: [
+        [rehypeKatex, { output: 'mathml' }],
+        rehypeScrollableDisplayMath,
+        rehypeEndnotes,
+      ],
+    }),
   },
   security: {
     csp: {

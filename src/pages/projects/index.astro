@@ -3,11 +3,12 @@ import { getCollection } from 'astro:content';
 import ProjectRow from '../../components/ui/ProjectRow.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { sortProjects } from '../../lib/content';
+import { HOME_PATH, projectPath } from '../../lib/routes';
 
 const projects = sortProjects(await getCollection('projects'));
 ---
 
-<BaseLayout title="Projects" description="プロジェクトの一覧。" back={{ href: '/', label: 'teduryu' }}>
+<BaseLayout title="Projects" description="プロジェクトの一覧。" back={{ href: HOME_PATH, label: 'teduryu' }}>
   <section>
     <header class="page-header">
       <h1>Projects</h1>
@@ -17,7 +18,7 @@ const projects = sortProjects(await getCollection('projects'));
       <ul class="item-list">
         {projects.map((project) => (
           <ProjectRow
-            href={`/projects/${project.id}/`}
+            href={projectPath(project.id)}
             title={project.data.title}
             summary={project.data.summary}
           />

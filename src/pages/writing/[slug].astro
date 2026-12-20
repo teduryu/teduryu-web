@@ -5,6 +5,7 @@ import Figure from '../../components/mdx/Figure.astro';
 import Footnote from '../../components/mdx/Footnote.astro';
 import PostLayout from '../../layouts/PostLayout.astro';
 import { filterAndSortPosts } from '../../lib/content';
+import { ogImagePath, postOgSlug } from '../../lib/routes';
 
 export async function getStaticPaths() {
   const posts = filterAndSortPosts(await getCollection('posts'), import.meta.env.PROD);
@@ -26,7 +27,7 @@ const { Content } = await render(post);
   title={post.data.title}
   description={post.data.description}
   publishedAt={post.data.publishedAt}
-  ogImage={`/og/writing/${post.id}.png`}
+  ogImage={ogImagePath(postOgSlug(post.id))}
 >
   {/* 記事では import せずに使えるよう、MDX コンポーネントはここから渡す */}
   <Content components={{ Callout, Figure, Footnote }} />

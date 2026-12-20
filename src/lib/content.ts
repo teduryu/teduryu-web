@@ -1,27 +1,23 @@
+import type { PostData, ProjectData } from './schema';
+
 export interface PostLike {
   id: string;
-  data: {
-    title: string;
-    description: string;
-    publishedAt: Date;
-    draft: boolean;
-  };
+  data: Pick<PostData, 'title' | 'description' | 'publishedAt' | 'draft'>;
 }
 
 export interface ProjectLike {
   id: string;
-  data: {
-    title: string;
-    summary: string;
-    visibility: 'public' | 'private';
-    featured: boolean;
-    order: number;
-  };
+  data: Pick<ProjectData, 'title' | 'summary' | 'visibility' | 'featured' | 'order'>;
+}
+
+/** 本番では下書きを出さない。開発中は下書きも見えるようにする。ページ・OG 画像はこの判定にそろえる。 */
+export function isVisiblePost(post: PostLike, isProd: boolean): boolean {
+  return !isProd || !post.data.draft;
 }
 
 export function filterAndSortPosts<T extends PostLike>(posts: readonly T[], isProd: boolean): T[] {
   return posts
-    .filter((post) => !isProd || !post.data.draft)
+    .filter((post) => isVisiblePost(post, isProd))
     .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
 }
 
