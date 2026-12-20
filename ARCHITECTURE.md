@@ -300,7 +300,7 @@ Phase 1〜3 は完全静的サイト（`output: 'static'`）として `@astrojs/
 | `pnpm test:style`     | `playwright test -c playwright.style.config.ts`（全ページの計算後スタイルを基準と比較）        | GitHub Actions CI（ラベル `no-visual-change` の PR だけ）                            |
 
 - **GitHub Actions（無料枠完結の決定論的パイプライン）**：
-  - `ci.yml`：全 PR で `pnpm verify`（CI Secret `DENYLIST_PATTERNS` による機密ワード検査を含む）→ 保護ファイル変更アラート → `pnpm test:e2e`（2 階層遷移・CSS `:has()` フィルタ・静的タグ・Popover 脚注・横スクロール溢れ検知（スマホ幅では 320〜430px の 4 幅）・スマホ幅のタップ領域（高さ 40px 以上）・`@axe-core/playwright` WCAG 違反 0 をデスクトップ幅とスマホ幅の両方で、再試行で通った失敗も失敗として扱う、壊れやすいピクセル完全一致スナップショットは持たない）を実行。
+  - `ci.yml`：全 PR で `pnpm verify`（CI Secret `DENYLIST_PATTERNS` による機密ワード検査を含む）→ 保護ファイル変更アラート → `pnpm test:e2e`（2 階層遷移・ヘッダーのアイコン 2 つとフッターなし・MathML 数式と OGP メタ・404・図とブロック数式の横スクロール・本文 16px・横スクロール溢れ検知（スマホ幅では 320〜430px の 4 幅）・スマホ幅のタップ領域（高さ 40px 以上）・`@axe-core/playwright` WCAG 違反 0 をデスクトップ幅とスマホ幅の両方で、再試行で通った失敗も失敗として扱う、壊れやすいピクセル完全一致スナップショットは持たない）を実行。
   - ラベル `no-visual-change` の PR では、続けて基準ブランチを作り直し、`dist/` の差分（報告のみ）と全ページの計算後スタイルの一致（不一致なら失敗）を確かめる（`docs/playbooks/refactor.md`）。
   - `deploy.yml`：単独では動かず、`ci.yml` の検査ジョブが**すべて成功した後にだけ** `ci.yml` から呼ばれる（`workflow_call`）。検査に通った `dist/` をそのまま受け取り、作り直さない。PR 時は `dist/_headers` に `X-Robots-Tag: noindex` を追記した上で `wrangler versions upload` でプレビュー URL を発行・PR コメント投稿、`main` マージ時に `wrangler deploy` で本番自動デプロイ。
 
@@ -312,7 +312,7 @@ Phase 1〜3 は完全静的サイト（`output: 'static'`）として `@astrojs/
 
 - **常時読込の最小化（200 行以内）**：`AGENTS.md` にはコードから推測できない制約・コマンド・ポインタのみを記載する。
 - **ツール非依存の Playbooks（`docs/playbooks/`）**：`remote-dev.md`・`new-post.md`・`new-project.md`・`review-pr.md`・`audit-site.md` に手順を分離し、該当タスク時のみ読み込む。
-- **動的コンテキストの一括取得（`scripts/context-snapshot.sh`）**：1 コマンドで直近コミット、既存記事・プロジェクト・YAML パース済みタグ一覧、オープン中の Issue / PR（`gh`）を取得する。
+- **動的コンテキストの一括取得（`scripts/context-snapshot.sh`）**：1 コマンドで直近コミット、既存記事・プロジェクトの一覧、オープン中の Issue / PR（`gh`）を取得する。
 - **セッション横断の記憶媒体**：クラウド VM はタスク終了で破棄されるため、継続的な課題・判断・作業中状態はすべて **GitHub Issue / PR / `docs/adr/`** に残す。並列作業は **「1 タスク ＝ 1 ブランチ ＝ 1 PR」** で分離する。
 
 ### 9.2 Execution Layer（決定論的ゲートとリモート安全装置）
@@ -334,5 +334,5 @@ Phase 1〜3 は完全静的サイト（`output: 'static'`）として `@astrojs/
 | フェーズ                                    | スコープ                                                                                                                                                                                                                                                                                      | 完了条件                                                                                                                                                            |
 | :------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Phase 1: 基盤＆リモート AI ハーネス構築** | Private リポジトリ作成、GitHub Secrets 設定、Astro v6 (`output: 'static'`)、Biome (`overrides` 含む)、Lefthook、`scripts/`、Vitest（`unit` + `postbuild`）、Playwright、`wrangler.jsonc`、`public/_headers`、`docs/`（`EDITORIAL.md`, `playbooks/`, `adr/`）、CI/CD（`ci.yml`, `deploy.yml`） | 空のベースレイアウトと `404.astro` が PR 経由でプレビュー発行（`noindex` 付き）→マージで `*.workers.dev` に自動デプロイされ、`pnpm verify` と全 CI ゲートが緑になる |
-| **Phase 2: デザイン＆コアページ**           | ライト専用 OKLCH トークン、システムフォント、2 階層ナビ、Top / Projects（`:has()` フィルタ）/ Writing（静的タグページ）、View Transitions                                                                                                                                                     | プロトタイプ準拠のミニマム UI、axe 違反 0、横溢れ 0、非対応ブラウザでの劣化挙動、Lighthouse 全項目 98〜100 を確認                                                   |
+| **Phase 2: デザイン＆コアページ**           | ライト専用 OKLCH トークン、システムフォント、2 階層ナビ、Top / Projects（`:has()` フィルタ）/ Writing（静的タグページ）、View Transitions（フィルタとタグはのちに ADR 0004 で外した）                                                                                                         | プロトタイプ準拠のミニマム UI、axe 違反 0、横溢れ 0、非対応ブラウザでの劣化挙動、Lighthouse 全項目 98〜100 を確認                                                   |
 | **Phase 3: ブログ拡張＆初回コンテンツ**     | MDX コンポーネント、Expressive Code、KaTeX、Satori + BudouX OGP（TTF フォント）、RSS、`llms.txt`、`docs/playbooks/` 経由での初回プロジェクト・記事 PR 投入                                                                                                                                    | すべてのモデルケース要件とクラウドエージェント × `gh` リモート運用ループが稼働した状態で初回公開を完了                                                              |

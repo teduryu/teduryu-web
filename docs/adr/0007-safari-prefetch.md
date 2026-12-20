@@ -1,6 +1,6 @@
 # ADR 0007: Safari 向けに小さな先読みスクリプトと HTML の短いキャッシュを入れる
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-20
 
 ## Context
