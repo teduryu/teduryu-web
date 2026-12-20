@@ -51,6 +51,13 @@ describe('Content Quality & Safety Audit', () => {
     }
   });
 
+  it('記事の図（SVG）はダークモード用の色も持つ（ADR 0008）', () => {
+    for (const file of walkFiles(CONTENT_DIR, ['.svg'])) {
+      const svg = fs.readFileSync(file, 'utf8');
+      expect(svg, `No dark colors in ${file}`).toMatch(/@media\s*\(prefers-color-scheme:\s*dark\)/);
+    }
+  });
+
   it('廃止した math フラグを frontmatter に書いていない（数式は全記事で使える）', () => {
     for (const file of files) {
       const frontmatter = fs.readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';

@@ -14,7 +14,7 @@ import archSvg from './arch.svg';
 
 ## 設計と技術選定
 
-情報設計は「トップ → 一覧 → 詳細」の 2 階層に限定し、`About` やサイト内検索、テーマ切替を省いた。ライトテーマ専用の OKLCH トークンと OS 標準システムフォントに絞ることで、CSS の複雑さと初回描画コストを抑えている。
+情報設計は「トップ → 一覧 → 詳細」の 2 階層に限定し、`About` やサイト内検索、テーマ切替を省いた。色は OS の明暗設定に合わせて切り替える OKLCH のトークンに、文字は OS 標準のシステムフォントに絞ることで、CSS の複雑さと初回描画コストを抑えている。
 
 フレームワークは Astro v6（`output: 'static'`）で、記事とプロジェクトは Content Layer API と Zod のスキーマで検証している。スタイルは外部 CSS フレームワークを使わず、Cascade Layers（`@layer reset, tokens, base, prose, utilities`）と Astro の Scoped CSS だけで書いた。
 

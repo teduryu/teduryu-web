@@ -114,6 +114,28 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     }
   });
 
+  test('ダークモードでも a11y 違反がなく、面と文字の色が入れ替わる', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    for (const route of CORE_ROUTES) {
+      await page.goto(route);
+      const axeResults = await new AxeBuilder({ page }).analyze();
+      expect(axeResults.violations, route).toEqual([]);
+    }
+    // 面が文字より暗い（ライトとは逆）
+    const [bg, fg] = await page.evaluate(() => {
+      const style = getComputedStyle(document.body);
+      return [style.backgroundColor, style.color];
+    });
+    // 計算後の色は oklch(L C H) か rgb(R, G, B) で返る。どちらでも 0〜1 の明るさにそろえる
+    const lightness = (color: string) => {
+      const oklch = color.match(/oklch\(([\d.]+)/);
+      if (oklch) return Number(oklch[1]);
+      const rgb = (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+      return rgb.reduce((sum, value) => sum + value, 0) / (3 * 255);
+    };
+    expect(lightness(bg)).toBeLessThan(lightness(fg));
+  });
+
   test.describe('スマホ幅', () => {
     test.skip(({ isMobile }) => !isMobile, 'スマホ幅のプロジェクトだけで確かめる');
 

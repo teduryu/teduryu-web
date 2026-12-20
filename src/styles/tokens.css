@@ -1,6 +1,7 @@
 @layer tokens {
   :root {
-    color-scheme: light;
+    /* OS の明暗設定に合わせる（ADR 0008）。切り替えボタンや JS は置かない。 */
+    color-scheme: light dark;
 
     /* Typography (System Font Stack) */
     --font-sans:
@@ -23,6 +24,9 @@
     --border-strong: oklch(0.76 0.006 260);
     --accent: oklch(0.44 0.12 255);
 
+    /* 影と背面の暗幕（ライトでは文字色、ダークでは黒を薄めて使う） */
+    --shadow-ink: oklch(0.16 0.005 260);
+
     /* Radius */
     --radius-xs: 3px;
     --radius-sm: 4px;
@@ -41,5 +45,27 @@
     --measure-prose: 62ch;
     --gutter: clamp(1.25rem, 5vw, 2.5rem);
     --space-section: clamp(2.5rem, 5.5vw, 3.75rem);
+  }
+
+  /*
+   * ダークモード（ADR 0008）。色のトークンの値だけを入れ替え、使う側は変えない。
+   * 明度（L）を反転させ、色相（260）とアクセントの色相（255）はライトと同じにする。
+   */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-canvas: oklch(0.18 0.005 260);
+      --bg-subtle: oklch(0.235 0.006 260);
+      --bg-elevated: oklch(0.27 0.006 260);
+
+      --fg-primary: oklch(0.93 0.004 260);
+      --fg-secondary: oklch(0.8 0.006 260);
+      --fg-muted: oklch(0.68 0.006 260);
+
+      --border-subtle: oklch(0.3 0.006 260);
+      --border-strong: oklch(0.47 0.008 260);
+      --accent: oklch(0.77 0.11 255);
+
+      --shadow-ink: oklch(0 0 0);
+    }
   }
 }

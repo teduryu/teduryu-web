@@ -37,16 +37,20 @@ describe('Architecture Fitness Functions (Static)', () => {
     }
   });
 
-  it('CSS / <style> 内でライト専用・OKLCH トークン規約とゼロトラッキングに違反しない', () => {
+  it('CSS / <style> 内で OKLCH トークン規約とゼロトラッキングに違反しない', () => {
     const files = walkFiles(path.join(ROOT, 'src'), ['.css', '.astro', '.ts']);
     for (const file of files) {
       const content = fs.readFileSync(file, 'utf8');
       if (file.endsWith('.css') || file.endsWith('.astro')) {
         const css = extractCssBlocks(file, content);
-        expect(css, `Dark mode syntax in ${file}`).not.toMatch(
-          /prefers-color-scheme\s*:\s*dark|light-dark\(/,
+        // ダークモードは tokens.css でトークンの値を入れ替えるだけにする（ADR 0008）
+        expect(css, `light-dark() in ${file}; switch tokens in tokens.css`).not.toMatch(
+          /light-dark\(/,
         );
         if (!file.endsWith('tokens.css')) {
+          expect(css, `Dark mode media query in ${file}; use tokens.css`).not.toMatch(
+            /prefers-color-scheme/,
+          );
           expect(css, `Hardcoded hex/rgb color in ${file}`).not.toMatch(
             /:\s*[^;\n]*(?:#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\()/,
           );
@@ -87,6 +91,12 @@ describe('Architecture Fitness Functions (Static)', () => {
     const tokens = fs.readFileSync(path.join(ROOT, 'src/styles/tokens.css'), 'utf8');
     for (const [name, value] of Object.entries(PALETTE.oklch)) {
       expect(tokens, `${name} in PALETTE differs from tokens.css`).toContain(`${name}: ${value};`);
+    }
+    const darkBlock = tokens.slice(tokens.indexOf('prefers-color-scheme: dark'));
+    for (const [name, value] of Object.entries(PALETTE.oklchDark)) {
+      expect(darkBlock, `${name} in PALETTE.oklchDark differs from tokens.css`).toContain(
+        `${name}: ${value};`,
+      );
     }
   });
 

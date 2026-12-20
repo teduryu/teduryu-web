@@ -1,6 +1,6 @@
 # ADR 0001: Light-Only Palette, System Fonts, True Zero-Runtime-JS, and 2-Tier IA
 
-- **Status**: Accepted
+- **Status**: Accepted（1 は ADR 0008 で置き換え）
 - **Date**: 2026-12-18
 
 ## Context
