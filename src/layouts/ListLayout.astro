@@ -1,0 +1,32 @@
+---
+import { HOME_PATH } from '../lib/routes';
+import BaseLayout from './BaseLayout.astro';
+
+/** 一覧ページ（/projects・/writing）の共通の骨組み：トップへの戻りリンクと見出し。 */
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} back={{ href: HOME_PATH, label: 'teduryu' }}>
+  <section>
+    <header class="page-header">
+      <h1>{title}</h1>
+    </header>
+    <slot />
+  </section>
+</BaseLayout>
+
+<style>
+  .page-header {
+    margin-bottom: 2rem;
+  }
+
+  .page-header h1 {
+    font-size: clamp(1.5rem, 3vw, 1.95rem);
+    margin-bottom: 0.6rem;
+  }
+</style>

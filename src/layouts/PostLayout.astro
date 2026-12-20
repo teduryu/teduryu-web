@@ -1,7 +1,7 @@
 ---
 import { SITE } from '../config/site';
 import { WRITING_INDEX_PATH } from '../lib/routes';
-import BaseLayout from './BaseLayout.astro';
+import DetailLayout from './DetailLayout.astro';
 
 interface Props {
   title: string;
@@ -25,57 +25,14 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout
+<DetailLayout
+  kind="post"
   title={title}
   description={description}
   ogType="article"
-  {...(ogImage ? { ogImage } : {})}
+  ogImage={ogImage}
   jsonLd={jsonLd}
   back={{ href: WRITING_INDEX_PATH, label: 'Writing' }}
 >
-  <article>
-    <header class="page-header">
-      <h1>{title}</h1>
-    </header>
-
-    <div class="prose">
-      <slot />
-    </div>
-
-    <div class="detail-end">
-      <a class="return-link" href={WRITING_INDEX_PATH}>← Writing 一覧へ戻る</a>
-    </div>
-  </article>
-</BaseLayout>
-
-<style>
-  .page-header {
-    margin-bottom: 2.25rem;
-  }
-
-  .page-header h1 {
-    font-size: clamp(1.5rem, 3vw, 1.95rem);
-  }
-
-  .detail-end {
-    margin-top: 3rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border-subtle);
-  }
-
-  .return-link {
-    display: inline-block;
-    /* 見た目の位置は変えずに、タップできる高さを約 44px に広げる */
-    padding-block: 0.6rem;
-    margin-block: -0.6rem;
-    font-size: 0.88rem;
-    color: var(--fg-secondary);
-    transition: color 140ms ease;
-  }
-
-  @media (hover: hover) {
-    .return-link:hover {
-      color: var(--accent);
-    }
-  }
-</style>
+  <slot />
+</DetailLayout>

@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
-import PostRow from '../components/ui/PostRow.astro';
-import ProjectRow from '../components/ui/ProjectRow.astro';
+import ItemList from '../components/ui/ItemList.astro';
+import ItemRow from '../components/ui/ItemRow.astro';
 import { SITE } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { filterAndSortPosts, getFeaturedProjects } from '../lib/content';
@@ -31,18 +31,11 @@ const personJsonLd = {
         <a href={PROJECTS_INDEX_PATH}>Projects <span aria-hidden="true">→</span></a>
       </h2>
     </div>
-    {featuredProjects.length > 0 ? (
-      <ul class="item-list">
-        {featuredProjects.map((project) => (
-          <ProjectRow
-            href={projectPath(project.id)}
-            title={project.data.title}
-          />
-        ))}
-      </ul>
-    ) : (
-      <p class="empty-note">公開準備中です。</p>
-    )}
+    <ItemList empty={featuredProjects.length === 0}>
+      {featuredProjects.map((project) => (
+        <ItemRow kind="project" href={projectPath(project.id)} title={project.data.title} />
+      ))}
+    </ItemList>
   </section>
 
   <section class="section" aria-labelledby="heading-writing">
@@ -51,18 +44,11 @@ const personJsonLd = {
         <a href={WRITING_INDEX_PATH}>Writing <span aria-hidden="true">→</span></a>
       </h2>
     </div>
-    {recentPosts.length > 0 ? (
-      <ul class="item-list">
-        {recentPosts.map((post) => (
-          <PostRow
-            href={postPath(post.id)}
-            title={post.data.title}
-          />
-        ))}
-      </ul>
-    ) : (
-      <p class="empty-note">公開準備中です。</p>
-    )}
+    <ItemList empty={recentPosts.length === 0}>
+      {recentPosts.map((post) => (
+        <ItemRow kind="post" href={postPath(post.id)} title={post.data.title} />
+      ))}
+    </ItemList>
   </section>
 </BaseLayout>
 
@@ -111,14 +97,4 @@ const personJsonLd = {
     }
   }
 
-  .item-list {
-    list-style: none;
-    padding: 0;
-  }
-
-  .empty-note {
-    color: var(--fg-muted);
-    font-size: 0.9rem;
-    padding-block: 0.75rem;
-  }
 </style>

@@ -1,0 +1,29 @@
+---
+/** 一覧（ItemRow を並べる）。項目がなければ「公開準備中です。」を出す。 */
+interface Props {
+  empty: boolean;
+}
+
+const { empty } = Astro.props;
+---
+
+{empty ? (
+  <p class="empty-note">公開準備中です。</p>
+) : (
+  <ul class="item-list">
+    <slot />
+  </ul>
+)}
+
+<style>
+  .item-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .empty-note {
+    color: var(--fg-muted);
+    font-size: 0.9rem;
+    padding-block: 0.75rem;
+  }
+</style>

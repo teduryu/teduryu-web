@@ -1,53 +1,23 @@
 ---
 import { getCollection } from 'astro:content';
-import PostRow from '../../components/ui/PostRow.astro';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import ItemList from '../../components/ui/ItemList.astro';
+import ItemRow from '../../components/ui/ItemRow.astro';
+import ListLayout from '../../layouts/ListLayout.astro';
 import { filterAndSortPosts } from '../../lib/content';
-import { HOME_PATH, postPath } from '../../lib/routes';
+import { postPath } from '../../lib/routes';
 
 const posts = filterAndSortPosts(await getCollection('posts'), import.meta.env.PROD);
 ---
 
-<BaseLayout title="Writing" description="記事の一覧。" back={{ href: HOME_PATH, label: 'teduryu' }}>
-  <section>
-    <header class="page-header">
-      <h1>Writing</h1>
-    </header>
-
-    {posts.length > 0 ? (
-      <ul class="item-list">
-        {posts.map((post) => (
-          <PostRow
-            href={postPath(post.id)}
-            title={post.data.title}
-            description={post.data.description}
-          />
-        ))}
-      </ul>
-    ) : (
-      <p class="empty-note">公開準備中です。</p>
-    )}
-  </section>
-</BaseLayout>
-
-<style>
-  .page-header {
-    margin-bottom: 2rem;
-  }
-
-  .page-header h1 {
-    font-size: clamp(1.5rem, 3vw, 1.95rem);
-    margin-bottom: 0.6rem;
-  }
-
-  .item-list {
-    list-style: none;
-    padding: 0;
-  }
-
-  .empty-note {
-    color: var(--fg-muted);
-    font-size: 0.9rem;
-    padding-block: 0.75rem;
-  }
-</style>
+<ListLayout title="Writing" description="記事の一覧。">
+  <ItemList empty={posts.length === 0}>
+    {posts.map((post) => (
+      <ItemRow
+        kind="post"
+        href={postPath(post.id)}
+        title={post.data.title}
+        summary={post.data.description}
+      />
+    ))}
+  </ItemList>
+</ListLayout>

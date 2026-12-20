@@ -113,14 +113,16 @@
 │   ├── assets/
 │   │   └── fonts/                # OGP 生成専用（Satori 用 BIZ UDPGothic の完全版 TTF と OFL.txt。配信はしない）
 │   ├── components/
-│   │   ├── ui/                   # ProjectRow, PostRow
+│   │   ├── ui/                   # ItemRow, ItemList（一覧）, Icon（ヘッダーのアイコン）
 │   │   └── mdx/                  # Callout, Figure, Footnote（ページ側の <Content components> で渡す。記事では import しない）
 │   ├── config/
 │   │   └── site.ts               # サイトURL・名義・連絡先・外部リンクの単一ソース
 │   ├── layouts/
 │   │   ├── BaseLayout.astro      # head, ヘッダー（戻りリンク・アイコン 2 つ）, SEO/JSON-LD, Speculation Rules（テーマJS・Webフォントなし）
-│   │   ├── PostLayout.astro      # 記事本文・末尾戻り導線
-│   │   └── ProjectLayout.astro   # ケーススタディ本文・末尾戻り導線
+│   │   ├── DetailLayout.astro    # 詳細ページ共通の見出し・本文・末尾戻り導線
+│   │   ├── ListLayout.astro      # 一覧ページ共通の戻りリンクと見出し
+│   │   ├── PostLayout.astro      # 記事（JSON-LD BlogPosting）
+│   │   └── ProjectLayout.astro   # プロジェクト（外部リンク）
 │   ├── lib/                      # 純粋関数（Vitest 対象）
 │   │   ├── code-blocks.ts        # Expressive Code の <pre> に tabindex を付けるプラグイン
 │   │   ├── content.ts            # ソート・draft 除外ロジック
