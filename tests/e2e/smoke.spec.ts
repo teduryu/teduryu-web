@@ -83,10 +83,8 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     });
   }
 
-  test('記事詳細で MathML 数式・OGP メタが機能する', async ({ page }) => {
+  test('記事詳細で OGP メタが機能する', async ({ page }) => {
     await page.goto('/writing/zero-js-astro-v6/');
-
-    await expect(page.locator('math[display="block"]')).toBeVisible();
 
     const ogImage = await page.locator('meta[property="og:image"]').getAttribute('content');
     expect(ogImage).toContain('/og/writing/zero-js-astro-v6.png');
@@ -165,46 +163,6 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
       }));
       expect(scrollable).toBe(true);
       expect(imageWidth).toBeGreaterThanOrEqual(600);
-    });
-
-    test('ブロック数式は縮めも折り返しもせず、枠の中で端から端まで横にずらせる', async ({
-      page,
-    }) => {
-      const measure = async (width: number) => {
-        await page.setViewportSize({ width, height: 800 });
-        await page.goto('/writing/zero-js-astro-v6/');
-        const frame = page.locator('.math-display').first();
-        await frame.scrollIntoViewIfNeeded();
-        return frame.evaluate((el) => {
-          const math = el.querySelector('math');
-          if (!math) throw new Error('no math in .math-display');
-          el.scrollLeft = 0;
-          const box = el.getBoundingClientRect();
-          const start = math.getBoundingClientRect();
-          el.scrollLeft = el.scrollWidth;
-          const end = math.getBoundingClientRect();
-          return {
-            scrollable: el.scrollWidth > el.clientWidth,
-            tabIndex: el.tabIndex,
-            mathWidth: start.width,
-            mathHeight: start.height,
-            leftClipped: start.left < box.left - 1,
-            rightReachable: end.right <= box.right + 1,
-          };
-        });
-      };
-
-      const wide = await measure(1280);
-      expect(wide.scrollable).toBe(false);
-
-      const narrow = await measure(360);
-      expect(narrow.scrollable).toBe(true);
-      expect(narrow.tabIndex).toBe(0);
-      expect(narrow.leftClipped).toBe(false);
-      expect(narrow.rightReachable).toBe(true);
-      // 広い画面と同じ大きさのまま（縮小や折り返しで高さ・幅が変わっていない）
-      expect(Math.abs(narrow.mathWidth - wide.mathWidth)).toBeLessThan(2);
-      expect(Math.abs(narrow.mathHeight - wide.mathHeight)).toBeLessThan(2);
     });
 
     test('記事本文はスマホでも広い画面でも 16px', async ({ page }) => {

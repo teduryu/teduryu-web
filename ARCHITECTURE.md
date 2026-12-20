@@ -300,7 +300,7 @@ Phase 1〜3 は完全静的サイト（`output: 'static'`）として `@astrojs/
 | `pnpm test:style`     | `playwright test -c playwright.style.config.ts`（全ページの計算後スタイルを基準と比較）        | GitHub Actions CI（ラベル `no-visual-change` の PR だけ）                            |
 
 - **GitHub Actions（無料枠完結の決定論的パイプライン）**：
-  - `ci.yml`：全 PR で `pnpm verify`（CI Secret `DENYLIST_PATTERNS` による機密ワード検査を含む）→ 保護ファイル変更アラート → `pnpm test:e2e`（2 階層遷移・ヘッダーのアイコン 2 つとフッターなし・MathML 数式と OGP メタ・404・図とブロック数式の横スクロール・本文 16px・横スクロール溢れ検知（スマホ幅では 320〜430px の 4 幅）・スマホ幅のタップ領域（高さ 40px 以上）・`@axe-core/playwright` WCAG 違反 0 をデスクトップ幅とスマホ幅の両方で、再試行で通った失敗も失敗として扱う、壊れやすいピクセル完全一致スナップショットは持たない）を実行。
+  - `ci.yml`：全 PR で `pnpm verify`（CI Secret `DENYLIST_PATTERNS` による機密ワード検査を含む）→ 保護ファイル変更アラート → `pnpm test:e2e`（2 階層遷移・ヘッダーのアイコン 2 つとフッターなし・OGP メタ・404・図の横スクロール・本文 16px・横スクロール溢れ検知（スマホ幅では 320〜430px の 4 幅）・スマホ幅のタップ領域（高さ 40px 以上）・`@axe-core/playwright` WCAG 違反 0 をデスクトップ幅とスマホ幅の両方で、再試行で通った失敗も失敗として扱う、壊れやすいピクセル完全一致スナップショットは持たない）を実行。
   - ラベル `no-visual-change` の PR では、続けて基準ブランチを作り直し、`dist/` の差分（報告のみ）と全ページの計算後スタイルの一致（不一致なら失敗）を確かめる（`docs/playbooks/refactor.md`）。
   - `deploy.yml`：単独では動かず、`ci.yml` の検査ジョブが**すべて成功した後にだけ** `ci.yml` から呼ばれる（`workflow_call`）。検査に通った `dist/` をそのまま受け取り、作り直さない。PR 時は `dist/_headers` に `X-Robots-Tag: noindex` を追記した上で `wrangler versions upload` でプレビュー URL を発行・PR コメント投稿、`main` マージ時に `wrangler deploy` で本番自動デプロイ。
 
