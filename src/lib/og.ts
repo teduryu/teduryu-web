@@ -124,6 +124,8 @@ export function buildOgElement({ title, section, subtitle }: OgOptions): OgEleme
     {
       width: `${OG_WIDTH}px`,
       height: `${OG_HEIGHT}px`,
+      // 余白を 1200×630 の内側に取る。外側に足されると、タイトルが右へ、下段が下へはみ出して切れる。
+      boxSizing: 'border-box',
       display: 'flex',
       flexDirection: 'column',
       justifyContent: 'space-between',
@@ -136,13 +138,18 @@ export function buildOgElement({ title, section, subtitle }: OgOptions): OgEleme
   );
 }
 
-export async function renderOgPng(options: OgOptions): Promise<Uint8Array> {
+/** 描いた画像（RGBA の画素つき）。テストで余白や下段の有無を確かめるのにも使う。 */
+export async function renderOgImage(options: OgOptions) {
   const svg = await satori(buildOgElement(options), {
     width: OG_WIDTH,
     height: OG_HEIGHT,
     fonts: loadFonts(),
   });
-  return new Resvg(svg, { fitTo: { mode: 'width', value: OG_WIDTH } }).render().asPng();
+  return new Resvg(svg, { fitTo: { mode: 'width', value: OG_WIDTH } }).render();
+}
+
+export async function renderOgPng(options: OgOptions): Promise<Uint8Array> {
+  return (await renderOgImage(options)).asPng();
 }
 
 /** OG 画像ルートの応答。 */
