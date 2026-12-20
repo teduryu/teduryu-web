@@ -143,4 +143,11 @@ describe('Architecture Fitness Functions (Static)', () => {
       }
     }
   });
+
+  it('段落に text-wrap: pretty を使わない（Safari でまだ入る行も手前で折るため）', () => {
+    for (const file of walkFiles(path.join(ROOT, 'src'), ['.css', '.astro'])) {
+      const css = extractCssBlocks(file, fs.readFileSync(file, 'utf8'));
+      expect(css, `text-wrap: pretty in ${file}`).not.toMatch(/text-wrap\s*:\s*pretty/);
+    }
+  });
 });
