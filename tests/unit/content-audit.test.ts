@@ -54,9 +54,7 @@ describe('Content Quality & Safety Audit', () => {
   it('記事の図（SVG）はダークモード用の色も持つ（ADR 0008）', () => {
     for (const file of walkFiles(CONTENT_DIR, ['.svg'])) {
       const svg = fs.readFileSync(file, 'utf8');
-      expect(svg, `No dark colors in ${file}`).toMatch(
-        /@media\s*\(prefers-color-scheme:\s*dark\)/,
-      );
+      expect(svg, `No dark colors in ${file}`).toMatch(/@media\s*\(prefers-color-scheme:\s*dark\)/);
     }
   });
 

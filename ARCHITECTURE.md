@@ -65,7 +65,7 @@
 | :--------------- | :------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
 | フレームワーク   | **Astro v6**（Vite 7、`output: 'static'`）                                             | Zero-JS デフォルト、Content Layer API、Built-in CSP、将来の Live Content Collections 拡張性                    |
 | ランタイム / PM  | **Node.js 24 LTS** + **pnpm**（`packageManager` 固定）                                 | Astro v6 の必須要件（Node 22.12+）。クラウド VM ごとの環境ブレを `.node-version` と `--frozen-lockfile` で排除 |
-| スタイリング     | **Modern Vanilla CSS** + **Astro Scoped CSS** + **システムフォント**                   | 外部フレームワーク・Web フォント非依存。`@layer`・OS に合わせて切り替える OKLCH・Popover API・`:has()` を標準仕様で活用     |
+| スタイリング     | **Modern Vanilla CSS** + **Astro Scoped CSS** + **システムフォント**                   | 外部フレームワーク・Web フォント非依存。`@layer`・明暗連動の OKLCH・Popover API・`:has()` を標準仕様で活用     |
 | 遷移・先読み     | **Cross-Document View Transitions** + **Speculation Rules**                            | JS ルーター（`<ClientRouter />`）を排除し、純粋な MPA のまま高速・滑らかな遷移を実現                           |
 | コンテンツ表現   | **MDX** / **Expressive Code (Shiki)** / **KaTeX** / **静的SVG** / **BudouX**           | 完全ビルド時静的レンダリング。Chromium 依存を避けて静的 SVG を採用し、OGP の日本語改行品質を BudouX で担保     |
 | インフラ         | **Cloudflare Workers + Static Assets**（`wrangler.jsonc`）                             | 初期は完全静的アセット配信のみ（アダプタ不要・無料・最速）。PR ごとにプレビュー URL を発行（`noindex` 付与）   |
