@@ -3,8 +3,8 @@ description: pnpm と Node（.node-version の版）を用意し、依存を loc
 runs:
   using: composite
   steps:
-    - uses: pnpm/action-setup@v4
-    - uses: actions/setup-node@v4
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
       with:
         node-version-file: .node-version
         cache: pnpm
