@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="過去問共有サイトの抽象UIイメージ">
+  <defs>
+    <clipPath id="window-clip">
+      <rect x="97" y="65" width="1086" height="590" rx="13" />
+    </clipPath>
+  </defs>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      [fill="#f5f6f8"] { fill: #25282e; }
+      [fill="#ffffff"] { fill: #2d3037; }
+      [fill="#eef0f4"] { fill: #353942; }
+      [fill="#e8eef8"] { fill: #2a374d; }
+      [fill="#dcdfe5"] { fill: #454a54; }
+      [fill="#c5cad4"] { fill: #5a606d; }
+      [fill="#9ea4b0"] { fill: #7c828e; }
+      [fill="#6b707c"] { fill: #9da2ad; }
+      [fill="#525763"] { fill: #b8bcc6; }
+      [fill="#22242a"] { fill: #e8eaee; }
+      [fill="#2c5aa0"] { fill: #8fb4f0; }
+      [stroke="#dcdfe5"] { stroke: #454a54; }
+      [stroke="#9ea4b0"] { stroke: #7c828e; }
+      [stroke="#2c5aa0"] { stroke: #8fb4f0; }
+    }
+  </style>
+
+  <!-- Canvas -->
+  <rect width="1280" height="720" fill="#f5f6f8" />
+
+  <!-- App Window Frame -->
+  <rect x="96" y="64" width="1088" height="592" rx="14" fill="#ffffff" stroke="#dcdfe5" stroke-width="2" />
+
+  <!-- Clipped Window Interior -->
+  <g clip-path="url(#window-clip)">
+    <!-- Right Pane: PDF Viewer Workspace -->
+    <rect x="384" y="120" width="800" height="536" fill="#eef0f4" />
+
+    <!-- Dividers -->
+    <path d="M96 120 H1184" stroke="#dcdfe5" stroke-width="1.5" />
+    <path d="M384 120 V656" stroke="#dcdfe5" stroke-width="1.5" />
+  </g>
+
+  <!-- Top Bar Controls -->
+  <circle cx="132" cy="92" r="6" fill="#dcdfe5" />
+  <circle cx="154" cy="92" r="6" fill="#dcdfe5" />
+  <circle cx="176" cy="92" r="6" fill="#dcdfe5" />
+
+  <!-- Search bar in top bar -->
+  <rect x="232" y="78" width="320" height="28" rx="6" fill="#f5f6f8" stroke="#dcdfe5" stroke-width="1.2" />
+  <circle cx="250" cy="92" r="5" fill="none" stroke="#9ea4b0" stroke-width="1.6" />
+  <path d="M254 96 L258 100" stroke="#9ea4b0" stroke-width="1.6" stroke-linecap="round" />
+  <rect x="268" y="88" width="116" height="8" rx="4" fill="#c5cad4" />
+
+  <!-- Auth / Lock pill (right side of top bar) -->
+  <rect x="1036" y="78" width="120" height="28" rx="14" fill="#e8eef8" />
+  <rect x="1054" y="90" width="12" height="9" rx="2" fill="#2c5aa0" />
+  <path d="M1057 90 V87 A3 3 0 0 1 1063 87 V90" fill="none" stroke="#2c5aa0" stroke-width="1.8" />
+  <rect x="1074" y="88" width="64" height="8" rx="4" fill="#2c5aa0" />
+
+  <!-- Left Sidebar: Subject / Year Archive List -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif">
+    <!-- Active Item -->
+    <rect x="120" y="148" width="240" height="84" rx="10" fill="#e8eef8" stroke="#2c5aa0" stroke-width="1.5" />
+    <rect x="140" y="168" width="132" height="12" rx="6" fill="#2c5aa0" />
+    <rect x="140" y="192" width="184" height="8" rx="4" fill="#6b707c" />
+    <rect x="140" y="208" width="52" height="14" rx="4" fill="#ffffff" />
+    <text x="166" y="219" text-anchor="middle" font-size="10" font-weight="600" fill="#2c5aa0">2025</text>
+    <rect x="200" y="208" width="44" height="14" rx="4" fill="#ffffff" />
+    <text x="222" y="219" text-anchor="middle" font-size="10" font-weight="600" fill="#525763">PDF</text>
+
+    <!-- Secondary Items -->
+    <rect x="120" y="248" width="240" height="76" rx="10" fill="#f5f6f8" />
+    <rect x="140" y="268" width="148" height="11" rx="5.5" fill="#525763" />
+    <rect x="140" y="290" width="164" height="8" rx="4" fill="#c5cad4" />
+    <text x="140" y="313" font-size="10" fill="#6b707c">2024</text>
+
+    <rect x="120" y="340" width="240" height="76" rx="10" fill="#f5f6f8" />
+    <rect x="140" y="360" width="118" height="11" rx="5.5" fill="#525763" />
+    <rect x="140" y="382" width="176" height="8" rx="4" fill="#c5cad4" />
+    <text x="140" y="405" font-size="10" fill="#6b707c">2023</text>
+
+    <rect x="120" y="432" width="240" height="76" rx="10" fill="#f5f6f8" />
+    <rect x="140" y="452" width="160" height="11" rx="5.5" fill="#525763" />
+    <rect x="140" y="474" width="144" height="8" rx="4" fill="#c5cad4" />
+    <text x="140" y="497" font-size="10" fill="#6b707c">2022</text>
+
+    <rect x="120" y="524" width="240" height="76" rx="10" fill="#f5f6f8" />
+    <rect x="140" y="544" width="132" height="11" rx="5.5" fill="#525763" />
+    <rect x="140" y="566" width="168" height="8" rx="4" fill="#c5cad4" />
+    <text x="140" y="589" font-size="10" fill="#6b707c">2021</text>
+  </g>
+
+  <!-- Document Sheet (Abstract Exam Paper) -->
+  <rect x="468" y="152" width="632" height="472" rx="8" fill="#ffffff" stroke="#dcdfe5" stroke-width="1.5" />
+
+  <!-- Document Header -->
+  <rect x="516" y="192" width="224" height="16" rx="4" fill="#22242a" />
+  <rect x="976" y="194" width="76" height="12" rx="4" fill="#c5cad4" />
+  <path d="M516 228 H1052" stroke="#dcdfe5" stroke-width="1.5" />
+
+  <!-- Problem 1 -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif">
+    <rect x="516" y="252" width="26" height="26" rx="6" fill="#e8eef8" />
+    <text x="529" y="270" text-anchor="middle" font-size="13" font-weight="600" fill="#2c5aa0">1</text>
+    <rect x="556" y="256" width="432" height="10" rx="5" fill="#525763" />
+    <rect x="556" y="278" width="368" height="9" rx="4.5" fill="#c5cad4" />
+    <rect x="556" y="298" width="296" height="9" rx="4.5" fill="#c5cad4" />
+
+    <!-- Abstract Formula / Diagram Box -->
+    <rect x="556" y="324" width="496" height="68" rx="8" fill="#f5f6f8" stroke="#dcdfe5" stroke-width="1.2" />
+    <rect x="584" y="348" width="160" height="10" rx="5" fill="#6b707c" />
+    <rect x="764" y="348" width="84" height="10" rx="5" fill="#2c5aa0" />
+    <rect x="584" y="368" width="216" height="8" rx="4" fill="#c5cad4" />
+
+    <!-- Problem 2 -->
+    <rect x="516" y="420" width="26" height="26" rx="6" fill="#e8eef8" />
+    <text x="529" y="438" text-anchor="middle" font-size="13" font-weight="600" fill="#2c5aa0">2</text>
+    <rect x="556" y="424" width="464" height="10" rx="5" fill="#525763" />
+    <rect x="556" y="446" width="412" height="9" rx="4.5" fill="#c5cad4" />
+    <rect x="556" y="466" width="340" height="9" rx="4.5" fill="#c5cad4" />
+
+    <!-- Problem 3 -->
+    <rect x="516" y="508" width="26" height="26" rx="6" fill="#e8eef8" />
+    <text x="529" y="526" text-anchor="middle" font-size="13" font-weight="600" fill="#2c5aa0">3</text>
+    <rect x="556" y="512" width="396" height="10" rx="5" fill="#525763" />
+    <rect x="556" y="534" width="440" height="9" rx="4.5" fill="#c5cad4" />
+  </g>
+
+  <!-- Floating Zoom Pill (Bottom Right of PDF Viewport) -->
+  <rect x="944" y="576" width="128" height="32" rx="16" fill="#ffffff" stroke="#dcdfe5" stroke-width="1.5" />
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="12" font-weight="600" fill="#525763">
+    <text x="966" y="596" text-anchor="middle">−</text>
+    <text x="1008" y="596" text-anchor="middle">100%</text>
+    <text x="1050" y="596" text-anchor="middle">+</text>
+  </g>
+</svg>

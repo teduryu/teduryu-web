@@ -151,6 +151,50 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     expect(lightness(bg)).toBeLessThan(lightness(fg));
   });
 
+  test('Projects の一覧サムネイルが読み込まれ、ダークモードで dark 用画像に切り替わる（ADR 0009）', async ({
+    page,
+  }) => {
+    for (const route of ['/', '/projects/']) {
+      await page.emulateMedia({ colorScheme: 'light' });
+      await page.goto(route);
+
+      const thumbs = page.locator('.row-thumb img');
+      const count = await thumbs.count();
+      expect(count, route).toBe(3);
+
+      for (let i = 0; i < count; i += 1) {
+        const img = thumbs.nth(i);
+        await img.scrollIntoViewIfNeeded();
+        await expect(img, `${route}#${i}`).toHaveAttribute('alt', '');
+        await expect(img, `${route}#${i}`).toHaveAttribute('loading', i === 0 ? 'eager' : 'lazy');
+        if (i === 0) {
+          await expect(img, `${route}#0`).toHaveAttribute('fetchpriority', 'high');
+        }
+        const loaded = await img.evaluate(
+          (el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0,
+        );
+        expect(loaded, `${route}#${i}`).toBe(true);
+      }
+
+      const darkTarget = page.locator('a[href="/projects/teduryu-web/"] .row-thumb img');
+      await darkTarget.scrollIntoViewIfNeeded();
+      const lightSrc = await darkTarget.evaluate((el) =>
+        el instanceof HTMLImageElement ? el.currentSrc : '',
+      );
+
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await page.goto(route);
+      await darkTarget.scrollIntoViewIfNeeded();
+      const darkSrc = await darkTarget.evaluate((el) =>
+        el instanceof HTMLImageElement ? el.currentSrc : '',
+      );
+
+      expect(lightSrc, route).not.toBe('');
+      expect(darkSrc, route).not.toBe('');
+      expect(darkSrc, route).not.toBe(lightSrc);
+    }
+  });
+
   test.describe('スマホ幅', () => {
     test.skip(({ isMobile }) => !isMobile, 'スマホ幅のプロジェクトだけで確かめる');
 
