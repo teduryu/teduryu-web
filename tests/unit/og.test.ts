@@ -65,7 +65,8 @@ describe('OG 画像の配置', () => {
     const rendered = await renderOgImage({
       title: 'Astro v6 と標準 HTML/CSS だけで個人サイトを組む',
       section: 'Writing',
-      subtitle: 'クライアント JS 1 KB 以内・Web フォント 0 通信・純粋 Strict CSP を両立させる設計判断と検証基盤の記録',
+      subtitle:
+        'クライアント JS 1 KB 以内・Web フォント 0 通信・純粋 Strict CSP を両立させる設計判断と検証基盤の記録',
     });
     const image = { pixels: rendered.pixels, width: rendered.width };
     expect(rendered.width).toBe(1200);
