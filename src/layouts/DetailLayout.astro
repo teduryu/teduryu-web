@@ -1,0 +1,82 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+/**
+ * 詳細ページ（記事・プロジェクト）の共通の骨組み：見出し、本文（.prose）、末尾の戻りリンク。
+ * 見出しの下に置くもの（プロジェクトの外部リンクなど）は slot="meta" で渡す。
+ */
+interface Props {
+  title: string;
+  description: string;
+  /** 戻り先の一覧。ヘッダーの戻りリンクと末尾の戻りリンクの両方に使う。 */
+  back: { href: string; label: string };
+  ogType?: 'website' | 'article';
+  ogImage?: string | undefined;
+  jsonLd?: Record<string, unknown>;
+}
+
+const { title, description, back, ogType, ogImage, jsonLd } = Astro.props;
+// 条件つきで渡された slot は、中身が空でも「ある」と数えられることがあるので、描いた結果で判断する。
+const meta = Astro.slots.has('meta') ? (await Astro.slots.render('meta')).trim() : '';
+const hasMeta = meta !== '';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  back={back}
+  {...(ogType ? { ogType } : {})}
+  {...(ogImage ? { ogImage } : {})}
+  {...(jsonLd ? { jsonLd } : {})}
+>
+  <article>
+    <header class="page-header">
+      <h1 class:list={{ 'has-meta': hasMeta }}>{title}</h1>
+      {hasMeta && <Fragment set:html={meta} />}
+    </header>
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    <div class="detail-end">
+      <a class="return-link" href={back.href}>← {back.label} 一覧へ戻る</a>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .page-header {
+    margin-bottom: 2.25rem;
+  }
+
+  .page-header h1 {
+    font-size: clamp(1.5rem, 3vw, 1.95rem);
+  }
+
+  .page-header h1.has-meta {
+    margin-bottom: 0.65rem;
+  }
+
+  .detail-end {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .return-link {
+    display: inline-block;
+    /* 見た目の位置は変えずに、タップできる高さを約 44px に広げる */
+    padding-block: 0.6rem;
+    margin-block: -0.6rem;
+    font-size: 0.88rem;
+    color: var(--fg-secondary);
+    transition: color 140ms ease;
+  }
+
+  @media (hover: hover) {
+    .return-link:hover {
+      color: var(--accent);
+    }
+  }
+</style>

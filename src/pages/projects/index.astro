@@ -1,53 +1,23 @@
 ---
 import { getCollection } from 'astro:content';
-import ProjectRow from '../../components/ui/ProjectRow.astro';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import ItemList from '../../components/ui/ItemList.astro';
+import ItemRow from '../../components/ui/ItemRow.astro';
+import ListLayout from '../../layouts/ListLayout.astro';
 import { sortProjects } from '../../lib/content';
-import { HOME_PATH, projectPath } from '../../lib/routes';
+import { projectPath } from '../../lib/routes';
 
 const projects = sortProjects(await getCollection('projects'));
 ---
 
-<BaseLayout title="Projects" description="プロジェクトの一覧。" back={{ href: HOME_PATH, label: 'teduryu' }}>
-  <section>
-    <header class="page-header">
-      <h1>Projects</h1>
-    </header>
-
-    {projects.length > 0 ? (
-      <ul class="item-list">
-        {projects.map((project) => (
-          <ProjectRow
-            href={projectPath(project.id)}
-            title={project.data.title}
-            summary={project.data.summary}
-          />
-        ))}
-      </ul>
-    ) : (
-      <p class="empty-note">公開準備中です。</p>
-    )}
-  </section>
-</BaseLayout>
-
-<style>
-  .page-header {
-    margin-bottom: 2rem;
-  }
-
-  .page-header h1 {
-    font-size: clamp(1.5rem, 3vw, 1.95rem);
-    margin-bottom: 0.6rem;
-  }
-
-  .item-list {
-    list-style: none;
-    padding: 0;
-  }
-
-  .empty-note {
-    color: var(--fg-muted);
-    font-size: 0.9rem;
-    padding-block: 0.75rem;
-  }
-</style>
+<ListLayout title="Projects" description="プロジェクトの一覧。">
+  <ItemList empty={projects.length === 0}>
+    {projects.map((project) => (
+      <ItemRow
+        kind="project"
+        href={projectPath(project.id)}
+        title={project.data.title}
+        summary={project.data.summary}
+      />
+    ))}
+  </ItemList>
+</ListLayout>

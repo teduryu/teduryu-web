@@ -1,17 +1,22 @@
 ---
+/**
+ * 一覧の 1 行（トップ・/projects・/writing で共通）。項目ごとに薄い面で区切る（ADR 0005）。
+ * kind でタイトルの文字だけを変える（記事は 1rem・550、プロジェクトは 1.02rem・600）。
+ */
 interface Props {
   href: string;
   title: string;
-  summary?: string;
+  summary?: string | undefined;
+  kind: 'post' | 'project';
 }
 
-const { href, title, summary } = Astro.props;
+const { href, title, summary, kind } = Astro.props;
 ---
 
 <li class="item-row">
   <a class="row-trigger" href={href}>
     <span class="row-content">
-      <span class="project-name">{title}</span>
+      <span class:list={['row-title', `row-title-${kind}`]}>{title}</span>
       {summary && <span class="row-summary">{summary}</span>}
     </span>
     <span class="row-arrow" aria-hidden="true">→</span>
@@ -19,7 +24,6 @@ const { href, title, summary } = Astro.props;
 </li>
 
 <style>
-  /* 項目ごとに薄い面で区切る（ADR 0005） */
   .item-row + .item-row {
     margin-top: 0.625rem;
   }
@@ -41,12 +45,21 @@ const { href, title, summary } = Astro.props;
     gap: 0.25rem;
   }
 
-  .project-name {
+  .row-title {
+    color: var(--fg-primary);
+    transition: color 140ms ease;
+  }
+
+  .row-title-post {
+    font-size: 1rem;
+    font-weight: 550;
+    line-height: 1.5;
+  }
+
+  .row-title-project {
     font-size: 1.02rem;
     font-weight: 600;
     letter-spacing: -0.015em;
-    color: var(--fg-primary);
-    transition: color 140ms ease;
   }
 
   .row-summary {
@@ -62,19 +75,18 @@ const { href, title, summary } = Astro.props;
     transition: transform 140ms ease, color 140ms ease;
   }
 
-
   /* タッチ端末ではタップ後にホバーの色が残るので、ホバーできる端末だけに付ける */
   @media (hover: hover) {
     .row-trigger:hover {
       background-color: var(--border-subtle);
     }
 
-    .row-trigger:hover .project-name {
+    .row-trigger:hover .row-title,
+    .row-trigger:hover .row-arrow {
       color: var(--accent);
     }
 
     .row-trigger:hover .row-arrow {
-      color: var(--accent);
       transform: translateX(3px);
     }
   }
