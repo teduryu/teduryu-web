@@ -28,6 +28,11 @@ const isDiagram = /\.svg(?:$|\?)/i.test(resolvedSrc);
 <style>
   .mdx-figure {
     margin-block: 1.75em;
+    /*
+     * 図は本文（62ch）より広い列の幅いっぱいに置く。本文の幅のままだと、PC でも図の最小幅（40rem）が
+     * 枠に入りきらず、横スクロールになっていた。スマホでは列の幅と本文の幅が同じなので変わらない。
+     */
+    width: 100cqi;
   }
 
   .figure-frame {

@@ -139,6 +139,8 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
 
   .site-main {
     flex: 1;
+    /* 記事の図が本文の幅（62ch）ではなく、この列の幅（cqi）を基準に広がれるようにする */
+    container-type: inline-size;
     padding-block: clamp(1.25rem, 3.5vw, 2.25rem) clamp(4.5rem, 8vw, 6.5rem);
   }
 </style>
