@@ -2,6 +2,16 @@
   navigation: auto;
 }
 
+/*
+ * 既定のクロスフェードは 0.25 秒で、新しいページが描けてからさらにその分待たされる。
+ * iPhone の Safari は先読み（Speculation Rules）が効かないので、この待ちが目立つ。
+ * 切り替えの演出は残しつつ 0.1 秒に縮め、テンポよく遷移させる。
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 100ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),

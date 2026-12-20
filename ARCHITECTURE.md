@@ -31,7 +31,7 @@
 ### 1.3 4つの技術的理想（Core Principles）
 
 1. **True Zero-Runtime-JS & Zero Web-Font Overhead**
-   通常閲覧時のクライアント JS は **完全 0 KB**（コードブロックのコピー処理のみ例外）、本文フォントは **OS 標準システムフォント** を採用して外部フォント通信もゼロに抑える。インタラクションはすべて HTML / CSS 標準（View Transitions、Popover API、`<details>`、CSS `:has()`）で完結させる。
+   通常閲覧時のクライアント JS は **完全 0 KB**（例外はコードブロックのコピー処理と、Safari 向けの 1 KB の先読み。ADR 0007）、本文フォントは **OS 標準システムフォント** を採用して外部フォント通信もゼロに抑える。インタラクションはすべて HTML / CSS 標準（View Transitions、Popover API、`<details>`、CSS `:has()`）で完結させる。
 2. **Zero-Abstraction CSS**
    Tailwind CSS 等の外部 CSS フレームワークに依存せず、Cascade Layers・Nesting・OKLCH といった Web 標準 CSS と Astro の Scoped CSS のみで長寿命なスタイル基盤を構築する。
 3. **Build-Time Heavy, Edge-Time Light**
@@ -277,12 +277,12 @@ export const collections = { posts, projects };
 
 対象ブラウザは **最新 2 世代の Chrome / Safari / Firefox** とする。実験的 Web 標準はすべてプログレッシブ・エンハンスメントとして設計し、非対応ブラウザでも機能・可読性を一切損なわない。
 
-| 機能                               | 対応ブラウザでの挙動                     | 非対応ブラウザでの劣化（Fallback）                     |
-| :--------------------------------- | :--------------------------------------- | :----------------------------------------------------- |
-| Cross-Document View Transitions    | 滑らかなクロスフェード遷移               | 標準の即時 MPA 遷移                                    |
-| Speculation Rules API              | ホバー／表示領域内リンクの事前読込       | クリック時の通常遷移                                   |
-| Popover API（脚注）                | ボタンで脚注を画面中央に開く             | 記事末尾の脚注一覧を読む（印刷・リーダー表示でも同じ） |
-| `interpolate-size: allow-keywords` | `<details>` の滑らかな高さアニメーション | 標準の即時開閉                                         |
+| 機能                               | 対応ブラウザでの挙動                     | 非対応ブラウザでの劣化（Fallback）                                 |
+| :--------------------------------- | :--------------------------------------- | :----------------------------------------------------------------- |
+| Cross-Document View Transitions    | 0.1 秒の短いクロスフェード遷移           | 標準の即時 MPA 遷移                                                |
+| Speculation Rules API              | ホバー／表示領域内リンクの事前読込       | Safari などは `prefetch.ts` が表示中のリンク先を fetch（ADR 0007） |
+| Popover API（脚注）                | ボタンで脚注を画面中央に開く             | 記事末尾の脚注一覧を読む（印刷・リーダー表示でも同じ）             |
+| `interpolate-size: allow-keywords` | `<details>` の滑らかな高さアニメーション | 標準の即時開閉                                                     |
 
 ### 6.4 タイポグラフィと SEO 基本要素
 
