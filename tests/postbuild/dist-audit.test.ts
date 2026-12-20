@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { walkFiles } from '../helpers/files';
 
 const DIST_DIR = path.join(process.cwd(), 'dist');
 // Safari 向け先読み（src/scripts/prefetch.ts、ADR 0007）は全ページに載る。
@@ -18,16 +19,6 @@ function sha256Base64(text: string): string {
   return createHash('sha256').update(text, 'utf8').digest('base64');
 }
 
-function walk(dir: string, exts: string[]): string[] {
-  const results: string[] = [];
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) results.push(...walk(full, exts));
-    else if (exts.some((ext) => entry.name.endsWith(ext))) results.push(full);
-  }
-  return results;
-}
-
 describe('Post-Build dist/ Audit', () => {
   it('必須成果物（index.html, 404.html, rss.xml, llms.txt, og-default.png）が生成されている', () => {
     expect(fs.existsSync(DIST_DIR), 'dist/ directory missing').toBe(true);
@@ -37,12 +28,12 @@ describe('Post-Build dist/ Audit', () => {
         `Missing build output: ${required}`,
       ).toBe(true);
     }
-    const ogPngs = walk(path.join(DIST_DIR, 'og'), ['.png']);
+    const ogPngs = walkFiles(path.join(DIST_DIR, 'og'), ['.png']);
     expect(ogPngs.length, 'Expected generated OGP PNGs under dist/og/').toBeGreaterThan(0);
   });
 
   it('通常ページは先読み 1 KB のみ、コードブロック含むページも極小コピー処理のみ', () => {
-    const htmlFiles = walk(DIST_DIR, ['.html']);
+    const htmlFiles = walkFiles(DIST_DIR, ['.html']);
     expect(htmlFiles.length).toBeGreaterThan(0);
 
     for (const file of htmlFiles) {
@@ -75,7 +66,7 @@ describe('Post-Build dist/ Audit', () => {
   });
 
   it('コードブロックの <pre> はキーボードでフォーカスできる（tabindex="0"）', () => {
-    for (const file of walk(DIST_DIR, ['.html'])) {
+    for (const file of walkFiles(DIST_DIR, ['.html'])) {
       const html = fs.readFileSync(file, 'utf8');
       for (const [tag] of html.matchAll(/<pre\b[^>]*>/gi)) {
         expect(tag, `<pre> without tabindex="0" in ${file}`).toMatch(/\btabindex=["']?0["']?/i);
@@ -84,7 +75,7 @@ describe('Post-Build dist/ Audit', () => {
   });
 
   it('サイト内リンクは末尾スラッシュ付き（ファイルへのリンクを除く）', () => {
-    for (const file of walk(DIST_DIR, ['.html'])) {
+    for (const file of walkFiles(DIST_DIR, ['.html'])) {
       const html = fs.readFileSync(file, 'utf8');
       for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="(\/[^"#?]*)/gi)) {
         if (!href) continue;
@@ -96,7 +87,7 @@ describe('Post-Build dist/ Audit', () => {
   });
 
   it('インラインの speculationrules が meta CSP のハッシュで許可されている', () => {
-    for (const file of walk(DIST_DIR, ['.html'])) {
+    for (const file of walkFiles(DIST_DIR, ['.html'])) {
       const html = fs.readFileSync(file, 'utf8');
       const csp = decodeEntities(html.match(CSP_META)?.[1] ?? '');
       for (const [, body] of html.matchAll(SPECULATION_RULES)) {
@@ -107,7 +98,7 @@ describe('Post-Build dist/ Audit', () => {
   });
 
   it('ブロック数式は、キーボードでフォーカスできる横スクロール枠（div.math-display）の中にある', () => {
-    for (const file of walk(DIST_DIR, ['.html'])) {
+    for (const file of walkFiles(DIST_DIR, ['.html'])) {
       const html = fs.readFileSync(file, 'utf8');
       const blockMathCount = [...html.matchAll(/<math\b[^>]*display="block"/gi)].length;
       const frames = [

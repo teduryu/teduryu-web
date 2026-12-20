@@ -25,6 +25,9 @@
     "test:postbuild": "vitest run tests/postbuild",
     "verify": "pnpm lint && pnpm typecheck && pnpm test:unit && pnpm build && pnpm test:postbuild",
     "test:e2e": "playwright test",
+    "test:style": "playwright test -c playwright.style.config.ts",
+    "dist:baseline": "bash scripts/build-baseline.sh",
+    "dist:compare": "node scripts/compare-dist.ts .baseline/dist dist",
     "preview": "wrangler dev"
   },
   "dependencies": {

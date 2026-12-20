@@ -42,7 +42,7 @@ describe('rehypeEndnotes', () => {
     expect(section?.tagName).toBe('section');
     const list = section?.children?.[1];
     expect(list?.tagName).toBe('ol');
-    expect(list?.children?.[0]?.properties?.['id']).toBe('fn-note-1');
+    expect(list?.children?.[0]?.properties).toMatchObject({ id: 'fn-note-1' });
     expect(JSON.stringify(list)).toContain('#fnref-1');
     expect(JSON.stringify(list)).toContain('補足');
   });
