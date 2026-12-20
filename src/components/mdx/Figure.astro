@@ -12,8 +12,10 @@ interface Props {
 const { src, narrow, alt, caption } = Astro.props;
 const urlOf = (image: string | ImageMetadata) => (typeof image === 'string' ? image : image.src);
 const resolvedSrc = urlOf(src);
-const width = typeof src === 'string' ? undefined : src.width;
-const height = typeof src === 'string' ? undefined : src.height;
+const sizeOf = (image: string | ImageMetadata | undefined) =>
+  image === undefined || typeof image === 'string'
+    ? {}
+    : { width: image.width, height: image.height };
 // 図解（SVG）は自分の面と角丸を持つので、外側の灰色の枠は付けない（枠を一重にする）。
 const isDiagram = /\.svg(?:$|\?)/i.test(resolvedSrc);
 // 列が最大の幅（39rem）に届かない画面では、縦長の図に切り替える
@@ -23,8 +25,8 @@ const NARROW_MEDIA = '(max-width: 43.99rem)';
 <figure class="mdx-figure">
   <div class:list={['figure-frame', { 'is-diagram': isDiagram }]}>
     <picture>
-      {narrow && <source media={NARROW_MEDIA} srcset={urlOf(narrow)} />}
-      <img src={resolvedSrc} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+      {narrow && <source media={NARROW_MEDIA} srcset={urlOf(narrow)} {...sizeOf(narrow)} />}
+      <img src={resolvedSrc} alt={alt} {...sizeOf(src)} loading="lazy" decoding="async" />
     </picture>
   </div>
   {caption && <figcaption class="figure-caption">{caption}</figcaption>}
@@ -58,8 +60,13 @@ const NARROW_MEDIA = '(max-width: 43.99rem)';
     padding: 0;
   }
 
+  .figure-frame.is-diagram picture,
   .figure-frame.is-diagram img {
     width: 100%;
+  }
+
+  .figure-frame.is-diagram picture {
+    display: block;
   }
 
   .figure-caption {
