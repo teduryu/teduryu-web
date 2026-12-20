@@ -32,8 +32,15 @@ const personJsonLd = {
       </h2>
     </div>
     <ItemList empty={featuredProjects.length === 0}>
-      {featuredProjects.map((project) => (
-        <ItemRow kind="project" href={projectPath(project.id)} title={project.data.title} />
+      {featuredProjects.map((project, index) => (
+        <ItemRow
+          kind="project"
+          href={projectPath(project.id)}
+          title={project.data.title}
+          thumbnail={project.data.thumbnail}
+          thumbnailDark={project.data.thumbnailDark}
+          eager={index === 0}
+        />
       ))}
     </ItemList>
   </section>

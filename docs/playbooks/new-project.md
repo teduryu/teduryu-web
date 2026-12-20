@@ -4,5 +4,7 @@
 2. `git checkout -b project/<slug>` で作業ブランチを作成する。
 3. `visibility`（`public` / `private`）を確定する。
 4. `visibility: 'private'` の場合、機密実装・API キー・内部エンドポイント・未公開顧客情報・学内限定 URL が一切含まれないよう抽象化する。
-5. `content/projects/<slug>/index.mdx` と必要に応じた静的 SVG を配置する。
+5. `content/projects/<slug>/index.mdx` と必要に応じた静的 SVG・サムネイル画像を配置する。
+   - 一覧用サムネイル（任意）は同ディレクトリに置き、frontmatter の `thumbnail`（`16:9` 推奨・上部全面表示）で参照する。ライト／ダークで別画像を出したい場合は `thumbnailDark` も併記する（ADR 0009）。
+   - `visibility: 'private'` のサムネイルには、学内データや認証後の実データなど公開できない情報が写り込まない画像または抽象 SVG を使用する。
 6. `pnpm verify` を通し、`gh pr create` で PR を作成してプレビュー URL を報告する。

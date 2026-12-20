@@ -11,12 +11,15 @@ const projects = sortProjects(await getCollection('projects'));
 
 <ListLayout title="Projects" description="プロジェクトの一覧。">
   <ItemList empty={projects.length === 0}>
-    {projects.map((project) => (
+    {projects.map((project, index) => (
       <ItemRow
         kind="project"
         href={projectPath(project.id)}
         title={project.data.title}
         summary={project.data.summary}
+        thumbnail={project.data.thumbnail}
+        thumbnailDark={project.data.thumbnailDark}
+        eager={index === 0}
       />
     ))}
   </ItemList>
