@@ -13,12 +13,11 @@ interface Props {
   ogType?: 'website' | 'article';
   ogImage?: string | undefined;
   jsonLd?: Record<string, unknown>;
+  /** プロジェクトは外部リンクの有無によらず、見出しの下に少し余白を取る（今までの見た目）。 */
+  kind: 'post' | 'project';
 }
 
-const { title, description, back, ogType, ogImage, jsonLd } = Astro.props;
-// 条件つきで渡された slot は、中身が空でも「ある」と数えられることがあるので、描いた結果で判断する。
-const meta = Astro.slots.has('meta') ? (await Astro.slots.render('meta')).trim() : '';
-const hasMeta = meta !== '';
+const { title, description, back, ogType, ogImage, jsonLd, kind } = Astro.props;
 ---
 
 <BaseLayout
@@ -31,8 +30,8 @@ const hasMeta = meta !== '';
 >
   <article>
     <header class="page-header">
-      <h1 class:list={{ 'has-meta': hasMeta }}>{title}</h1>
-      {hasMeta && <Fragment set:html={meta} />}
+      <h1 class:list={{ 'has-gap': kind === 'project' }}>{title}</h1>
+      <slot name="meta" />
     </header>
 
     <div class="prose">
@@ -54,7 +53,7 @@ const hasMeta = meta !== '';
     font-size: clamp(1.5rem, 3vw, 1.95rem);
   }
 
-  .page-header h1.has-meta {
+  .page-header h1.has-gap {
     margin-bottom: 0.65rem;
   }
 
