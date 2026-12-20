@@ -2,6 +2,7 @@ import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
 import { SITE } from '../config/site';
 import { filterAndSortPosts, sortProjects } from '../lib/content';
+import { absoluteUrl, postPath, projectPath } from '../lib/routes';
 
 export const GET: APIRoute = async () => {
   const posts = filterAndSortPosts(await getCollection('posts'), true);
@@ -14,12 +15,18 @@ export const GET: APIRoute = async () => {
     '',
     '## Projects',
     ...(projects.length > 0
-      ? projects.map((p) => `- [${p.data.title}](${SITE.url}/projects/${p.id}/): ${p.data.summary}`)
+      ? projects.map(
+          (p) =>
+            `- [${p.data.title}](${absoluteUrl(projectPath(p.id), SITE.url)}): ${p.data.summary}`,
+        )
       : ['- (準備中)']),
     '',
     '## Writing',
     ...(posts.length > 0
-      ? posts.map((p) => `- [${p.data.title}](${SITE.url}/writing/${p.id}/): ${p.data.description}`)
+      ? posts.map(
+          (p) =>
+            `- [${p.data.title}](${absoluteUrl(postPath(p.id), SITE.url)}): ${p.data.description}`,
+        )
       : ['- (準備中)']),
     '',
   ];

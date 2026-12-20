@@ -89,4 +89,17 @@ describe('Architecture Fitness Functions (Static)', () => {
       expect(tokens, `${name} in PALETTE differs from tokens.css`).toContain(`${name}: ${value};`);
     }
   });
+
+  it('サイト内 URL（/writing/・/projects/・/og/）は src/lib/routes.ts の外で直書きしない', () => {
+    const routesFile = path.join(ROOT, 'src/lib/routes.ts');
+    const files = walkFiles(path.join(ROOT, 'src'), ['.astro', '.ts', '.mjs']).filter(
+      (file) => file !== routesFile,
+    );
+    for (const file of files) {
+      const content = fs.readFileSync(file, 'utf8');
+      expect(content, `Hardcoded site path in ${file}; use src/lib/routes.ts`).not.toMatch(
+        /['"`]\/(?:writing|projects|og)\//,
+      );
+    }
+  });
 });

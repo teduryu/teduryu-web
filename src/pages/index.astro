@@ -5,6 +5,7 @@ import ProjectRow from '../components/ui/ProjectRow.astro';
 import { SITE } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { filterAndSortPosts, getFeaturedProjects } from '../lib/content';
+import { PROJECTS_INDEX_PATH, postPath, projectPath, WRITING_INDEX_PATH } from '../lib/routes';
 
 const allProjects = await getCollection('projects');
 const featuredProjects = getFeaturedProjects(allProjects, 3);
@@ -27,14 +28,14 @@ const personJsonLd = {
   <section class="section" aria-labelledby="heading-projects">
     <div class="section-head">
       <h2 id="heading-projects" class="section-title">
-        <a href="/projects/">Projects <span aria-hidden="true">→</span></a>
+        <a href={PROJECTS_INDEX_PATH}>Projects <span aria-hidden="true">→</span></a>
       </h2>
     </div>
     {featuredProjects.length > 0 ? (
       <ul class="item-list">
         {featuredProjects.map((project) => (
           <ProjectRow
-            href={`/projects/${project.id}/`}
+            href={projectPath(project.id)}
             title={project.data.title}
           />
         ))}
@@ -47,14 +48,14 @@ const personJsonLd = {
   <section class="section" aria-labelledby="heading-writing">
     <div class="section-head">
       <h2 id="heading-writing" class="section-title">
-        <a href="/writing/">Writing <span aria-hidden="true">→</span></a>
+        <a href={WRITING_INDEX_PATH}>Writing <span aria-hidden="true">→</span></a>
       </h2>
     </div>
     {recentPosts.length > 0 ? (
       <ul class="item-list">
         {recentPosts.map((post) => (
           <PostRow
-            href={`/writing/${post.id}/`}
+            href={postPath(post.id)}
             title={post.data.title}
           />
         ))}

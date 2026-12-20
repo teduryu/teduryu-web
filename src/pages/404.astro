@@ -1,17 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { HOME_PATH } from '../lib/routes';
 ---
 
 <BaseLayout
   title="404"
   description="ページが見つかりませんでした。"
   noindex={true}
-  back={{ href: '/', label: 'teduryu' }}
+  back={{ href: HOME_PATH, label: 'teduryu' }}
 >
   <section class="not-found">
     <h1>ページが見つかりませんでした</h1>
     <p>お探しのページは移動または削除された可能性があります。</p>
-    <p><a href="/">トップへ戻る →</a></p>
+    <p><a href={HOME_PATH}>トップへ戻る →</a></p>
   </section>
 </BaseLayout>
 

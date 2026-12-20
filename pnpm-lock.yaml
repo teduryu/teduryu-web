@@ -8,9 +8,9 @@ importers:
 
   .:
     dependencies:
-      '@astrojs/markdown-satteri':
-        specifier: 0.3.0
-        version: 0.3.0
+      '@astrojs/markdown-remark':
+        specifier: 7.2.0
+        version: 7.2.0
       '@astrojs/mdx':
         specifier: ^6.0.3
         version: 6.0.3(@astrojs/markdown-satteri@0.3.0)(astro@6.4.8(@types/node@24.19.5)(rollup@4.71.1)(yaml@2.9.1))
@@ -3370,6 +3370,7 @@ snapshots:
       '@astrojs/prism': 4.0.2
       github-slugger: 2.0.0
       satteri: 0.8.1
+    optional: true
 
   '@astrojs/mdx@6.0.3(@astrojs/markdown-satteri@0.3.0)(astro@6.4.8(@types/node@24.19.5)(rollup@4.71.1)(yaml@2.9.1))':
     dependencies:
@@ -6254,6 +6255,7 @@ snapshots:
       '@bruits/satteri-linux-x64-gnu': 0.8.1
       '@bruits/satteri-wasm32-wasi': 0.8.1
       '@bruits/satteri-win32-x64-msvc': 0.8.1
+    optional: true
 
   sax@1.6.1: {}
 

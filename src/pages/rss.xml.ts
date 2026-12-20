@@ -3,6 +3,7 @@ import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { SITE } from '../config/site';
 import { filterAndSortPosts } from '../lib/content';
+import { postPath } from '../lib/routes';
 
 export async function GET(context: APIContext) {
   const posts = filterAndSortPosts(await getCollection('posts'), true);
@@ -15,7 +16,7 @@ export async function GET(context: APIContext) {
       title: post.data.title,
       description: post.data.description,
       pubDate: post.data.publishedAt,
-      link: `/writing/${post.id}/`,
+      link: postPath(post.id),
     })),
   });
 }

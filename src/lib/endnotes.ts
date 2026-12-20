@@ -4,15 +4,9 @@
  * Popover 非対応のブラウザでも脚注が読めるようにする。ビルド時だけ動き、JS は増えない。
  */
 
-export interface HastNode {
-  type: string;
-  name?: string | null;
-  tagName?: string;
-  value?: string;
-  properties?: Record<string, unknown>;
-  attributes?: { type: string; name?: string; value?: unknown }[];
-  children?: HastNode[];
-}
+import { element, type HastNode, text, visitNodes } from './hast';
+
+export type { HastNode } from './hast';
 
 interface Endnote {
   id: string;
@@ -29,27 +23,15 @@ function readStringAttribute(node: HastNode, name: string): string | undefined {
   return typeof attribute?.value === 'string' ? attribute.value : undefined;
 }
 
-function text(value: string): HastNode {
-  return { type: 'text', value };
-}
-
-function element(tagName: string, properties: Record<string, unknown>, children: HastNode[]) {
-  return { type: 'element', tagName, properties, children };
-}
-
 export function collectEndnotes(tree: HastNode): Endnote[] {
   const notes: Endnote[] = [];
-  const visit = (node: HastNode) => {
-    if (MDX_JSX_TYPES.has(node.type) && node.name === 'Footnote') {
-      const id = readStringAttribute(node, 'id');
-      if (id) {
-        const label = readStringAttribute(node, 'label') ?? id;
-        notes.push({ id, label, children: structuredClone(node.children ?? []) });
-      }
-    }
-    for (const child of node.children ?? []) visit(child);
-  };
-  visit(tree);
+  visitNodes(tree, (node) => {
+    if (!MDX_JSX_TYPES.has(node.type) || node.name !== 'Footnote') return;
+    const id = readStringAttribute(node, 'id');
+    if (!id) return;
+    const label = readStringAttribute(node, 'label') ?? id;
+    notes.push({ id, label, children: structuredClone(node.children ?? []) });
+  });
   return notes;
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DISPLAY_MATH_CLASS, rehypeScrollableDisplayMath } from '../../src/lib/display-math';
-import type { HastNode } from '../../src/lib/endnotes';
+import type { HastNode } from '../../src/lib/hast';
 
 function el(tagName: string, properties: Record<string, unknown>, ...children: HastNode[]) {
   return { type: 'element', tagName, properties, children } as HastNode;
