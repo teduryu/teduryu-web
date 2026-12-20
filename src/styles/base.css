@@ -28,9 +28,10 @@
     font-feature-settings: "palt";
   }
 
-  p {
-    text-wrap: pretty;
-  }
+  /*
+   * 段落は前から詰めて折り返す（text-wrap: pretty は使わない）。Safari の pretty は段落全体の行の長さを
+   * そろえようとして、まだ入る行も手前で折っていた（2026-12-20 Ryota が iPhone で指摘）。
+   */
 
   /*
    * 文節で折り返す見出しとタイトル。ビルド時に BudouX で文節の切れ目に <wbr> を入れておき

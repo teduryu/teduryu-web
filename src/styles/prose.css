@@ -12,6 +12,15 @@
     margin-top: 1.35em;
   }
 
+  /*
+   * 本文の段落と箇条書きは両端そろえにして、右端のがたつきをなくす。
+   * 和文は字の間で、英単語は語の間で幅を割り振る。最後の行は左寄せのまま。
+   */
+  .prose p,
+  .prose li {
+    text-align: justify;
+  }
+
   .prose h2 {
     margin-top: 2.6em;
     margin-bottom: 0.65em;
