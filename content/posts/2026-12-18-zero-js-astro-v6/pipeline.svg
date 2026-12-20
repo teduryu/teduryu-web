@@ -5,7 +5,7 @@
     <text x="188" y="68" text-anchor="middle" font-size="14" font-weight="600">VM / ローカル（pnpm verify）</text>
     <text x="188" y="96" text-anchor="middle" font-size="12" fill="#525763">Biome v2.6 + astro check + tsc</text>
     <text x="188" y="118" text-anchor="middle" font-size="12" fill="#525763">Vitest（設計規約・記事監査）</text>
-    <text x="188" y="140" text-anchor="middle" font-size="12" fill="#525763">astro build + dist/ 0 KB JS 監査</text>
+    <text x="188" y="140" text-anchor="middle" font-size="12" fill="#525763">astro build + dist/ JS 予算監査</text>
 
     <path d="M356 100 H402" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
     <polygon points="402,95 412,100 402,105" fill="#9ea4b0" />
