@@ -118,6 +118,11 @@
     color: var(--fg-secondary);
   }
 
+  /* 折りたたみの面（--bg-subtle）の上では、行内コードの地を一段明るくして見分けられるようにする */
+  .prose details :not(pre) > code {
+    background-color: var(--bg-elevated);
+  }
+
   /*
    * ブロック数式は図と同じく、狭い画面でも縮めたり折り返したりせず、枠の中で横にずらして見る
    * （2026-12-19 Ryota が決定）。枠は rehype プラグイン（src/lib/display-math.ts）が付ける。
