@@ -49,7 +49,7 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     await expect(page.getByRole('navigation', { name: '戻る' })).toHaveCount(0);
 
     await page
-      .getByRole('heading', { level: 2, name: /Projects/ })
+      .getByRole('heading', { level: 2, name: /プロジェクト/ })
       .getByRole('link')
       .click();
     await expect(page).toHaveURL(/\/projects\/?$/);
@@ -60,10 +60,7 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
       .click();
     await expect(page).toHaveURL(/\/$/);
 
-    await page
-      .getByRole('heading', { level: 2, name: /Writing/ })
-      .getByRole('link')
-      .click();
+    await page.getByRole('heading', { level: 2, name: /記事/ }).getByRole('link').click();
     await expect(page).toHaveURL(/\/writing\/?$/);
 
     await page.goto('/writing/zero-js-astro-v6/');
