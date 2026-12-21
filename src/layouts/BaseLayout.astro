@@ -66,7 +66,10 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     <header class:list={['shell', 'site-top', { 'is-home': !back }]}>
       {back ? (
         <nav aria-label="戻る">
-          <a class="back-link tap-target" href={back.href}>← {back.label}</a>
+          <a class="back-link" href={back.href}>
+            <span class="back-arrow" aria-hidden="true">←</span>
+            {back.label}
+          </a>
         </nav>
       ) : (
         <slot name="top" />
@@ -108,18 +111,39 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
   }
 
   .back-link {
-    font-size: var(--text-sm);
-    color: var(--fg-secondary);
-    transition: color var(--duration-fast) ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.6rem 0.7rem;
+    margin: -0.6rem -0.7rem;
+    border-radius: var(--radius-md);
+    font-size: var(--text-base);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--fg-primary);
+    transition:
+      color var(--duration-fast) ease,
+      background-color var(--duration-fast) ease;
+  }
+
+  .back-arrow {
+    color: var(--accent);
+    transition: transform var(--duration-fast) ease;
   }
 
   .back-link:active {
     color: var(--accent);
+    background-color: var(--bg-subtle);
   }
 
   @media (hover: hover) {
     .back-link:hover {
       color: var(--accent);
+      background-color: var(--bg-subtle);
+    }
+
+    .back-link:hover .back-arrow {
+      transform: translateX(-3px);
     }
   }
 

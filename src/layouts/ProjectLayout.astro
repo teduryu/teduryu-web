@@ -23,14 +23,15 @@ const externalLinks = [
   title={title}
   description={summary}
   ogImage={ogImage}
-  back={{ href: PROJECTS_INDEX_PATH, label: 'Projects' }}
+  back={{ href: PROJECTS_INDEX_PATH, label: 'プロジェクト' }}
 >
   {externalLinks.length > 0 && (
     <ul slot="meta" class="ext-links">
       {externalLinks.map((link) => (
         <li>
-          <a class="tap-target" href={link.href} rel="noopener noreferrer">
-            {link.label} ↗
+          <a class="ext-link" href={link.href} rel="noopener noreferrer">
+            {link.label}
+            <span class="ext-arrow" aria-hidden="true">↗</span>
           </a>
         </li>
       ))}
@@ -45,19 +46,44 @@ const externalLinks = [
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 1.25rem;
-    margin-top: 1rem;
-    font-size: var(--text-sm);
-    color: var(--fg-secondary);
+    gap: 0.25rem 0.5rem;
+    margin-top: 0.5rem;
+    margin-inline: -0.7rem;
   }
 
-  .ext-links a:active {
+  .ext-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.55rem 0.7rem;
+    border-radius: var(--radius-md);
+    font-size: var(--text-base);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--fg-primary);
+    transition:
+      color var(--duration-fast) ease,
+      background-color var(--duration-fast) ease;
+  }
+
+  .ext-arrow {
     color: var(--accent);
+    transition: transform var(--duration-fast) ease;
+  }
+
+  .ext-link:active {
+    color: var(--accent);
+    background-color: var(--bg-subtle);
   }
 
   @media (hover: hover) {
-    .ext-links a:hover {
+    .ext-link:hover {
       color: var(--accent);
+      background-color: var(--bg-subtle);
+    }
+
+    .ext-link:hover .ext-arrow {
+      transform: translate(2px, -2px);
     }
   }
 </style>
