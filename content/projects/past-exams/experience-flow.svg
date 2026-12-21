@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-label="過去問共有サイトの承認制ログインから閲覧・投稿・リクエストまでの利用体験図">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      [fill="#f5f6f8"] { fill: #25282e; }
+      [fill="#ffffff"] { fill: #2d3037; }
+      [fill="#22242a"] { fill: #e8eaee; }
+      [fill="#525763"] { fill: #b8bcc6; }
+      [fill="#6b707c"] { fill: #9da2ad; }
+      [fill="#9ea4b0"] { fill: #7c828e; }
+      [stroke="#9ea4b0"] { stroke: #7c828e; }
+      [stroke="#dcdfe5"] { stroke: #454a54; }
+      [fill="#2c5aa0"] { fill: #8fb4f0; }
+      [stroke="#2c5aa0"] { stroke: #8fb4f0; }
+    }
+  </style>
+  <rect width="760" height="220" rx="8" fill="#f5f6f8" />
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" fill="#22242a">
+    <rect x="24" y="42" width="186" height="136" rx="6" fill="#ffffff" stroke="#2c5aa0" stroke-width="1.2" />
+    <text x="117" y="76" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2c5aa0">閉じた入口</text>
+    <text x="117" y="106" text-anchor="middle" font-size="12.5" fill="#525763">大学のGoogleアカウント</text>
+    <text x="117" y="128" text-anchor="middle" font-size="12.5" fill="#525763">管理者承認済みのみ利用</text>
+    <text x="117" y="152" text-anchor="middle" font-size="11.5" fill="#6b707c">ホーム画面起動にも対応</text>
+
+    <path d="M210 110 H246" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
+    <polygon points="244,105 254,110 244,115" fill="#9ea4b0" />
+
+    <rect x="258" y="24" width="224" height="172" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="370" y="54" text-anchor="middle" font-size="14.5" font-weight="600">探す・その場で見る</text>
+    <text x="370" y="84" text-anchor="middle" font-size="12.5" fill="#525763">科目ごとに過去問を検索</text>
+    <text x="370" y="108" text-anchor="middle" font-size="12.5" fill="#525763">スマホでPDFプレビュー・保存</text>
+    <text x="370" y="132" text-anchor="middle" font-size="12.5" fill="#525763">よく見る問題はお気に入り登録</text>
+    <text x="370" y="164" text-anchor="middle" font-size="11.5" fill="#6b707c">ブラウザ本来のスクロールを優先</text>
+
+    <path d="M482 110 H514" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
+    <polygon points="512,105 522,110 512,115" fill="#9ea4b0" />
+
+    <rect x="526" y="24" width="210" height="78" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="631" y="52" text-anchor="middle" font-size="14" font-weight="600">手元の紙をPDF投稿</text>
+    <text x="631" y="76" text-anchor="middle" font-size="12" fill="#525763">複数枚の撮影画像をまとめてPDF化</text>
+
+    <rect x="526" y="118" width="210" height="78" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="631" y="146" text-anchor="middle" font-size="14" font-weight="600">ない科目はリクエスト</text>
+    <text x="631" y="170" text-anchor="middle" font-size="12.5" fill="#525763">他の学生へ提供を依頼できる</text>
+  </g>
+</svg>
