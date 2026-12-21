@@ -68,7 +68,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     {jsonLdText && <script type="application/ld+json" is:inline set:html={jsonLdText} />}
   </head>
   <body>
-    <header class:list={['shell', 'site-top', { 'is-home': !back }]}>
+    <header class="shell site-top">
       {back ? (
         <nav aria-label={ui.backNavLabel}>
           <a class="back-link" href={back.href}>
@@ -102,17 +102,17 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
 </html>
 
 <style>
-  /* ヘッダー: 左に戻りリンク、右に GitHub とメールのアイコン（ADR 0006）。固定しない。 */
+  /*
+   * ヘッダー: 左に戻りリンク（トップはサイト名の見出し）、右に GitHub とメールのアイコン（ADR 0006）。固定しない。
+   * 上の余白と高さはトップとほかのページで同じにし、ページを移ってもアイコンの位置が動かないようにする
+   * （2026-12-21 Ryota が指摘）。高さはアイコンの押せる範囲（2.75rem）にそろえる。
+   */
   .site-top {
     display: flex;
     align-items: center;
     gap: 1rem;
-    padding-top: clamp(0.75rem, 3vw, 1.5rem);
-  }
-
-  /* トップはサイト名の見出しとアイコンを同じ行に並べる */
-  .site-top.is-home {
-    padding-top: clamp(1.75rem, 5vw, 2.75rem);
+    min-block-size: 2.75rem;
+    padding-top: clamp(1.25rem, 4vw, 2rem);
   }
 
   .back-link {

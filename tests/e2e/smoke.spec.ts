@@ -44,6 +44,22 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     expect(Math.abs(titleMid - iconMid)).toBeLessThan(8);
   });
 
+  test('ヘッダーの位置と高さはトップとほかのページで同じ', async ({ page }) => {
+    const measure = async (route: string) => {
+      await page.goto(route);
+      const header = await page.locator('header.site-top').boundingBox();
+      const icons = await page.locator('header.site-top .top-links').boundingBox();
+      return { headerTop: header?.y, headerHeight: header?.height, iconTop: icons?.y };
+    };
+    const home = await measure('/');
+    for (const route of ['/projects/', '/writing/', '/writing/zero-js-astro-v6/']) {
+      const other = await measure(route);
+      expect(Math.abs((other.headerTop ?? 0) - (home.headerTop ?? 0)), route).toBeLessThan(1);
+      expect(Math.abs((other.headerHeight ?? 0) - (home.headerHeight ?? 0)), route).toBeLessThan(1);
+      expect(Math.abs((other.iconTop ?? 0) - (home.iconTop ?? 0)), route).toBeLessThan(1);
+    }
+  });
+
   test('2 階層を行き来できる（トップの見出しリンクとヘッダーの戻りリンク）', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('navigation', { name: '戻る' })).toHaveCount(0);
