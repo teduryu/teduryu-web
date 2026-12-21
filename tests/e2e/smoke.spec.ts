@@ -9,6 +9,13 @@ const CORE_ROUTES = [
   '/writing/zero-js-astro-v6/',
 ] as const;
 
+const DIAGRAM_ROUTES = [
+  '/projects/taisho-norikae/',
+  '/projects/past-exams/',
+  '/projects/teduryu-web/',
+  '/writing/zero-js-astro-v6/',
+] as const;
+
 test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
   for (const route of CORE_ROUTES) {
     test(`${route} が正しく描画され、a11y 違反と横スクロール溢れがない`, async ({ page }) => {
@@ -116,17 +123,44 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
   test('PC 幅では記事の図が横スクロールにならない', async ({ page, isMobile }) => {
     test.skip(isMobile, 'PC 幅のプロジェクトだけで確かめる');
     await page.setViewportSize({ width: 1280, height: 900 });
-    for (const route of ['/writing/zero-js-astro-v6/']) {
+    for (const route of DIAGRAM_ROUTES) {
       await page.goto(route);
-      const frame = page.locator('.figure-frame.is-diagram').first();
-      const scrollable = await frame.evaluate((el) => el.scrollWidth > el.clientWidth);
-      expect(scrollable, route).toBe(false);
-      // 図の右端は列（main）の右端にそろう
-      const frameRight = await frame.evaluate((el) => el.getBoundingClientRect().right);
-      const main = page.locator('main');
-      const mainRight = await main.evaluate((el) => el.getBoundingClientRect().right);
-      expect(Math.abs(frameRight - mainRight), route).toBeLessThan(1);
+      const frames = page.locator('.figure-frame.is-diagram');
+      const count = await frames.count();
+      expect(count, route).toBeGreaterThan(0);
+      const mainRight = await page
+        .locator('main')
+        .evaluate((el) => el.getBoundingClientRect().right);
+      for (let i = 0; i < count; i += 1) {
+        const frame = frames.nth(i);
+        const scrollable = await frame.evaluate((el) => el.scrollWidth > el.clientWidth);
+        expect(scrollable, `${route}#${i}`).toBe(false);
+        // 図の右端は列（main）の右端にそろう
+        const frameRight = await frame.evaluate((el) => el.getBoundingClientRect().right);
+        expect(Math.abs(frameRight - mainRight), `${route}#${i}`).toBeLessThan(1);
+      }
     }
+  });
+
+  test('本文の Figure 画像がダークモードで dark 用画像に切り替わる', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/projects/teduryu-web/');
+    const img = page.locator('.figure-frame:not(.is-diagram) img').first();
+    await img.scrollIntoViewIfNeeded();
+    const lightSrc = await img.evaluate((el) =>
+      el instanceof HTMLImageElement ? el.currentSrc : '',
+    );
+
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/projects/teduryu-web/');
+    await img.scrollIntoViewIfNeeded();
+    const darkSrc = await img.evaluate((el) =>
+      el instanceof HTMLImageElement ? el.currentSrc : '',
+    );
+
+    expect(lightSrc).not.toBe('');
+    expect(darkSrc).not.toBe('');
+    expect(darkSrc).not.toBe(lightSrc);
   });
 
   test('ダークモードでも a11y 違反がなく、面と文字の色が入れ替わる', async ({ page }) => {
@@ -215,21 +249,26 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
 
     test('スマホ幅では記事の図が縦長版に替わり、横スクロールにならない', async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 800 });
-      for (const route of ['/writing/zero-js-astro-v6/']) {
+      for (const route of DIAGRAM_ROUTES) {
         await page.goto(route);
-        const frame = page.locator('.figure-frame.is-diagram').first();
-        await frame.scrollIntoViewIfNeeded();
-        const { scrollable, currentSrc, imageWidth } = await frame.evaluate((el) => {
-          const img = el.querySelector('img');
-          return {
-            scrollable: el.scrollWidth > el.clientWidth,
-            currentSrc: img?.currentSrc ?? '',
-            imageWidth: img?.getBoundingClientRect().width ?? 0,
-          };
-        });
-        expect(scrollable, route).toBe(false);
-        expect(currentSrc, route).toContain('-narrow');
-        expect(imageWidth, route).toBeGreaterThanOrEqual(280);
+        const frames = page.locator('.figure-frame.is-diagram');
+        const count = await frames.count();
+        expect(count, route).toBeGreaterThan(0);
+        for (let i = 0; i < count; i += 1) {
+          const frame = frames.nth(i);
+          await frame.scrollIntoViewIfNeeded();
+          const { scrollable, currentSrc, imageWidth } = await frame.evaluate((el) => {
+            const img = el.querySelector('img');
+            return {
+              scrollable: el.scrollWidth > el.clientWidth,
+              currentSrc: img?.currentSrc ?? '',
+              imageWidth: img?.getBoundingClientRect().width ?? 0,
+            };
+          });
+          expect(scrollable, `${route}#${i}`).toBe(false);
+          expect(currentSrc, `${route}#${i}`).toContain('-narrow');
+          expect(imageWidth, `${route}#${i}`).toBeGreaterThanOrEqual(280);
+        }
       }
     });
 

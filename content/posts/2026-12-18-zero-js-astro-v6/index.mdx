@@ -5,14 +5,25 @@ publishedAt: 2026-12-18
 draft: false
 ---
 
-import pipelineSvg from './pipeline.svg';
+import jsBudgetNarrowSvg from './js-budget-narrow.svg';
+import jsBudgetSvg from './js-budget.svg';
 import pipelineNarrowSvg from './pipeline-narrow.svg';
+import pipelineSvg from './pipeline.svg';
+import standardReplacementsNarrowSvg from './standard-replacements-narrow.svg';
+import standardReplacementsSvg from './standard-replacements.svg';
 
 個人サイトを作り直すにあたり、最初に置いた制約は「読む人のブラウザでJSを動かさないこと」だった。個人ブログでクライアントJSが増える原因はだいたい決まっていて、脚注のポップアップ、ページ遷移、数式、テーマ切り替えあたりに集中する。これらを標準のHTMLとCSSとビルド時の処理だけでどこまで押し切れるか試したところ、脚注・数式・ページ遷移・OG画像までは実際にJSゼロで作れた。ただ、実機のiPhoneで触ってみると理想どおりにいかない場面もあり、最終的には1 KB以内の小さな先読みスクリプトだけを例外として足すことになった。
 
 ## JSを持ち込みたくなる場所を標準機能で置き換える
 
 設計の段階でJSを入れたくなったのは、脚注のポップアップとページ遷移の2か所だった。
+
+<Figure
+  src={standardReplacementsSvg}
+  narrow={standardReplacementsNarrowSvg}
+  alt="脚注ポップアップ・ページ遷移・数式・ダークモードの4領域を標準HTML・CSS・ビルド時処理へ置き換えた対応図"
+  caption="クライアントJSが増えやすい4か所を、HTML/CSS標準とビルド時変換だけで置き換えた全体像。"
+/>
 
 脚注はHTMLの`popover="auto"`と`popovertarget`だけで開け閉めしている。番号を押すと注が浮かび、外側を押すと閉じる。クリックイベントもインラインの`style`属性も書いていない。
 
@@ -27,6 +38,13 @@ import pipelineNarrowSvg from './pipeline-narrow.svg';
 Chromeでは軽快に動いていたのに、iPhoneのSafariでページを移ると、タップしてから画面が変わり始めるまでに一瞬止まって見える間があった。SafariはSpeculation Rulesにも`<link rel="prefetch">`にも既定では対応しておらず、HTMLのキャッシュも効いていなかったため、タップのたびにサーバーへ取りに行っていたのが原因だった。
 
 ゼロJSの原則をそのまま押し通すこともできたが、毎日触る実機で引っかかりが残るのは本末転倒に思えた。そこで、画面に見えているリンクの先を`fetch`で先に取っておくスクリプトを全ページに載せ、HTMLも5分だけキャッシュするよう方針を緩めた。Speculation Rulesが使えるブラウザやデータセーバー有効時には何もしない作りにしてあり、将来Safariが対応したら消せるようにしている。
+
+<Figure
+  src={jsBudgetSvg}
+  narrow={jsBudgetNarrowSvg}
+  alt="Chrome等の標準先読み、iPhone Safari向けの1KB先読み例外、コードブロックあり記事の6KB上限とCI自動計測の仕組み図"
+  caption="例外を認める条件とページ種別ごとのJS上限を決め、ビルド後のdist監査で機械的に守っている。"
+/>
 
 例外を一度認めるとJSはじわじわ増えやすいので、ビルドのたびに量を数え、1ページ1 KB（1,024 bytes）を超えたらCIを落とす仕組みも同時に置いた。コードブロックのある記事だけは、コピー用スクリプトの分を足して6 KB（6,144 bytes）を上限にしている。
 
