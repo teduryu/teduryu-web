@@ -1,20 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import worker from '../../src/worker';
 
-function createMockAssets(routes: Record<string, Response | (() => Response)>) {
+function createMockAssets(routes: Record<string, Response | ((request: Request) => Response)>) {
   const requestedPaths: string[] = [];
+  const requestedHeaders: Headers[] = [];
   const ASSETS = {
     async fetch(input: RequestInfo | URL): Promise<Response> {
-      const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
+      const request = input instanceof Request ? input : new Request(input);
+      const url = new URL(request.url);
       requestedPaths.push(url.pathname);
+      requestedHeaders.push(new Headers(request.headers));
       const hit = routes[url.pathname];
       if (!hit) {
         return new Response('ja-404', { status: 404 });
       }
-      return typeof hit === 'function' ? hit() : hit.clone();
+      return typeof hit === 'function' ? hit(request) : hit.clone();
     },
   };
-  return { ASSETS, requestedPaths };
+  return { ASSETS, requestedPaths, requestedHeaders };
 }
 
 describe('Edge Worker Accept-Language negotiation', () => {
@@ -71,14 +74,18 @@ describe('Edge Worker Accept-Language negotiation', () => {
     expect(res.headers.get('Vary')).toBe('Accept-Language');
   });
 
-  it('英語環境で存在しないパスへアクセスすると /en/404/ を 404 で返す', async () => {
-    const { ASSETS, requestedPaths } = createMockAssets({
+  it('英語環境で存在しないパスへアクセスすると条件付きヘッダーを外して /en/404/ を 404 で返す', async () => {
+    const { ASSETS, requestedPaths, requestedHeaders } = createMockAssets({
       '/en/404/': () => new Response('en-404', { status: 200 }),
     });
 
     const res = await worker.fetch(
       new Request('https://example.com/does-not-exist', {
-        headers: { 'Accept-Language': 'en-US' },
+        headers: {
+          'Accept-Language': 'en-US',
+          'If-None-Match': '"etag-404"',
+          'If-Modified-Since': 'Mon, 21 Dec 2026 00:00:00 GMT',
+        },
       }),
       { ASSETS },
     );
@@ -87,6 +94,8 @@ describe('Edge Worker Accept-Language negotiation', () => {
     expect(await res.text()).toBe('en-404');
     expect(res.headers.get('Vary')).toBe('Accept-Language');
     expect(requestedPaths).toEqual(['/en/does-not-exist', '/en/404/']);
+    expect(requestedHeaders[1]?.get('If-None-Match')).toBeNull();
+    expect(requestedHeaders[1]?.get('If-Modified-Since')).toBeNull();
   });
 
   it('/rss.xml と /llms.txt も英語環境では /en/ 版を返し、静的アセットは素通しする', async () => {

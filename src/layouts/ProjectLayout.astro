@@ -6,13 +6,21 @@ import DetailLayout from './DetailLayout.astro';
 
 interface Props {
   locale?: Locale;
+  contentLocale?: Locale;
   title: string;
   summary: string;
   ogImage?: string;
   links?: ProjectLinks;
 }
 
-const { locale = DEFAULT_LOCALE, title, summary, ogImage, links = {} } = Astro.props;
+const {
+  locale = DEFAULT_LOCALE,
+  contentLocale = locale,
+  title,
+  summary,
+  ogImage,
+  links = {},
+} = Astro.props;
 const ui = UI_TEXT[locale];
 const externalLinks = [
   links.website ? { label: 'Website', href: links.website } : null,
@@ -23,6 +31,7 @@ const externalLinks = [
 
 <DetailLayout
   locale={locale}
+  contentLocale={contentLocale}
   kind="project"
   title={title}
   description={summary}

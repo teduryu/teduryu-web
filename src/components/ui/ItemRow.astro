@@ -11,6 +11,8 @@ import { phraseHtml } from '../../lib/phrase';
  */
 interface Props {
   locale?: Locale;
+  /** 未翻訳エントリのフォールバック時に、項目テキストの言語を明示する（WCAG 3.1.2）。 */
+  contentLocale?: Locale;
   href: string;
   title: string;
   summary?: string | undefined;
@@ -37,6 +39,7 @@ async function optimizeThumbnail(image: ImageMetadata) {
 
 const {
   locale = DEFAULT_LOCALE,
+  contentLocale = locale,
   href,
   title,
   summary,
@@ -75,10 +78,10 @@ const darkThumb = thumbnail && thumbnailDark ? await optimizeThumbnail(thumbnail
       </span>
     )}
     <span class="row-body">
-      <span class="row-content">
+      <span class="row-content" lang={contentLocale !== locale ? contentLocale : undefined}>
         <span
-          class:list={['row-title', { phrase: locale === 'ja' }, `row-title-${kind}`]}
-          set:html={phraseHtml(title, locale)}
+          class:list={['row-title', { phrase: contentLocale === 'ja' }, `row-title-${kind}`]}
+          set:html={phraseHtml(title, contentLocale)}
         />
         {summary && <span class="row-summary">{summary}</span>}
       </span>

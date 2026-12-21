@@ -2,7 +2,12 @@
 import { getCollection } from 'astro:content';
 import { SITE } from '../../config/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { filterAndSortPosts, getFeaturedProjects, mergeLocalizedEntries } from '../../lib/content';
+import {
+  filterAndSortPosts,
+  getFeaturedProjects,
+  getVisibleLocalizedPosts,
+  mergeLocalizedEntries,
+} from '../../lib/content';
 import { DEFAULT_LOCALE, type Locale, UI_TEXT } from '../../lib/i18n';
 import { PROJECTS_INDEX_PATH, postPath, projectPath, WRITING_INDEX_PATH } from '../../lib/routes';
 import ItemList from '../ui/ItemList.astro';
@@ -24,9 +29,11 @@ const featuredProjects = getFeaturedProjects(allProjects, 3, locale);
 const firstThumbIndex = featuredProjects.findIndex((project) => Boolean(project.data.thumbnail));
 
 const jaPosts = await getCollection('posts');
-const allPosts =
-  locale === 'en' ? mergeLocalizedEntries(jaPosts, await getCollection('postsEn')) : jaPosts;
-const recentPosts = filterAndSortPosts(allPosts, import.meta.env.PROD).slice(0, 3);
+const recentPosts = (
+  locale === 'en'
+    ? getVisibleLocalizedPosts(jaPosts, await getCollection('postsEn'), import.meta.env.PROD)
+    : filterAndSortPosts(jaPosts, import.meta.env.PROD)
+).slice(0, 3);
 
 const personJsonLd = {
   '@context': 'https://schema.org',
@@ -53,6 +60,7 @@ const personJsonLd = {
       {featuredProjects.map((project, index) => (
         <ItemRow
           locale={locale}
+          contentLocale={project.collection === 'projectsEn' ? 'en' : 'ja'}
           kind="project"
           href={projectPath(project.id)}
           title={project.data.title}
@@ -75,7 +83,13 @@ const personJsonLd = {
     </div>
     <ItemList locale={locale} empty={recentPosts.length === 0}>
       {recentPosts.map((post) => (
-        <ItemRow locale={locale} kind="post" href={postPath(post.id)} title={post.data.title} />
+        <ItemRow
+          locale={locale}
+          contentLocale={post.collection === 'postsEn' ? 'en' : 'ja'}
+          kind="post"
+          href={postPath(post.id)}
+          title={post.data.title}
+        />
       ))}
     </ItemList>
   </section>

@@ -1,13 +1,14 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
 import { SITE } from '../../config/site';
-import { filterAndSortPosts, mergeLocalizedEntries, sortProjects } from '../../lib/content';
+import { getVisibleLocalizedPosts, mergeLocalizedEntries, sortProjects } from '../../lib/content';
 import { UI_TEXT } from '../../lib/i18n';
 import { absoluteUrl, postPath, projectPath } from '../../lib/routes';
 
 export const GET: APIRoute = async () => {
-  const posts = filterAndSortPosts(
-    mergeLocalizedEntries(await getCollection('posts'), await getCollection('postsEn')),
+  const posts = getVisibleLocalizedPosts(
+    await getCollection('posts'),
+    await getCollection('postsEn'),
     true,
   );
   const projects = sortProjects(

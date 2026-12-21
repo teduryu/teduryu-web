@@ -1,6 +1,10 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { filterAndSortPosts, mergeLocalizedEntries } from '../../lib/content';
+import {
+  filterAndSortPosts,
+  getVisibleLocalizedPosts,
+  mergeLocalizedEntries,
+} from '../../lib/content';
 import { ogPngResponse } from '../../lib/og';
 import { postOgSlug, projectOgSlug } from '../../lib/routes';
 
@@ -13,10 +17,12 @@ interface OgRouteProps {
 }
 
 export const getStaticPaths = (async () => {
-  // 記事ページ（src/pages/writing/[slug].astro）と同じ判定にそろえ、開発中は下書きの画像も作る。
-  const jaPosts = filterAndSortPosts(await getCollection('posts'), import.meta.env.PROD);
-  const enPosts = filterAndSortPosts(
-    mergeLocalizedEntries(jaPosts, await getCollection('postsEn')),
+  // 記事ページ（src/pages/writing/[slug].astro・en/writing/[slug].astro）と同じ判定にそろえる。
+  const rawJaPosts = await getCollection('posts');
+  const jaPosts = filterAndSortPosts(rawJaPosts, import.meta.env.PROD);
+  const enPosts = getVisibleLocalizedPosts(
+    rawJaPosts,
+    await getCollection('postsEn'),
     import.meta.env.PROD,
   );
   const jaProjects = await getCollection('projects');

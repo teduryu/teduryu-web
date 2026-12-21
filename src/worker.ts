@@ -85,8 +85,9 @@ export default {
 
     if (enResponse.status === 404) {
       const notFoundUrl = new URL(`${EN_PREFIX}/404/`, url.origin);
+      // 条件付きリクエストヘッダー（If-None-Match 等）を引き継いで 304 にならないよう method のみ渡す。
       const notFoundResponse = await env.ASSETS.fetch(
-        new Request(notFoundUrl, { method: request.method, headers: request.headers }),
+        new Request(notFoundUrl, { method: request.method }),
       );
       return withHeaders(notFoundResponse, { status: 404 });
     }

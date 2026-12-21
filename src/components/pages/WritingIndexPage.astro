@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import ListLayout from '../../layouts/ListLayout.astro';
-import { filterAndSortPosts, mergeLocalizedEntries } from '../../lib/content';
+import { filterAndSortPosts, getVisibleLocalizedPosts } from '../../lib/content';
 import { DEFAULT_LOCALE, type Locale, UI_TEXT } from '../../lib/i18n';
 import { postPath } from '../../lib/routes';
 import ItemList from '../ui/ItemList.astro';
@@ -15,9 +15,10 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
 const ui = UI_TEXT[locale];
 
 const jaPosts = await getCollection('posts');
-const localizedPosts =
-  locale === 'en' ? mergeLocalizedEntries(jaPosts, await getCollection('postsEn')) : jaPosts;
-const posts = filterAndSortPosts(localizedPosts, import.meta.env.PROD);
+const posts =
+  locale === 'en'
+    ? getVisibleLocalizedPosts(jaPosts, await getCollection('postsEn'), import.meta.env.PROD)
+    : filterAndSortPosts(jaPosts, import.meta.env.PROD);
 ---
 
 <ListLayout locale={locale} title={ui.writing} description={ui.writingDescription}>
@@ -25,6 +26,7 @@ const posts = filterAndSortPosts(localizedPosts, import.meta.env.PROD);
     {posts.map((post) => (
       <ItemRow
         locale={locale}
+        contentLocale={post.collection === 'postsEn' ? 'en' : 'ja'}
         kind="post"
         href={postPath(post.id)}
         title={post.data.title}

@@ -28,6 +28,7 @@ const firstThumbIndex = projects.findIndex((project) => Boolean(project.data.thu
     {projects.map((project, index) => (
       <ItemRow
         locale={locale}
+        contentLocale={project.collection === 'projectsEn' ? 'en' : 'ja'}
         kind="project"
         href={projectPath(project.id)}
         title={project.data.title}

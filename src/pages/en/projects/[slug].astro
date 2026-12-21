@@ -23,11 +23,13 @@ interface Props {
 }
 
 const { project } = Astro.props;
+const contentLocale = project.collection === 'projectsEn' ? 'en' : 'ja';
 const { Content } = await render(project);
 ---
 
 <ProjectLayout
   locale="en"
+  contentLocale={contentLocale}
   title={project.data.title}
   summary={project.data.summary}
   links={project.data.links}

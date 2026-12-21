@@ -2,16 +2,16 @@ import { getCollection } from 'astro:content';
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { SITE } from '../../config/site';
-import { filterAndSortPosts, mergeLocalizedEntries } from '../../lib/content';
+import { getVisibleLocalizedPosts } from '../../lib/content';
 import { UI_TEXT } from '../../lib/i18n';
 import { postPath } from '../../lib/routes';
 
 export async function GET(context: APIContext) {
-  const merged = mergeLocalizedEntries(
+  const posts = getVisibleLocalizedPosts(
     await getCollection('posts'),
     await getCollection('postsEn'),
+    true,
   );
-  const posts = filterAndSortPosts(merged, true);
 
   return rss({
     title: SITE.title,

@@ -49,3 +49,17 @@ export function mergeLocalizedEntries<A extends { id: string }, B extends { id: 
   const localizedById = new Map(localized.map((entry) => [entry.id, entry]));
   return fallback.map((entry) => localizedById.get(entry.id) ?? entry);
 }
+
+/**
+ * 公開対象の日英記事をマージして並べる。
+ * 日本語版を正として公開可否を絞り、英語側が下書きなら公開済みの日本語版へフォールバックする。
+ */
+export function getVisibleLocalizedPosts<A extends PostLike, B extends PostLike>(
+  fallback: readonly A[],
+  localized: readonly B[],
+  isProd: boolean,
+): (A | B)[] {
+  const visibleFallback = filterAndSortPosts(fallback, isProd);
+  const visibleLocalized = localized.filter((post) => isVisiblePost(post, isProd));
+  return filterAndSortPosts(mergeLocalizedEntries(visibleFallback, visibleLocalized), isProd);
+}

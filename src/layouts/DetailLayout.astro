@@ -9,6 +9,8 @@ import BaseLayout from './BaseLayout.astro';
  */
 interface Props {
   locale?: Locale;
+  /** 未翻訳記事のフォールバック時など、ページ UI と本文の言語が異なるときに指定する（WCAG 3.1.2）。 */
+  contentLocale?: Locale;
   title: string;
   description: string;
   /** 戻り先の一覧。ヘッダーの戻りリンクと末尾の戻りリンクの両方に使う。 */
@@ -22,6 +24,7 @@ interface Props {
 
 const {
   locale = DEFAULT_LOCALE,
+  contentLocale = locale,
   title,
   description,
   back,
@@ -41,11 +44,11 @@ const {
   {...(ogImage ? { ogImage } : {})}
   {...(jsonLd ? { jsonLd } : {})}
 >
-  <article>
+  <article lang={contentLocale !== locale ? contentLocale : undefined}>
     <header class="page-header">
       <h1
-        class:list={[{ phrase: locale === 'ja', 'has-gap': kind === 'project' }]}
-        set:html={phraseHtml(title, locale)}
+        class:list={[{ phrase: contentLocale === 'ja', 'has-gap': kind === 'project' }]}
+        set:html={phraseHtml(title, contentLocale)}
       />
       <slot name="meta" />
     </header>
