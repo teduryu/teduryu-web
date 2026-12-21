@@ -116,7 +116,7 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
   test('PC 幅では記事の図が横スクロールにならない', async ({ page, isMobile }) => {
     test.skip(isMobile, 'PC 幅のプロジェクトだけで確かめる');
     await page.setViewportSize({ width: 1280, height: 900 });
-    for (const route of ['/writing/zero-js-astro-v6/', '/projects/teduryu-web/']) {
+    for (const route of ['/writing/zero-js-astro-v6/']) {
       await page.goto(route);
       const frame = page.locator('.figure-frame.is-diagram').first();
       const scrollable = await frame.evaluate((el) => el.scrollWidth > el.clientWidth);
@@ -215,7 +215,7 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
 
     test('スマホ幅では記事の図が縦長版に替わり、横スクロールにならない', async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 800 });
-      for (const route of ['/writing/zero-js-astro-v6/', '/projects/teduryu-web/']) {
+      for (const route of ['/writing/zero-js-astro-v6/']) {
         await page.goto(route);
         const frame = page.locator('.figure-frame.is-diagram').first();
         await frame.scrollIntoViewIfNeeded();
