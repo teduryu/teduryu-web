@@ -7,9 +7,19 @@ order: 2
 thumbnail: './thumbnail.svg'
 ---
 
+import experienceFlowNarrowSvg from './experience-flow-narrow.svg';
+import experienceFlowSvg from './experience-flow.svg';
+
 大学の学生どうしで過去の試験問題を共有するWebアプリ。大学のGoogleアカウントでログインし、管理者が承認した人だけが使える閉じた仕組みにしている。試験前になるとチャットや個人のドライブに散らばって探しにくくなりがちな過去問を、スマホからさっと開いて使える場にまとめるのが出発点だった。
 
 科目ごとに過去の試験問題を探してその場でプレビュー・ダウンロードでき、手元の紙の問題もスマホで撮った複数枚の画像からまとめてPDFにして投稿できる。探している科目の問題が見当たらないときは他の学生へリクエストを出せ、よく見返す問題はお気に入りに残しておける。普段スマホから開く場面を想定し、iPhoneの標準アプリになじむ落ち着いた見た目と操作感を目指した。
+
+<Figure
+  src={experienceFlowSvg}
+  narrow={experienceFlowNarrowSvg}
+  alt="過去問共有サイトの承認制ログインから科目検索・PDF閲覧・お気に入り・撮影PDF投稿・リクエストまでの利用体験図"
+  caption="学内承認制の入口の先に、探して読む流れと、手元の問題をPDF化して持ち寄る流れを一画面圏内にまとめた。"
+/>
 
 ## スマホで毎日使うための手触り
 

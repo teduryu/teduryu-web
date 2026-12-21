@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 448" width="360" height="448" role="img" aria-label="過去問共有サイトの承認制ログインから閲覧・投稿・リクエストまでの利用体験図（縦長）">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      [fill="#f5f6f8"] { fill: #25282e; }
+      [fill="#ffffff"] { fill: #2d3037; }
+      [fill="#22242a"] { fill: #e8eaee; }
+      [fill="#525763"] { fill: #b8bcc6; }
+      [fill="#6b707c"] { fill: #9da2ad; }
+      [fill="#9ea4b0"] { fill: #7c828e; }
+      [stroke="#9ea4b0"] { stroke: #7c828e; }
+      [stroke="#dcdfe5"] { stroke: #454a54; }
+      [fill="#2c5aa0"] { fill: #8fb4f0; }
+      [stroke="#2c5aa0"] { stroke: #8fb4f0; }
+    }
+  </style>
+  <rect width="360" height="448" rx="8" fill="#f5f6f8" />
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" fill="#22242a">
+    <rect x="20" y="20" width="320" height="106" rx="6" fill="#ffffff" stroke="#2c5aa0" stroke-width="1.2" />
+    <text x="180" y="48" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2c5aa0">閉じた入口</text>
+    <text x="180" y="74" text-anchor="middle" font-size="13" fill="#525763">大学のGoogleアカウント＋管理者承認</text>
+    <text x="180" y="98" text-anchor="middle" font-size="12" fill="#6b707c">iPhoneのホーム画面起動にも対応</text>
+
+    <path d="M180 126 V150" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
+    <polygon points="175,148 180,157 185,148" fill="#9ea4b0" />
+
+    <rect x="20" y="162" width="320" height="122" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="180" y="190" text-anchor="middle" font-size="14.5" font-weight="600">探す・その場で見る</text>
+    <text x="180" y="216" text-anchor="middle" font-size="13" fill="#525763">科目ごとに検索してPDFをプレビュー・保存</text>
+    <text x="180" y="238" text-anchor="middle" font-size="13" fill="#525763">よく見返す問題はお気に入りに残せる</text>
+    <text x="180" y="264" text-anchor="middle" font-size="12" fill="#6b707c">ブラウザ本来のスクロール操作を活かす</text>
+
+    <path d="M180 284 V308" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
+    <polygon points="175,306 180,315 185,306" fill="#9ea4b0" />
+
+    <rect x="20" y="320" width="320" height="108" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="180" y="348" text-anchor="middle" font-size="14.5" font-weight="600">みんなで集める</text>
+    <text x="180" y="376" text-anchor="middle" font-size="13" fill="#525763">紙の問題をスマホ撮影してまとめてPDF投稿</text>
+    <text x="180" y="400" text-anchor="middle" font-size="13" fill="#525763">見当たらない科目は他の学生へリクエスト</text>
+  </g>
+</svg>

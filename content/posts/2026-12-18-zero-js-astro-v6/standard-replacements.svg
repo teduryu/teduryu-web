@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 276" width="760" height="276" role="img" aria-label="個人ブログでJSが増えやすい4領域を標準HTML・CSS・ビルド時処理へ置き換えた対応図">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      [fill="#f5f6f8"] { fill: #25282e; }
+      [fill="#ffffff"] { fill: #2d3037; }
+      [fill="#22242a"] { fill: #e8eaee; }
+      [fill="#525763"] { fill: #b8bcc6; }
+      [fill="#6b707c"] { fill: #9da2ad; }
+      [fill="#9ea4b0"] { fill: #7c828e; }
+      [stroke="#9ea4b0"] { stroke: #7c828e; }
+      [stroke="#dcdfe5"] { stroke: #454a54; }
+      [fill="#2c5aa0"] { fill: #8fb4f0; }
+      [stroke="#2c5aa0"] { stroke: #8fb4f0; }
+    }
+  </style>
+  <rect width="760" height="276" rx="8" fill="#f5f6f8" />
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" fill="#22242a">
+    <text x="160" y="34" text-anchor="middle" font-size="12.5" font-weight="600" fill="#6b707c">JSを持ち込みがちな領域</text>
+    <text x="530" y="34" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2c5aa0">HTML / CSS / ビルド時処理で代替（0 KB JS）</text>
+
+    <rect x="24" y="48" width="272" height="44" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="160" y="75" text-anchor="middle" font-size="13.5" font-weight="600">脚注のポップアップ</text>
+    <path d="M296 70 H348" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
+    <polygon points="346,65 356,70 346,75" fill="#9ea4b0" />
+    <rect x="360" y="48" width="376" height="44" rx="6" fill="#ffffff" stroke="#2c5aa0" stroke-width="1.2" />
+    <text x="548" y="75" text-anchor="middle" font-size="13" fill="#525763">HTML popover="auto" ＋ popovertarget</text>
+
+    <rect x="24" y="104" width="272" height="44" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="160" y="131" text-anchor="middle" font-size="13.5" font-weight="600">ページ遷移と先読み</text>
+    <path d="M296 126 H348" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
+    <polygon points="346,121 356,126 346,131" fill="#9ea4b0" />
+    <rect x="360" y="104" width="376" height="44" rx="6" fill="#ffffff" stroke="#2c5aa0" stroke-width="1.2" />
+    <text x="548" y="131" text-anchor="middle" font-size="13" fill="#525763">@view-transition ＋ Speculation Rules</text>
+
+    <rect x="24" y="160" width="272" height="44" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="160" y="187" text-anchor="middle" font-size="13.5" font-weight="600">数式レンダリング</text>
+    <path d="M296 182 H348" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
+    <polygon points="346,177 356,182 346,187" fill="#9ea4b0" />
+    <rect x="360" y="160" width="376" height="44" rx="6" fill="#ffffff" stroke="#2c5aa0" stroke-width="1.2" />
+    <text x="548" y="187" text-anchor="middle" font-size="13" fill="#525763">rehype-katex（MathML出力・CSS/フォント不要）</text>
+
+    <rect x="24" y="216" width="272" height="44" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="160" y="243" text-anchor="middle" font-size="13.5" font-weight="600">ダークモード切替</text>
+    <path d="M296 238 H348" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
+    <polygon points="346,233 356,238 346,243" fill="#9ea4b0" />
+    <rect x="360" y="216" width="376" height="44" rx="6" fill="#ffffff" stroke="#2c5aa0" stroke-width="1.2" />
+    <text x="548" y="243" text-anchor="middle" font-size="13" fill="#525763">prefers-color-scheme（CSSトークンとSVG内style）</text>
+  </g>
+</svg>

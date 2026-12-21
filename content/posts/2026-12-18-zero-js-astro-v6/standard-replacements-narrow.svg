@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 404" width="360" height="404" role="img" aria-label="個人ブログでJSが増えやすい4領域を標準HTML・CSS・ビルド時処理へ置き換えた対応図（縦長）">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      [fill="#f5f6f8"] { fill: #25282e; }
+      [fill="#ffffff"] { fill: #2d3037; }
+      [fill="#22242a"] { fill: #e8eaee; }
+      [fill="#525763"] { fill: #b8bcc6; }
+      [fill="#6b707c"] { fill: #9da2ad; }
+      [fill="#9ea4b0"] { fill: #7c828e; }
+      [stroke="#9ea4b0"] { stroke: #7c828e; }
+      [stroke="#dcdfe5"] { stroke: #454a54; }
+      [fill="#2c5aa0"] { fill: #8fb4f0; }
+      [stroke="#2c5aa0"] { stroke: #8fb4f0; }
+    }
+  </style>
+  <rect width="360" height="404" rx="8" fill="#f5f6f8" />
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" fill="#22242a">
+    <text x="180" y="34" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2c5aa0">JSを使わず標準機能で置き換えた4か所</text>
+
+    <rect x="20" y="48" width="320" height="74" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="180" y="75" text-anchor="middle" font-size="14" font-weight="600">脚注のポップアップ</text>
+    <text x="180" y="102" text-anchor="middle" font-size="12.5" fill="#2c5aa0">HTML popover="auto" ＋ popovertarget</text>
+
+    <rect x="20" y="136" width="320" height="74" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="180" y="163" text-anchor="middle" font-size="14" font-weight="600">ページ遷移と先読み</text>
+    <text x="180" y="190" text-anchor="middle" font-size="12.5" fill="#2c5aa0">@view-transition ＋ Speculation Rules</text>
+
+    <rect x="20" y="224" width="320" height="74" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="180" y="251" text-anchor="middle" font-size="14" font-weight="600">数式レンダリング</text>
+    <text x="180" y="278" text-anchor="middle" font-size="12.5" fill="#2c5aa0">rehype-katex（MathML出力・フォント不要）</text>
+
+    <rect x="20" y="312" width="320" height="74" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="180" y="339" text-anchor="middle" font-size="14" font-weight="600">ダークモード切替</text>
+    <text x="180" y="366" text-anchor="middle" font-size="12.5" fill="#2c5aa0">prefers-color-scheme（CSS＋SVG内style）</text>
+  </g>
+</svg>
