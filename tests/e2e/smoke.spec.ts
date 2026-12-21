@@ -226,6 +226,71 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     }
   });
 
+  test.describe('英語自動切替（Accept-Language、ADR 0010）', () => {
+    test.use({ locale: 'en-US' });
+
+    for (const route of CORE_ROUTES) {
+      test(`${route} が英語で自動描画され、a11y 違反と横スクロール溢れがない`, async ({ page }) => {
+        const response = await page.goto(route);
+        expect(response?.status()).toBe(200);
+        expect(response?.headers().vary?.toLowerCase()).toContain('accept-language');
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        );
+        expect(overflow).toBe(false);
+
+        const axeResults = await new AxeBuilder({ page }).analyze();
+        expect(axeResults.violations, route).toEqual([]);
+      });
+    }
+
+    test('同じ URL のまま英語で 2 階層を行き来でき、切替ボタンは存在しない', async ({ page }) => {
+      await page.goto('/');
+      await expect(page.locator('header.site-top .top-links a')).toHaveCount(2);
+
+      await page
+        .getByRole('heading', { level: 2, name: /Projects/ })
+        .getByRole('link')
+        .click();
+      await expect(page).toHaveURL(/\/projects\/?$/);
+      await expect(page.getByRole('heading', { level: 1, name: 'Projects' })).toBeVisible();
+
+      await page
+        .getByRole('navigation', { name: 'Back' })
+        .getByRole('link', { name: /teduryu/ })
+        .click();
+      await expect(page).toHaveURL(/\/$/);
+
+      await page
+        .getByRole('heading', { level: 2, name: /Writing/ })
+        .getByRole('link')
+        .click();
+      await expect(page).toHaveURL(/\/writing\/?$/);
+      await expect(page.getByRole('heading', { level: 1, name: 'Writing' })).toBeVisible();
+
+      await page.goto('/writing/zero-js-astro-v6/');
+      await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
+      const ogImage = await page.locator('meta[property="og:image"]').getAttribute('content');
+      expect(ogImage).toContain('/og/en/writing/zero-js-astro-v6.png');
+
+      await page
+        .getByRole('navigation', { name: 'Back' })
+        .getByRole('link', { name: /Writing/ })
+        .click();
+      await expect(page).toHaveURL(/\/writing\/?$/);
+    });
+
+    test('英語環境では存在しないパスで英語 404 ページが返る', async ({ page }) => {
+      const response = await page.goto('/non-existent-route-check');
+      expect(response?.status()).toBe(404);
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('Page not found');
+    });
+  });
+
   test.describe('スマホ幅', () => {
     test.skip(({ isMobile }) => !isMobile, 'スマホ幅のプロジェクトだけで確かめる');
 

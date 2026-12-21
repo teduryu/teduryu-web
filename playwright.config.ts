@@ -10,6 +10,9 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: 'http://127.0.0.1:8787',
+    // Accept-Language による自動言語切替が入るため、既定のブラウザ言語を ja-JP に固定する。
+    // 英語版はテスト側で test.use({ locale: 'en-US' }) を明示して検証する。
+    locale: 'ja-JP',
     trace: 'on-first-retry',
   },
   projects: [

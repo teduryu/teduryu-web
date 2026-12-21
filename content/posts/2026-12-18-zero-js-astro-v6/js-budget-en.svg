@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 224" width="760" height="224" role="img" aria-label="Browser prefetch behavior and build-time JS budget enforcement diagram">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      [fill="#f5f6f8"] { fill: #25282e; }
+      [fill="#ffffff"] { fill: #2d3037; }
+      [fill="#22242a"] { fill: #e8eaee; }
+      [fill="#525763"] { fill: #b8bcc6; }
+      [fill="#6b707c"] { fill: #9da2ad; }
+      [fill="#9ea4b0"] { fill: #7c828e; }
+      [stroke="#9ea4b0"] { stroke: #7c828e; }
+      [stroke="#dcdfe5"] { stroke: #454a54; }
+      [fill="#2c5aa0"] { fill: #8fb4f0; }
+      [stroke="#2c5aa0"] { stroke: #8fb4f0; }
+    }
+  </style>
+  <rect width="760" height="224" rx="8" fill="#f5f6f8" />
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" fill="#22242a">
+    <rect x="24" y="24" width="218" height="122" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="133" y="54" text-anchor="middle" font-size="14" font-weight="600">Chrome &amp; supported</text>
+    <text x="133" y="82" text-anchor="middle" font-size="12.5" fill="#525763">Prefetch via Speculation Rules</text>
+    <text x="133" y="104" text-anchor="middle" font-size="12.5" fill="#525763">Fallback script exits immediately</text>
+    <text x="133" y="130" text-anchor="middle" font-size="11.5" fill="#6b707c">Also disabled on Save-Data</text>
+
+    <rect x="271" y="24" width="218" height="122" rx="6" fill="#ffffff" stroke="#2c5aa0" stroke-width="1.2" />
+    <text x="380" y="54" text-anchor="middle" font-size="14" font-weight="600" fill="#2c5aa0">iPhone Safari (exception)</text>
+    <text x="380" y="82" text-anchor="middle" font-size="12.5" fill="#525763">fetch visible internal links</text>
+    <text x="380" y="104" text-anchor="middle" font-size="12.5" fill="#525763">5-minute HTML cache</text>
+    <text x="380" y="130" text-anchor="middle" font-size="11.5" fill="#2c5aa0">Cap: 1 KB (1,024 bytes)</text>
+
+    <rect x="518" y="24" width="218" height="122" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="627" y="54" text-anchor="middle" font-size="14" font-weight="600">Pages with code blocks</text>
+    <text x="627" y="82" text-anchor="middle" font-size="12.5" fill="#525763">1 KB prefetch + 5 KB copy</text>
+    <text x="627" y="104" text-anchor="middle" font-size="12.5" fill="#525763">Omitted on non-code pages</text>
+    <text x="627" y="130" text-anchor="middle" font-size="11.5" fill="#6b707c">Cap: 6 KB (6,144 bytes)</text>
+
+    <rect x="24" y="164" width="712" height="38" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="380" y="188" text-anchor="middle" font-size="12.5" fill="#525763">Every build measures JS bytes in dist/ and fails CI if any page exceeds its cap</text>
+  </g>
+</svg>

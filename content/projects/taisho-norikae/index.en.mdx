@@ -1,0 +1,43 @@
+---
+title: 'Taisho 12 Tokyo Transit Guide'
+summary: 'A transit route planner for Greater Tokyo on August 31, 1923—the day before the Great Kanto Earthquake'
+visibility: 'private'
+featured: true
+order: 1
+thumbnail: './thumbnail.png'
+links:
+  website: 'https://taisho-norikae.pages.dev/'
+---
+
+import displayModesNarrowSvg from './display-modes-en-narrow.svg';
+import displayModesSvg from './display-modes-en.svg';
+import thumbnailImg from './thumbnail.png';
+
+A transit route planner for Greater Tokyo on August 31, 1923—the day before the Great Kanto Earthquake. Rather than looking at the pre-quake rail network as a static timeline or map, I wanted a tool that lets you trace how you would get from one station to another and how much it cost, with the same feel as a modern transit app.
+
+<Figure
+  src={thumbnailImg}
+  alt="Cover screen of Taisho 12 Tokyo Transit Guide, styled like washi paper with illustrations of the 1917 Railway Station Directory and a 1922 municipal tram transfer ticket"
+  caption="The entry screen uses period illustrations from the 1917 station directory and a 1922 tram transfer ticket to set the scene for Tokyo the day before the earthquake."
+/>
+
+Instead of splitting Government Railways and private lines apart, it combines Government Railways (Shosen), private railways, and Tokyo Municipal Trams into a single graph: 228 Government Railway stations, 445 private railway stations and stops, and 366 municipal tram stops. Enter a departure and arrival station to get transfer routes, estimated travel times, and fares shown in period sen and yen.
+
+## Taisho Inside, Modern Controls
+
+While the controls follow modern transit apps, the display switches between two modes: "Taisho" and "Modern." Taisho mode uses traditional kanji and historical kana orthography, rendering durations in kanji numerals and distances in miles after the 1917 *Tetsudo Teishajo Ichiran* (Railway Station Directory). Switching to Modern mode updates the wording to contemporary Japanese, distances to kilometers, and years to the Western calendar.
+
+<Figure
+  src={displayModesSvg}
+  narrow={displayModesNarrowSvg}
+  alt="Diagram showing how a single dataset of 1,039 stations and stops as of August 31, 1923 switches between Taisho Mode and Modern Mode"
+  caption="Both modes read the same underlying route and fare data, letting you move between period-accurate typography and modern units."
+/>
+
+The goal was to let you soak in the texture of historical sources or compare distances and fares with a modern sense of scale, without leaving the same dataset.
+
+## Never Invent Missing Historical Values
+
+The rule I cared about most in a historical tool was refusing to fill gaps with plausible guesses. No line segments, stations, or name changes that opened after August 31, 1923 are included. Even details found in later sources are checked against opening dates before entering the dataset—Motokaji Station, for example, was excluded because passenger service began after the reference date.
+
+The hardest part of sticking to that rule was schedules. Timetables from 1921 to 1923 are not available online, and the July 1923 timetable can only be read in libraries. For now, the app estimates travel time by distributing running times from period guidebooks across distances, and leaves unsupported times or fares blank rather than fabricating them. Aligning the data with actual printed timetables remains an open task once I get access to the primary sources.

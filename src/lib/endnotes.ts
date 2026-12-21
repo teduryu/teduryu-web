@@ -5,6 +5,7 @@
  */
 
 import { element, type HastNode, text, visitNodes } from './hast';
+import { type Locale, localeFromFilePath, UI_TEXT } from './i18n';
 
 export type { HastNode } from './hast';
 
@@ -12,6 +13,11 @@ interface Endnote {
   id: string;
   label: string;
   children: HastNode[];
+}
+
+interface VFileLike {
+  path?: string;
+  history?: string[];
 }
 
 const MDX_JSX_TYPES = new Set(['mdxJsxTextElement', 'mdxJsxFlowElement']);
@@ -35,7 +41,8 @@ export function collectEndnotes(tree: HastNode): Endnote[] {
   return notes;
 }
 
-export function buildEndnotesSection(notes: Endnote[]): HastNode {
+export function buildEndnotesSection(notes: Endnote[], locale: Locale = 'ja'): HastNode {
+  const ui = UI_TEXT[locale];
   const items = notes.map((note) =>
     element('li', { id: `fn-note-${note.id}`, className: ['endnote'] }, [
       element('span', { className: ['endnote-label'] }, [text(`[${note.label}]`)]),
@@ -47,22 +54,23 @@ export function buildEndnotesSection(notes: Endnote[]): HastNode {
         {
           href: `#fnref-${note.id}`,
           className: ['endnote-back'],
-          ariaLabel: `本文の脚注 ${note.label} に戻る`,
+          ariaLabel: ui.endnoteBack(note.label),
         },
         [text('↩')],
       ),
     ]),
   );
   return element('section', { className: ['endnotes'], ariaLabelledBy: 'endnotes-heading' }, [
-    element('h2', { id: 'endnotes-heading' }, [text('脚注')]),
+    element('h2', { id: 'endnotes-heading' }, [text(ui.endnotesHeading)]),
     element('ol', { className: ['endnotes-list'] }, items),
   ]);
 }
 
 export function rehypeEndnotes() {
-  return (tree: HastNode) => {
+  return (tree: HastNode, file?: VFileLike) => {
     const notes = collectEndnotes(tree);
     if (notes.length === 0) return;
-    tree.children = [...(tree.children ?? []), buildEndnotesSection(notes)];
+    const locale = localeFromFilePath(file?.path ?? file?.history?.[0]);
+    tree.children = [...(tree.children ?? []), buildEndnotesSection(notes, locale)];
   };
 }

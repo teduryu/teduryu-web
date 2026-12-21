@@ -20,9 +20,20 @@ function sha256Base64(text: string): string {
 }
 
 describe('Post-Build dist/ Audit', () => {
-  it('必須成果物（index.html, 404.html, rss.xml, llms.txt, og-default.png）が生成されている', () => {
+  it('必須成果物（日英のトップ・404・RSS・llms.txt・OGP）が生成されている', () => {
     expect(fs.existsSync(DIST_DIR), 'dist/ directory missing').toBe(true);
-    for (const required of ['index.html', '404.html', 'rss.xml', 'llms.txt', 'og-default.png']) {
+    for (const required of [
+      'index.html',
+      '404.html',
+      'rss.xml',
+      'llms.txt',
+      'og-default.png',
+      'en/index.html',
+      'en/404/index.html',
+      'en/rss.xml',
+      'en/llms.txt',
+      'og/en-default.png',
+    ]) {
       expect(
         fs.existsSync(path.join(DIST_DIR, required)),
         `Missing build output: ${required}`,
@@ -30,6 +41,10 @@ describe('Post-Build dist/ Audit', () => {
     }
     const ogPngs = walkFiles(path.join(DIST_DIR, 'og'), ['.png']);
     expect(ogPngs.length, 'Expected generated OGP PNGs under dist/og/').toBeGreaterThan(0);
+
+    const sitemapPath = path.join(DIST_DIR, 'sitemap-0.xml');
+    expect(fs.existsSync(sitemapPath), 'Missing sitemap-0.xml').toBe(true);
+    expect(fs.readFileSync(sitemapPath, 'utf8')).not.toContain('/en/');
   });
 
   it('通常ページは先読み 1 KB のみ、コードブロック含むページも極小コピー処理のみ', () => {

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 400" width="360" height="400" role="img" aria-label="Two-stage quality gate with local verification and GitHub Actions CI (vertical)">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      [fill="#f5f6f8"] { fill: #25282e; }
+      [fill="#ffffff"] { fill: #2d3037; }
+      [fill="#22242a"] { fill: #e8eaee; }
+      [fill="#525763"] { fill: #b8bcc6; }
+      [fill="#6b707c"] { fill: #9da2ad; }
+      [fill="#9ea4b0"] { fill: #7c828e; }
+      [stroke="#9ea4b0"] { stroke: #7c828e; }
+      [stroke="#dcdfe5"] { stroke: #454a54; }
+      [fill="#2c5aa0"] { fill: #8fb4f0; }
+      [stroke="#2c5aa0"] { stroke: #8fb4f0; }
+    }
+  </style>
+  <rect width="360" height="400" rx="8" fill="#f5f6f8" />
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" fill="#22242a">
+    <rect x="20" y="20" width="320" height="148" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="180" y="54" text-anchor="middle" font-size="15" font-weight="600">VM / Local (pnpm verify)</text>
+    <text x="180" y="84" text-anchor="middle" font-size="13" fill="#525763">Biome v2.6 + astro check + tsc</text>
+    <text x="180" y="108" text-anchor="middle" font-size="13" fill="#525763">Vitest (architecture &amp; content audit)</text>
+    <text x="180" y="132" text-anchor="middle" font-size="13" fill="#525763">astro build + dist/ JS budget audit</text>
+
+    <path d="M180 176 V210" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
+    <polygon points="175,210 180,220 185,210" fill="#9ea4b0" />
+
+    <rect x="20" y="232" width="320" height="148" rx="6" fill="#ffffff" stroke="#2c5aa0" stroke-width="1.2" />
+    <text x="180" y="266" text-anchor="middle" font-size="15" font-weight="600" fill="#2c5aa0">GitHub Actions CI / Preview</text>
+    <text x="180" y="296" text-anchor="middle" font-size="13" fill="#525763">Playwright E2E + zero axe violations</text>
+    <text x="180" y="320" text-anchor="middle" font-size="13" fill="#525763">Overflow &amp; protected-file checks</text>
+    <text x="180" y="344" text-anchor="middle" font-size="13" fill="#525763">Workers Preview URL (noindex)</text>
+  </g>
+</svg>

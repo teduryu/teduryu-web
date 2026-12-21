@@ -1,14 +1,18 @@
 ---
-/** 一覧（ItemRow を並べる）。項目がなければ「公開準備中です。」を出す。 */
+import { DEFAULT_LOCALE, type Locale, UI_TEXT } from '../../lib/i18n';
+
+/** 一覧（ItemRow を並べる）。項目がなければ準備中の案内を出す。 */
 interface Props {
   empty: boolean;
+  locale?: Locale;
 }
 
-const { empty } = Astro.props;
+const { empty, locale = DEFAULT_LOCALE } = Astro.props;
+const ui = UI_TEXT[locale];
 ---
 
 {empty ? (
-  <p class="empty-note">公開準備中です。</p>
+  <p class="empty-note">{ui.emptyList}</p>
 ) : (
   <ul class="item-list">
     <slot />

@@ -1,10 +1,18 @@
 ---
+import { EN_PREFIX, type Locale, UI_TEXT } from '../../lib/i18n';
+
 interface Props {
   id: string;
   label?: string;
+  locale?: Locale;
 }
 
-const { id, label = id } = Astro.props;
+const {
+  id,
+  label = id,
+  locale = Astro.url.pathname.startsWith(`${EN_PREFIX}/`) ? 'en' : 'ja',
+} = Astro.props;
+const ui = UI_TEXT[locale];
 const popoverId = `fn-${id}`;
 ---
 
@@ -13,19 +21,19 @@ const popoverId = `fn-${id}`;
     type="button"
     class="fn-trigger"
     popovertarget={popoverId}
-    aria-label={`脚注 ${label} を表示`}
+    aria-label={ui.footnoteShow(label)}
   >
     [{label}]
   </button>
   <span id={popoverId} popover="auto" class="fn-popover" role="note">
     <span class="fn-popover-head">
-      <span class="fn-popover-label">注 {label}</span>
+      <span class="fn-popover-label">{ui.footnoteLabel(label)}</span>
       <button
         type="button"
         class="fn-close"
         popovertarget={popoverId}
         popovertargetaction="hide"
-        aria-label="脚注を閉じる"
+        aria-label={ui.footnoteClose}
       >
         ×
       </button>

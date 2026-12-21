@@ -1,0 +1,68 @@
+---
+title: 'Building a Personal Site with Astro v6 and Standard HTML/CSS'
+description: 'How I built footnotes, math, page transitions, and OG images with almost zero client-side JS'
+publishedAt: 2026-12-18
+draft: false
+---
+
+import jsBudgetNarrowSvg from './js-budget-en-narrow.svg';
+import jsBudgetSvg from './js-budget-en.svg';
+import pipelineNarrowSvg from './pipeline-en-narrow.svg';
+import pipelineSvg from './pipeline-en.svg';
+import standardReplacementsNarrowSvg from './standard-replacements-en-narrow.svg';
+import standardReplacementsSvg from './standard-replacements-en.svg';
+
+When rebuilding my personal site, the first constraint I set was running no JavaScript in the reader's browser. Client-side JS on a personal blog almost always creeps in through the same handful of features: footnote popups, page transitions, math rendering, and theme switching. Pushing standard HTML, CSS, and build-time transforms as far as they would go got me through footnotes, math, transitions, and OG images with zero JS. Testing on an actual iPhone did turn up one friction point, though, which led to a single exception: a prefetch script under 1 KB.
+
+## Replacing Common JS Features with Web Standards
+
+At design time, the two places I felt tempted to reach for JS were footnote popups and page transitions.
+
+<Figure
+  src={standardReplacementsSvg}
+  narrow={standardReplacementsNarrowSvg}
+  alt="Mapping diagram showing footnote popups, page transitions, math rendering, and dark mode replaced with standard HTML, CSS, and build-time transforms"
+  caption="Four places where client-side JS usually grows, replaced entirely by HTML/CSS standards and build-time processing."
+/>
+
+Footnotes open and close using only HTML `popover="auto"` and `popovertarget`. Tapping a reference number floats the note; tapping outside dismisses it. There are no click handlers and no inline `style` attributes.
+
+For page transitions, I skipped JS routers like `<ClientRouter />` and relied on `@view-transition { navigation: auto; }` with Speculation Rules. In Chrome, hovering over a link starts rendering the next page in the background, so ordinary anchor navigation already feels snappy.
+
+<Callout title="Rendering Math as MathML">
+  KaTeX's default HTML output injects inline `style` attributes on individual elements, which breaks under a strict CSP that disallows `unsafe-inline`. Passing `output: 'mathml'` to `rehype-katex` emits pure MathML instead—keeping the CSP strict while dropping KaTeX's CSS and web fonts altogether.
+</Callout>
+
+## The Brief Pause on iPhone Safari
+
+Even though navigation felt instant in Chrome, tapping a link in iPhone Safari left a noticeable pause before the screen began to change. Safari does not support Speculation Rules or `<link rel="prefetch">` by default, and HTML responses were not cached, so every tap waited on a fresh round trip to the server.
+
+I could have stuck to strict zero JS on principle, but leaving a hitch on the phone I use every day missed the point. Instead, I made one narrow exception: a tiny script that prefetches visible internal links with `fetch`, paired with a 5-minute HTML cache header. It exits immediately in browsers that support Speculation Rules or when Save-Data is enabled, so it can be deleted cleanly once Safari catches up.
+
+<Figure
+  src={jsBudgetSvg}
+  narrow={jsBudgetNarrowSvg}
+  alt="Diagram of Speculation Rules in Chrome, the 1 KB prefetch exception for iPhone Safari, the 6 KB cap for pages with code blocks, and automated CI byte checks"
+  caption="Allowed exceptions and per-page JS byte caps are enforced mechanically by the post-build dist audit."
+/>
+
+Once you allow one exception, JS tends to grow quietly over time. To stop that, every build measures script bytes across `dist/` and fails CI if any regular page exceeds 1 KB (1,024 bytes). Pages containing code blocks get a 6 KB (6,144 bytes) ceiling to cover the copy-button script.
+
+## Why Light-Only Mode Did Not Survive Night Reading
+
+Initially, the site was light-only because a theme toggle and preference persistence would have meant adding client-side JS. Then I opened it at night on an iPhone in dark mode and got blinded by a pure white page.
+
+You do not need a toggle button to support dark mode. Following the OS setting with `prefers-color-scheme` only requires swapping CSS custom property values, adding zero bytes of JS. Because article diagrams are loaded as `<img>` SVGs and cannot read page CSS, each SVG also carries its own `@media (prefers-color-scheme: dark)` rules inside `<style>`, checked automatically by unit tests.
+
+## Only Verified Builds Reach Production
+
+<Figure
+  src={pipelineSvg}
+  narrow={pipelineNarrowSvg}
+  alt="Two-stage verification flow showing local pnpm verify checks followed by GitHub Actions Playwright, axe, and Preview deploy"
+  caption="Fast browserless checks run locally, while real-browser E2E and accessibility checks run together in GitHub Actions."
+/>
+
+Verification is split into two stages. Locally, `pnpm verify` runs linting, typechecking, architecture rules, content audits, and post-build JS budget checks without launching a browser. Real-browser E2E and axe accessibility checks run in GitHub Actions.
+
+Only builds that pass every check are deployed to production. Early on, deployment ran in parallel without waiting for CI, which once pushed a failing build live. Because free private repositories do not offer branch protection, gating deployment behind CI was the most reliable safeguard.

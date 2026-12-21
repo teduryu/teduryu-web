@@ -1,0 +1,46 @@
+---
+title: 'teduryu-web'
+summary: 'This site itself—built to stay light and focused on reading, and simple enough to reuse for future sites'
+visibility: 'private'
+featured: true
+order: 3
+thumbnail: './thumbnail.png'
+thumbnailDark: './thumbnail-dark.png'
+---
+
+import siteStructureNarrowSvg from './site-structure-en-narrow.svg';
+import siteStructureSvg from './site-structure-en.svg';
+import thumbnailDarkImg from './thumbnail-dark.png';
+import thumbnailImg from './thumbnail.png';
+
+The site you are reading right now. I built it as one place to keep what I make and what I write, and as a plain, reusable baseline for future websites.
+
+Personal portfolios tend to get heavy once you pile on search bars, theme toggles, decorative effects, and analytics—and the heavier they get, the harder they are to maintain. I started from subtraction instead: remove anything that is not needed for reading, and keep every page light and fast to open.
+
+## Removing Everything That Does Not Help You Read
+
+The entire site has only two tiers: Home, Lists, and Details. There is no About page, no site search, no tags, and no breadcrumbs. Looking at the site on my phone, I questioned whether even my affiliation, bio, or footer earned their space, and removed them one by one.
+
+<Figure
+  src={siteStructureSvg}
+  narrow={siteStructureNarrowSvg}
+  alt="Diagram of teduryu-web showing the shared header and two-tier structure of Home, Lists, and Details"
+  caption="Only a back link on the left and two icons on the right stay in the header, leaving a two-tier structure with no About page or footer."
+/>
+
+I still wanted contact links to be reachable from any page, so instead of keeping a footer, I placed just GitHub and email icons on the right edge of the header. List items originally used thin divider lines, which looked like plain text and felt hard to tap, so I switched to subtle rounded surfaces. On the Projects list, each item carries a thumbnail so you can get a sense of the work at a glance.
+
+## What Changed After Using It on a Real Phone
+
+The first version was light mode only. Opening the site at night on an iPhone set to dark mode, however, meant getting hit with a bright white screen. Rather than adding a toggle button, I tied the palette directly to the device's appearance setting—keeping both the interface and implementation simple while making night reading comfortable.
+
+<Figure
+  src={thumbnailImg}
+  dark={thumbnailDarkImg}
+  alt="Article detail screen of teduryu-web switching automatically between light and dark mode based on the OS appearance setting"
+  caption="Actual article detail view. Without any toggle button, both the palette and figures follow the device's light or dark appearance."
+/>
+
+Page navigation brought another lesson you only notice on real hardware. Transitions felt instant on desktop, but tapping a link in iPhone Safari had a brief pause before the next page appeared. Adding a tiny prefetch step for visible links smoothed out that pause on mobile as well.
+
+The technical tradeoffs and build-time mechanics behind these choices are covered in detail in [the Writing article](/writing/zero-js-astro-v6/).

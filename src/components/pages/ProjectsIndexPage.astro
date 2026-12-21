@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import ListLayout from '../../layouts/ListLayout.astro';
+import { mergeLocalizedEntries, sortProjects } from '../../lib/content';
+import { DEFAULT_LOCALE, type Locale, UI_TEXT } from '../../lib/i18n';
+import { projectPath } from '../../lib/routes';
+import ItemList from '../ui/ItemList.astro';
+import ItemRow from '../ui/ItemRow.astro';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const ui = UI_TEXT[locale];
+
+const jaProjects = await getCollection('projects');
+const localizedProjects =
+  locale === 'en'
+    ? mergeLocalizedEntries(jaProjects, await getCollection('projectsEn'))
+    : jaProjects;
+const projects = sortProjects(localizedProjects, locale);
+const firstThumbIndex = projects.findIndex((project) => Boolean(project.data.thumbnail));
+---
+
+<ListLayout locale={locale} title={ui.projects} description={ui.projectsDescription}>
+  <ItemList locale={locale} empty={projects.length === 0}>
+    {projects.map((project, index) => (
+      <ItemRow
+        locale={locale}
+        kind="project"
+        href={projectPath(project.id)}
+        title={project.data.title}
+        summary={project.data.summary}
+        thumbnail={project.data.thumbnail}
+        thumbnailDark={project.data.thumbnailDark}
+        eager={index === firstThumbIndex}
+      />
+    ))}
+  </ItemList>
+</ListLayout>

@@ -4,7 +4,7 @@ import { Resvg } from '@resvg/resvg-js';
 import satori, { type SatoriOptions } from 'satori';
 import { PALETTE } from '../config/palette';
 import { SITE } from '../config/site';
-import { segmentJapanese } from './phrase';
+import { segmentText } from './phrase';
 
 /** OG 画像（Satori + Resvg + BudouX）。ビルド時だけ動く（ページ側は prerender = true）。 */
 
@@ -16,8 +16,10 @@ export interface OgOptions {
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
-/** これより長いタイトルは文字を一段小さくする。 */
-const LONG_TITLE_LENGTH = 28;
+/** これより長いタイトルは文字を一段小さくする（日本語は 28 文字、英字のみは 42 文字）。 */
+const LONG_TITLE_LENGTH_JA = 28;
+const LONG_TITLE_LENGTH_EN = 42;
+const HAS_JAPANESE = /[\u3040-\u30ff\u3400-\u9fff]/;
 const FONT_FAMILY = 'BIZ UDPGothic';
 const FONTS_DIR = path.join(process.cwd(), 'src/assets/fonts');
 
@@ -66,20 +68,21 @@ function kicker(section: string | undefined): OgElement {
   );
 }
 
-/** タイトルと副題は BudouX の文節ごとに区切り、文節の途中で折り返さない。 */
+/** タイトルと副題は日本語なら BudouX の文節ごと、英語なら単語ごとに区切って折り返す。 */
 function titleBlock(title: string, subtitle: string | undefined): OgElement {
+  const longLimit = HAS_JAPANESE.test(title) ? LONG_TITLE_LENGTH_JA : LONG_TITLE_LENGTH_EN;
   const heading = h(
     'div',
     {
       display: 'flex',
       flexWrap: 'wrap',
-      fontSize: title.length > LONG_TITLE_LENGTH ? '46px' : '54px',
+      fontSize: title.length > longLimit ? '46px' : '54px',
       fontWeight: 700,
       lineHeight: 1.38,
       letterSpacing: '-0.02em',
       color: PALETTE.og.heading,
     },
-    segmentJapanese(title).map((chunk) => h('span', { whiteSpace: 'pre' }, chunk)),
+    segmentText(title).map((chunk) => h('span', { whiteSpace: 'pre' }, chunk)),
   );
   const children = subtitle
     ? [
@@ -93,7 +96,7 @@ function titleBlock(title: string, subtitle: string | undefined): OgElement {
             lineHeight: 1.6,
             color: PALETTE.og.secondary,
           },
-          segmentJapanese(subtitle).map((chunk) => h('span', { whiteSpace: 'pre' }, chunk)),
+          segmentText(subtitle).map((chunk) => h('span', { whiteSpace: 'pre' }, chunk)),
         ),
       ]
     : [heading];

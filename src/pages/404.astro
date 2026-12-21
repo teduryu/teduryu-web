@@ -1,31 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { HOME_PATH } from '../lib/routes';
+import NotFoundPage from '../components/pages/NotFoundPage.astro';
 ---
 
-<BaseLayout
-  title="404"
-  description="ページが見つかりませんでした。"
-  noindex={true}
-  back={{ href: HOME_PATH, label: 'teduryu' }}
->
-  <section class="not-found">
-    <h1>ページが見つかりませんでした</h1>
-    <p>お探しのページは移動または削除された可能性があります。左上の「← teduryu」からトップに戻れます。</p>
-  </section>
-</BaseLayout>
-
-<style>
-  .not-found {
-    display: grid;
-    gap: 1rem;
-  }
-
-  h1 {
-    font-size: var(--font-size-page-title);
-  }
-
-  p {
-    color: var(--fg-secondary);
-  }
-</style>
+<NotFoundPage locale="ja" />

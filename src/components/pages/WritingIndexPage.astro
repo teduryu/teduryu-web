@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import ListLayout from '../../layouts/ListLayout.astro';
+import { filterAndSortPosts, mergeLocalizedEntries } from '../../lib/content';
+import { DEFAULT_LOCALE, type Locale, UI_TEXT } from '../../lib/i18n';
+import { postPath } from '../../lib/routes';
+import ItemList from '../ui/ItemList.astro';
+import ItemRow from '../ui/ItemRow.astro';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const ui = UI_TEXT[locale];
+
+const jaPosts = await getCollection('posts');
+const localizedPosts =
+  locale === 'en' ? mergeLocalizedEntries(jaPosts, await getCollection('postsEn')) : jaPosts;
+const posts = filterAndSortPosts(localizedPosts, import.meta.env.PROD);
+---
+
+<ListLayout locale={locale} title={ui.writing} description={ui.writingDescription}>
+  <ItemList locale={locale} empty={posts.length === 0}>
+    {posts.map((post) => (
+      <ItemRow
+        locale={locale}
+        kind="post"
+        href={postPath(post.id)}
+        title={post.data.title}
+        summary={post.data.description}
+      />
+    ))}
+  </ItemList>
+</ListLayout>

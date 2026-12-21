@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { DEFAULT_LOCALE, type Locale, UI_TEXT } from '../../lib/i18n';
+import { HOME_PATH } from '../../lib/routes';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const ui = UI_TEXT[locale];
+---
+
+<BaseLayout
+  locale={locale}
+  title="404"
+  description={ui.notFoundDescription}
+  noindex={true}
+  back={{ href: HOME_PATH, label: 'teduryu' }}
+>
+  <section class="not-found">
+    <h1>{ui.notFoundTitle}</h1>
+    <p>{ui.notFoundBody}</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    gap: 1rem;
+  }
+
+  h1 {
+    font-size: var(--font-size-page-title);
+  }
+
+  p {
+    color: var(--fg-secondary);
+  }
+</style>

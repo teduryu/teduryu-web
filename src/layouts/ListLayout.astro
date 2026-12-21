@@ -1,17 +1,24 @@
 ---
+import { DEFAULT_LOCALE, type Locale } from '../lib/i18n';
 import { HOME_PATH } from '../lib/routes';
 import BaseLayout from './BaseLayout.astro';
 
 /** 一覧ページ（/projects・/writing）の共通の骨組み：トップへの戻りリンクと見出し。 */
 interface Props {
+  locale?: Locale;
   title: string;
   description: string;
 }
 
-const { title, description } = Astro.props;
+const { locale = DEFAULT_LOCALE, title, description } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description} back={{ href: HOME_PATH, label: 'teduryu' }}>
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  back={{ href: HOME_PATH, label: 'teduryu' }}
+>
   <section>
     <header class="page-header">
       <h1>{title}</h1>

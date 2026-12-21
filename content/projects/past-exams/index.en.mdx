@@ -1,0 +1,32 @@
+---
+title: 'Past Exam Archive'
+summary: 'A closed web app for university students to share past exam papers'
+visibility: 'private'
+featured: true
+order: 2
+thumbnail: './thumbnail.svg'
+---
+
+import experienceFlowNarrowSvg from './experience-flow-en-narrow.svg';
+import experienceFlowSvg from './experience-flow-en.svg';
+
+A web app for university students to share past exam papers with one another. Access is closed to users who sign in with a university Google account and receive administrator approval. Before exams, past papers tend to scatter across group chats and personal cloud drives; I built this so students could open everything quickly from their phones in one place.
+
+Students can search past exams by course, preview or download PDFs on the spot, and photograph paper exams on their phone to combine multiple pages into a single PDF upload. If a course is missing, anyone can post a request to other students, and frequently referenced exams can be bookmarked as favorites. Since most people open it on their phones, I aimed for a calm look and feel close to built-in iPhone apps.
+
+<Figure
+  src={experienceFlowSvg}
+  narrow={experienceFlowNarrowSvg}
+  alt="User flow diagram of Past Exam Archive covering approval-gated login, course search, PDF preview, favorites, photo-to-PDF uploads, and course requests"
+  caption="Behind an approval-gated login, finding and reading papers sits alongside contributing paper exams as PDFs and requesting missing courses."
+/>
+
+## Getting the Mobile Feel Right
+
+In practice, students rarely open the site from a browser tab each time—most add it to their iPhone Home Screen and launch it like a native app. As soon as we tried that, Google sign-in stopped working. Browser privacy protections conflicted with the restrictions placed on Home Screen web apps, and it took reworking the sign-in flow before login worked reliably from the Home Screen.
+
+The other area that took trial and error was the PDF viewer. Reading an exam paper on a phone means constantly pinching to zoom into small equations and diagrams while scrolling back and forth. Every custom touch handler I layered on fought against natural finger movement, so I ended up stepping back and letting the browser's native scrolling do the work.
+
+## Built to Last Across Exam Seasons
+
+Over time, the app has gone through internal rewrites and even a domain change. When moving domains, I assumed old links would still be sitting in campus notes and chat logs, so previous URLs redirect straight to the new address. For a tool students come back to every exam season, making sure old links keep working mattered more than a clean slate.

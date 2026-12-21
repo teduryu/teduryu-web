@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   absoluteUrl,
+  defaultOgImagePath,
   ogImagePath,
   postOgSlug,
   postPath,
@@ -14,9 +15,13 @@ describe('routes', () => {
     expect(projectPath('teduryu-web')).toBe('/projects/teduryu-web/');
   });
 
-  it('OG 画像のパスは slug から作る', () => {
+  it('OG 画像のパスは slug と言語から作る', () => {
     expect(ogImagePath(postOgSlug('a'))).toBe('/og/writing/a.png');
     expect(ogImagePath(projectOgSlug('b'))).toBe('/og/projects/b.png');
+    expect(ogImagePath(postOgSlug('a', 'en'))).toBe('/og/en/writing/a.png');
+    expect(ogImagePath(projectOgSlug('b', 'en'))).toBe('/og/en/projects/b.png');
+    expect(defaultOgImagePath('ja')).toBe('/og-default.png');
+    expect(defaultOgImagePath('en')).toBe('/og/en-default.png');
   });
 
   it('サイトの URL と結んで絶対 URL にする', () => {

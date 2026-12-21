@@ -1,0 +1,37 @@
+---
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import Callout from '../../../components/mdx/Callout.astro';
+import Figure from '../../../components/mdx/Figure.astro';
+import Footnote from '../../../components/mdx/Footnote.astro';
+import ProjectLayout from '../../../layouts/ProjectLayout.astro';
+import { mergeLocalizedEntries } from '../../../lib/content';
+import { ogImagePath, projectOgSlug } from '../../../lib/routes';
+
+export async function getStaticPaths() {
+  const jaProjects = await getCollection('projects');
+  const enProjects = await getCollection('projectsEn');
+  const projects = mergeLocalizedEntries(jaProjects, enProjects);
+
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'> | CollectionEntry<'projectsEn'>;
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<ProjectLayout
+  locale="en"
+  title={project.data.title}
+  summary={project.data.summary}
+  links={project.data.links}
+  ogImage={ogImagePath(projectOgSlug(project.id, 'en'))}
+>
+  <Content components={{ Callout, Figure, Footnote }} />
+</ProjectLayout>

@@ -1,4 +1,5 @@
 ---
+import { DEFAULT_LOCALE, type Locale } from '../lib/i18n';
 import { phraseHtml } from '../lib/phrase';
 import BaseLayout from './BaseLayout.astro';
 
@@ -7,6 +8,7 @@ import BaseLayout from './BaseLayout.astro';
  * 見出しの下に置くもの（プロジェクトの外部リンクなど）は slot="meta" で渡す。
  */
 interface Props {
+  locale?: Locale;
   title: string;
   description: string;
   /** 戻り先の一覧。ヘッダーの戻りリンクと末尾の戻りリンクの両方に使う。 */
@@ -18,10 +20,20 @@ interface Props {
   kind: 'post' | 'project';
 }
 
-const { title, description, back, ogType, ogImage, jsonLd, kind } = Astro.props;
+const {
+  locale = DEFAULT_LOCALE,
+  title,
+  description,
+  back,
+  ogType,
+  ogImage,
+  jsonLd,
+  kind,
+} = Astro.props;
 ---
 
 <BaseLayout
+  locale={locale}
   title={title}
   description={description}
   back={back}
@@ -31,7 +43,10 @@ const { title, description, back, ogType, ogImage, jsonLd, kind } = Astro.props;
 >
   <article>
     <header class="page-header">
-      <h1 class:list={['phrase', { 'has-gap': kind === 'project' }]} set:html={phraseHtml(title)} />
+      <h1
+        class:list={[{ phrase: locale === 'ja', 'has-gap': kind === 'project' }]}
+        set:html={phraseHtml(title, locale)}
+      />
       <slot name="meta" />
     </header>
 

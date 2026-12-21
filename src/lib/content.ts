@@ -1,3 +1,4 @@
+import type { Locale } from './i18n';
 import type { PostData, ProjectData } from './schema';
 
 export interface PostLike {
@@ -21,14 +22,30 @@ export function filterAndSortPosts<T extends PostLike>(posts: readonly T[], isPr
     .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
 }
 
-export function sortProjects<T extends ProjectLike>(projects: readonly T[]): T[] {
+export function sortProjects<T extends ProjectLike>(
+  projects: readonly T[],
+  locale: Locale = 'ja',
+): T[] {
   return [...projects].sort(
-    (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title, 'ja'),
+    (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title, locale),
   );
 }
 
-export function getFeaturedProjects<T extends ProjectLike>(projects: readonly T[], limit = 3): T[] {
-  const sorted = sortProjects(projects);
+export function getFeaturedProjects<T extends ProjectLike>(
+  projects: readonly T[],
+  limit = 3,
+  locale: Locale = 'ja',
+): T[] {
+  const sorted = sortProjects(projects, locale);
   const featured = sorted.filter((p) => p.data.featured);
   return (featured.length > 0 ? featured : sorted).slice(0, limit);
+}
+
+/** 翻訳済みエントリを優先し、未翻訳の slug は既定（日本語）エントリへフォールバックする。 */
+export function mergeLocalizedEntries<A extends { id: string }, B extends { id: string }>(
+  fallback: readonly A[],
+  localized: readonly B[],
+): (A | B)[] {
+  const localizedById = new Map(localized.map((entry) => [entry.id, entry]));
+  return fallback.map((entry) => localizedById.get(entry.id) ?? entry);
 }
