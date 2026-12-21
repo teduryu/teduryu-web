@@ -12,6 +12,15 @@ const posts = defineCollection({
   schema: postSchema,
 });
 
+const postsEn = defineCollection({
+  loader: glob({
+    pattern: '*/index.en.{md,mdx}',
+    base: './content/posts',
+    generateId: ({ entry }) => normalizePostSlug(entry),
+  }),
+  schema: postSchema,
+});
+
 const projects = defineCollection({
   loader: glob({
     pattern: '*/index.{md,mdx}',
@@ -21,4 +30,13 @@ const projects = defineCollection({
   schema: ({ image }) => createProjectSchema(image),
 });
 
-export const collections = { posts, projects };
+const projectsEn = defineCollection({
+  loader: glob({
+    pattern: '*/index.en.{md,mdx}',
+    base: './content/projects',
+    generateId: ({ entry }) => normalizeProjectSlug(entry),
+  }),
+  schema: ({ image }) => createProjectSchema(image),
+});
+
+export const collections = { posts, postsEn, projects, projectsEn };

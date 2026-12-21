@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 404" width="360" height="404" role="img" aria-label="Four areas where personal blogs often add JS, replaced by standard HTML, CSS, and build-time transforms (vertical)">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      [fill="#f5f6f8"] { fill: #25282e; }
+      [fill="#ffffff"] { fill: #2d3037; }
+      [fill="#22242a"] { fill: #e8eaee; }
+      [fill="#525763"] { fill: #b8bcc6; }
+      [fill="#6b707c"] { fill: #9da2ad; }
+      [fill="#9ea4b0"] { fill: #7c828e; }
+      [stroke="#9ea4b0"] { stroke: #7c828e; }
+      [stroke="#dcdfe5"] { stroke: #454a54; }
+      [fill="#2c5aa0"] { fill: #8fb4f0; }
+      [stroke="#2c5aa0"] { stroke: #8fb4f0; }
+    }
+  </style>
+  <rect width="360" height="404" rx="8" fill="#f5f6f8" />
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" fill="#22242a">
+    <text x="180" y="34" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2c5aa0">4 JS-heavy areas replaced by Web standards</text>
+
+    <rect x="20" y="48" width="320" height="74" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="180" y="75" text-anchor="middle" font-size="14" font-weight="600">Footnote popups</text>
+    <text x="180" y="102" text-anchor="middle" font-size="12.5" fill="#2c5aa0">HTML popover="auto" + popovertarget</text>
+
+    <rect x="20" y="136" width="320" height="74" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="180" y="163" text-anchor="middle" font-size="14" font-weight="600">Page transitions &amp; prefetch</text>
+    <text x="180" y="190" text-anchor="middle" font-size="12.5" fill="#2c5aa0">@view-transition + Speculation Rules</text>
+
+    <rect x="20" y="224" width="320" height="74" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="180" y="251" text-anchor="middle" font-size="14" font-weight="600">Math rendering</text>
+    <text x="180" y="278" text-anchor="middle" font-size="12.5" fill="#2c5aa0">rehype-katex (MathML, no web fonts)</text>
+
+    <rect x="20" y="312" width="320" height="74" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="180" y="339" text-anchor="middle" font-size="14" font-weight="600">Dark mode switching</text>
+    <text x="180" y="366" text-anchor="middle" font-size="12.5" fill="#2c5aa0">prefers-color-scheme (CSS + SVG style)</text>
+  </g>
+</svg>

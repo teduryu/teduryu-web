@@ -1,0 +1,39 @@
+---
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import Callout from '../../../components/mdx/Callout.astro';
+import Figure from '../../../components/mdx/Figure.astro';
+import Footnote from '../../../components/mdx/Footnote.astro';
+import PostLayout from '../../../layouts/PostLayout.astro';
+import { getVisibleLocalizedPosts } from '../../../lib/content';
+import { ogImagePath, postOgSlug } from '../../../lib/routes';
+
+export async function getStaticPaths() {
+  const jaPosts = await getCollection('posts');
+  const enPosts = await getCollection('postsEn');
+  const posts = getVisibleLocalizedPosts(jaPosts, enPosts, import.meta.env.PROD);
+
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'posts'> | CollectionEntry<'postsEn'>;
+}
+
+const { post } = Astro.props;
+const contentLocale = post.collection === 'postsEn' ? 'en' : 'ja';
+const { Content } = await render(post);
+---
+
+<PostLayout
+  locale="en"
+  contentLocale={contentLocale}
+  title={post.data.title}
+  description={post.data.description}
+  publishedAt={post.data.publishedAt}
+  ogImage={ogImagePath(postOgSlug(post.id, 'en'))}
+>
+  <Content components={{ Callout, Figure, Footnote }} />
+</PostLayout>

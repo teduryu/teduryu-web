@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-label="Two-stage quality gate with local verification and GitHub Actions CI">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      [fill="#f5f6f8"] { fill: #25282e; }
+      [fill="#ffffff"] { fill: #2d3037; }
+      [fill="#22242a"] { fill: #e8eaee; }
+      [fill="#525763"] { fill: #b8bcc6; }
+      [fill="#6b707c"] { fill: #9da2ad; }
+      [fill="#9ea4b0"] { fill: #7c828e; }
+      [stroke="#9ea4b0"] { stroke: #7c828e; }
+      [stroke="#dcdfe5"] { stroke: #454a54; }
+      [fill="#2c5aa0"] { fill: #8fb4f0; }
+      [stroke="#2c5aa0"] { stroke: #8fb4f0; }
+    }
+  </style>
+  <rect width="760" height="200" rx="8" fill="#f5f6f8" />
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" fill="#22242a">
+    <rect x="28" y="36" width="320" height="128" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="188" y="68" text-anchor="middle" font-size="15" font-weight="600">VM / Local (pnpm verify)</text>
+    <text x="188" y="96" text-anchor="middle" font-size="13" fill="#525763">Biome v2.6 + astro check + tsc</text>
+    <text x="188" y="118" text-anchor="middle" font-size="13" fill="#525763">Vitest (architecture &amp; content audit)</text>
+    <text x="188" y="140" text-anchor="middle" font-size="13" fill="#525763">astro build + dist/ JS budget audit</text>
+
+    <path d="M356 100 H402" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
+    <polygon points="402,95 412,100 402,105" fill="#9ea4b0" />
+
+    <rect x="418" y="36" width="314" height="128" rx="6" fill="#ffffff" stroke="#2c5aa0" stroke-width="1.2" />
+    <text x="575" y="68" text-anchor="middle" font-size="15" font-weight="600" fill="#2c5aa0">GitHub Actions CI / Preview</text>
+    <text x="575" y="96" text-anchor="middle" font-size="13" fill="#525763">Playwright E2E + zero axe violations</text>
+    <text x="575" y="118" text-anchor="middle" font-size="13" fill="#525763">Overflow &amp; protected-file checks</text>
+    <text x="575" y="140" text-anchor="middle" font-size="13" fill="#525763">Workers Preview URL (noindex)</text>
+  </g>
+</svg>

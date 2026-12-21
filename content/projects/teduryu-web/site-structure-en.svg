@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 228" width="760" height="228" role="img" aria-label="Two-tier information architecture and stripped-down chrome diagram of teduryu-web">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      [fill="#f5f6f8"] { fill: #25282e; }
+      [fill="#ffffff"] { fill: #2d3037; }
+      [fill="#22242a"] { fill: #e8eaee; }
+      [fill="#525763"] { fill: #b8bcc6; }
+      [fill="#6b707c"] { fill: #9da2ad; }
+      [fill="#9ea4b0"] { fill: #7c828e; }
+      [stroke="#9ea4b0"] { stroke: #7c828e; }
+      [stroke="#dcdfe5"] { stroke: #454a54; }
+      [fill="#2c5aa0"] { fill: #8fb4f0; }
+      [stroke="#2c5aa0"] { stroke: #8fb4f0; }
+    }
+  </style>
+  <rect width="760" height="228" rx="8" fill="#f5f6f8" />
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" fill="#22242a">
+    <rect x="24" y="20" width="712" height="44" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="44" y="47" font-size="13" font-weight="600">Shared Header</text>
+    <text x="155" y="47" font-size="12.5" fill="#525763">Left: site name or single back link / Right: GitHub &amp; email icons</text>
+    <text x="716" y="47" text-anchor="end" font-size="12" fill="#6b707c">No footer</text>
+
+    <rect x="24" y="84" width="186" height="120" rx="6" fill="#ffffff" stroke="#2c5aa0" stroke-width="1.2" />
+    <text x="117" y="116" text-anchor="middle" font-size="15" font-weight="600" fill="#2c5aa0">Home (/)</text>
+    <text x="117" y="144" text-anchor="middle" font-size="12.5" fill="#525763">Section headings link</text>
+    <text x="117" y="164" text-anchor="middle" font-size="12.5" fill="#525763">to Projects &amp; Writing</text>
+    <text x="117" y="188" text-anchor="middle" font-size="11.5" fill="#6b707c">No bio or affiliation</text>
+
+    <path d="M210 144 H256" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
+    <polygon points="254,139 264,144 254,149" fill="#9ea4b0" />
+
+    <rect x="268" y="84" width="208" height="120" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="372" y="114" text-anchor="middle" font-size="14.5" font-weight="600">Lists (Tier 1)</text>
+    <text x="372" y="142" text-anchor="middle" font-size="12.5" fill="#525763">/projects (with thumbnails)</text>
+    <text x="372" y="164" text-anchor="middle" font-size="12.5" fill="#525763">/writing (text-first)</text>
+    <text x="372" y="188" text-anchor="middle" font-size="11.5" fill="#6b707c">No search, tags, or filters</text>
+
+    <path d="M476 144 H520" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
+    <polygon points="518,139 528,144 518,149" fill="#9ea4b0" />
+
+    <rect x="532" y="84" width="204" height="120" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="634" y="114" text-anchor="middle" font-size="14.5" font-weight="600">Details (Tier 2)</text>
+    <text x="634" y="142" text-anchor="middle" font-size="12.5" fill="#525763">/projects/[slug]</text>
+    <text x="634" y="164" text-anchor="middle" font-size="12.5" fill="#525763">/writing/[slug]</text>
+    <text x="634" y="188" text-anchor="middle" font-size="11.5" fill="#6b707c">Single column + top/end return</text>
+  </g>
+</svg>

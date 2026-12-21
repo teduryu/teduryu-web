@@ -4,8 +4,11 @@ import Icon from '../components/ui/Icon.astro';
 import { PALETTE } from '../config/palette';
 import { SITE } from '../config/site';
 import { SPECULATION_RULES_JSON } from '../config/speculation-rules';
+import { DEFAULT_LOCALE, type Locale, stripLocalePrefix, UI_TEXT } from '../lib/i18n';
+import { defaultOgImagePath } from '../lib/routes';
 
 interface Props {
+  locale?: Locale;
   title?: string;
   description?: string;
   noindex?: boolean;
@@ -17,24 +20,26 @@ interface Props {
 }
 
 const {
+  locale = DEFAULT_LOCALE,
   title,
-  description = SITE.description,
   noindex = false,
-  ogImage = '/og-default.png',
   ogType = 'website',
   jsonLd,
   back,
 } = Astro.props;
+const ui = UI_TEXT[locale];
+const description = Astro.props.description ?? ui.siteDescription;
+const ogImage = Astro.props.ogImage ?? defaultOgImagePath(locale);
 const pageTitle = title ? `${title} — ${SITE.title}` : SITE.title;
-const pathname = Astro.url.pathname;
+const canonicalPathname = stripLocalePrefix(Astro.url.pathname);
 const baseUrl = Astro.site ?? SITE.url;
-const canonicalUrl = new URL(pathname, baseUrl).toString();
+const canonicalUrl = new URL(canonicalPathname, baseUrl).toString();
 const ogImageUrl = new URL(ogImage, baseUrl).toString();
 const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
 ---
 
 <!doctype html>
-<html lang={SITE.lang}>
+<html lang={ui.lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -51,7 +56,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={SITE.title} />
-    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:locale" content={ui.ogLocale} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
@@ -65,7 +70,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
   <body>
     <header class:list={['shell', 'site-top', { 'is-home': !back }]}>
       {back ? (
-        <nav aria-label="戻る">
+        <nav aria-label={ui.backNavLabel}>
           <a class="back-link" href={back.href}>
             <span class="back-arrow" aria-hidden="true">←</span>
             {back.label}
@@ -81,7 +86,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
           </a>
         </li>
         <li>
-          <a href={`mailto:${SITE.contact.email}`} aria-label={`メール（${SITE.contact.email}）`} title={SITE.contact.email}>
+          <a href={`mailto:${SITE.contact.email}`} aria-label={ui.emailLabel(SITE.contact.email)} title={SITE.contact.email}>
             <Icon name="mail" />
           </a>
         </li>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 448" width="360" height="448" role="img" aria-label="Two-tier information architecture and stripped-down chrome diagram of teduryu-web (vertical)">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      [fill="#f5f6f8"] { fill: #25282e; }
+      [fill="#ffffff"] { fill: #2d3037; }
+      [fill="#22242a"] { fill: #e8eaee; }
+      [fill="#525763"] { fill: #b8bcc6; }
+      [fill="#6b707c"] { fill: #9da2ad; }
+      [fill="#9ea4b0"] { fill: #7c828e; }
+      [stroke="#9ea4b0"] { stroke: #7c828e; }
+      [stroke="#dcdfe5"] { stroke: #454a54; }
+      [fill="#2c5aa0"] { fill: #8fb4f0; }
+      [stroke="#2c5aa0"] { stroke: #8fb4f0; }
+    }
+  </style>
+  <rect width="360" height="448" rx="8" fill="#f5f6f8" />
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" fill="#22242a">
+    <rect x="20" y="20" width="320" height="68" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="180" y="46" text-anchor="middle" font-size="13.5" font-weight="600">Shared Header (No Footer)</text>
+    <text x="180" y="70" text-anchor="middle" font-size="12" fill="#525763">Left: 1 back link / Right: GitHub &amp; email</text>
+
+    <rect x="20" y="104" width="320" height="86" rx="6" fill="#ffffff" stroke="#2c5aa0" stroke-width="1.2" />
+    <text x="180" y="132" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2c5aa0">Home (/)</text>
+    <text x="180" y="156" text-anchor="middle" font-size="12.5" fill="#525763">Projects &amp; Writing headings link to lists</text>
+    <text x="180" y="177" text-anchor="middle" font-size="11.5" fill="#6b707c">No About page, bio, or affiliation</text>
+
+    <path d="M180 190 V214" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
+    <polygon points="175,212 180,221 185,212" fill="#9ea4b0" />
+
+    <rect x="20" y="226" width="320" height="86" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="180" y="254" text-anchor="middle" font-size="14.5" font-weight="600">Lists (Tier 1)</text>
+    <text x="180" y="278" text-anchor="middle" font-size="12.5" fill="#525763">/projects (thumbnails) &amp; /writing</text>
+    <text x="180" y="299" text-anchor="middle" font-size="11.5" fill="#6b707c">No search, tags, or breadcrumbs</text>
+
+    <path d="M180 312 V336" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
+    <polygon points="175,334 180,343 185,334" fill="#9ea4b0" />
+
+    <rect x="20" y="348" width="320" height="80" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="180" y="376" text-anchor="middle" font-size="14.5" font-weight="600">Details (Tier 2)</text>
+    <text x="180" y="400" text-anchor="middle" font-size="12.5" fill="#525763">/projects/[slug] &amp; /writing/[slug]</text>
+    <text x="180" y="418" text-anchor="middle" font-size="11.5" fill="#6b707c">Single column + top &amp; bottom back links</text>
+  </g>
+</svg>

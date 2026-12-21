@@ -1,19 +1,31 @@
 ---
 import { SITE } from '../config/site';
+import { DEFAULT_LOCALE, type Locale, UI_TEXT } from '../lib/i18n';
 import { WRITING_INDEX_PATH } from '../lib/routes';
 import DetailLayout from './DetailLayout.astro';
 
 interface Props {
+  locale?: Locale;
+  contentLocale?: Locale;
   title: string;
   description: string;
   publishedAt: Date;
   ogImage?: string;
 }
 
-const { title, description, publishedAt, ogImage } = Astro.props;
+const {
+  locale = DEFAULT_LOCALE,
+  contentLocale = locale,
+  title,
+  description,
+  publishedAt,
+  ogImage,
+} = Astro.props;
+const ui = UI_TEXT[locale];
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
+  inLanguage: UI_TEXT[contentLocale].lang,
   headline: title,
   description,
   datePublished: publishedAt.toISOString(),
@@ -26,13 +38,15 @@ const jsonLd = {
 ---
 
 <DetailLayout
+  locale={locale}
+  contentLocale={contentLocale}
   kind="post"
   title={title}
   description={description}
   ogType="article"
   ogImage={ogImage}
   jsonLd={jsonLd}
-  back={{ href: WRITING_INDEX_PATH, label: '記事' }}
+  back={{ href: WRITING_INDEX_PATH, label: ui.writing }}
 >
   <slot />
 </DetailLayout>

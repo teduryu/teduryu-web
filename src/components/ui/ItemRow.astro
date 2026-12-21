@@ -1,14 +1,18 @@
 ---
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import { DEFAULT_LOCALE, type Locale } from '../../lib/i18n';
 import { phraseHtml } from '../../lib/phrase';
 
 /**
  * 一覧の 1 行（トップ・/projects・/writing で共通）。項目ごとに薄い面で区切る（ADR 0005）。
  * Projects で thumbnail が指定されたときは上部に 16:9 フルブリードで表示する（ADR 0009）。
- * タイトルは文節で折り返す。kind は記事とプロジェクトの区別として残す（見た目は同じ）。
+ * タイトルは日本語なら文節で折り返す。kind は記事とプロジェクトの区別として残す（見た目は同じ）。
  */
 interface Props {
+  locale?: Locale;
+  /** 未翻訳エントリのフォールバック時に、項目テキストの言語を明示する（WCAG 3.1.2）。 */
+  contentLocale?: Locale;
   href: string;
   title: string;
   summary?: string | undefined;
@@ -33,7 +37,17 @@ async function optimizeThumbnail(image: ImageMetadata) {
   };
 }
 
-const { href, title, summary, kind, thumbnail, thumbnailDark, eager = false } = Astro.props;
+const {
+  locale = DEFAULT_LOCALE,
+  contentLocale = locale,
+  href,
+  title,
+  summary,
+  kind,
+  thumbnail,
+  thumbnailDark,
+  eager = false,
+} = Astro.props;
 const lightThumb = thumbnail ? await optimizeThumbnail(thumbnail) : undefined;
 const darkThumb = thumbnail && thumbnailDark ? await optimizeThumbnail(thumbnailDark) : undefined;
 ---
@@ -64,8 +78,11 @@ const darkThumb = thumbnail && thumbnailDark ? await optimizeThumbnail(thumbnail
       </span>
     )}
     <span class="row-body">
-      <span class="row-content">
-        <span class:list={['row-title', 'phrase', `row-title-${kind}`]} set:html={phraseHtml(title)} />
+      <span class="row-content" lang={contentLocale !== locale ? contentLocale : undefined}>
+        <span
+          class:list={['row-title', { phrase: contentLocale === 'ja' }, `row-title-${kind}`]}
+          set:html={phraseHtml(title, contentLocale)}
+        />
         {summary && <span class="row-summary">{summary}</span>}
       </span>
       <span class="row-arrow" aria-hidden="true">→</span>

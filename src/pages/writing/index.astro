@@ -1,23 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
-import ItemList from '../../components/ui/ItemList.astro';
-import ItemRow from '../../components/ui/ItemRow.astro';
-import ListLayout from '../../layouts/ListLayout.astro';
-import { filterAndSortPosts } from '../../lib/content';
-import { postPath } from '../../lib/routes';
-
-const posts = filterAndSortPosts(await getCollection('posts'), import.meta.env.PROD);
+import WritingIndexPage from '../../components/pages/WritingIndexPage.astro';
 ---
 
-<ListLayout title="記事" description="記事の一覧。">
-  <ItemList empty={posts.length === 0}>
-    {posts.map((post) => (
-      <ItemRow
-        kind="post"
-        href={postPath(post.id)}
-        title={post.data.title}
-        summary={post.data.description}
-      />
-    ))}
-  </ItemList>
-</ListLayout>
+<WritingIndexPage locale="ja" />

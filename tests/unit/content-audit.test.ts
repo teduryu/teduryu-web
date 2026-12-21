@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { localeFromFilePath } from '../../src/lib/i18n';
 import { walkFiles } from '../helpers/files';
 
 const CONTENT_DIR = path.join(process.cwd(), 'content');
@@ -69,10 +70,11 @@ describe('Content Quality & Safety Audit', () => {
     }
   });
 
-  it('本文では和文と英数字の間に手でスペースを入れない（ブラウザの text-autospace に任せる）', () => {
+  it('日本語本文では和文と英数字の間に手でスペースを入れない（ブラウザの text-autospace に任せる）', () => {
     const cjk = '[\\u3000-\\u303f\\u3040-\\u30ff\\u4e00-\\u9fff\\uff00-\\uffef]';
     const spaced = new RegExp(`${cjk} +[A-Za-z0-9\`]|[A-Za-z0-9\`] +${cjk}`);
     for (const file of files) {
+      if (localeFromFilePath(file) === 'en') continue;
       const body = fs
         .readFileSync(file, 'utf8')
         .replace(/^---[\s\S]*?---\n?/, '')

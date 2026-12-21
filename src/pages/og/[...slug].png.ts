@@ -1,6 +1,10 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { filterAndSortPosts } from '../../lib/content';
+import {
+  filterAndSortPosts,
+  getVisibleLocalizedPosts,
+  mergeLocalizedEntries,
+} from '../../lib/content';
 import { ogPngResponse } from '../../lib/og';
 import { postOgSlug, projectOgSlug } from '../../lib/routes';
 
@@ -13,21 +17,44 @@ interface OgRouteProps {
 }
 
 export const getStaticPaths = (async () => {
-  // 記事ページ（src/pages/writing/[slug].astro）と同じ判定にそろえ、開発中は下書きの画像も作る。
-  const posts = filterAndSortPosts(await getCollection('posts'), import.meta.env.PROD);
-  const projects = await getCollection('projects');
+  // 記事ページ（src/pages/writing/[slug].astro・en/writing/[slug].astro）と同じ判定にそろえる。
+  const rawJaPosts = await getCollection('posts');
+  const jaPosts = filterAndSortPosts(rawJaPosts, import.meta.env.PROD);
+  const enPosts = getVisibleLocalizedPosts(
+    rawJaPosts,
+    await getCollection('postsEn'),
+    import.meta.env.PROD,
+  );
+  const jaProjects = await getCollection('projects');
+  const enProjects = mergeLocalizedEntries(jaProjects, await getCollection('projectsEn'));
 
   return [
-    ...posts.map((post) => ({
-      params: { slug: postOgSlug(post.id) },
+    ...jaPosts.map((post) => ({
+      params: { slug: postOgSlug(post.id, 'ja') },
       props: {
         title: post.data.title,
         section: 'Writing',
         subtitle: post.data.description,
       } satisfies OgRouteProps,
     })),
-    ...projects.map((project) => ({
-      params: { slug: projectOgSlug(project.id) },
+    ...enPosts.map((post) => ({
+      params: { slug: postOgSlug(post.id, 'en') },
+      props: {
+        title: post.data.title,
+        section: 'Writing',
+        subtitle: post.data.description,
+      } satisfies OgRouteProps,
+    })),
+    ...jaProjects.map((project) => ({
+      params: { slug: projectOgSlug(project.id, 'ja') },
+      props: {
+        title: project.data.title,
+        section: 'Projects',
+        subtitle: project.data.summary,
+      } satisfies OgRouteProps,
+    })),
+    ...enProjects.map((project) => ({
+      params: { slug: projectOgSlug(project.id, 'en') },
       props: {
         title: project.data.title,
         section: 'Projects',

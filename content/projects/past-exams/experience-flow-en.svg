@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-label="User flow diagram for Past Exam Archive from approval-gated login to viewing, uploading, and requesting papers">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      [fill="#f5f6f8"] { fill: #25282e; }
+      [fill="#ffffff"] { fill: #2d3037; }
+      [fill="#22242a"] { fill: #e8eaee; }
+      [fill="#525763"] { fill: #b8bcc6; }
+      [fill="#6b707c"] { fill: #9da2ad; }
+      [fill="#9ea4b0"] { fill: #7c828e; }
+      [stroke="#9ea4b0"] { stroke: #7c828e; }
+      [stroke="#dcdfe5"] { stroke: #454a54; }
+      [fill="#2c5aa0"] { fill: #8fb4f0; }
+      [stroke="#2c5aa0"] { stroke: #8fb4f0; }
+    }
+  </style>
+  <rect width="760" height="220" rx="8" fill="#f5f6f8" />
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" fill="#22242a">
+    <rect x="24" y="42" width="186" height="136" rx="6" fill="#ffffff" stroke="#2c5aa0" stroke-width="1.2" />
+    <text x="117" y="76" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2c5aa0">Closed Access</text>
+    <text x="117" y="106" text-anchor="middle" font-size="12.5" fill="#525763">University Google account</text>
+    <text x="117" y="128" text-anchor="middle" font-size="12.5" fill="#525763">Admin-approved users only</text>
+    <text x="117" y="152" text-anchor="middle" font-size="11.5" fill="#6b707c">Works from Home Screen</text>
+
+    <path d="M210 110 H246" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
+    <polygon points="244,105 254,110 244,115" fill="#9ea4b0" />
+
+    <rect x="258" y="24" width="224" height="172" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="370" y="54" text-anchor="middle" font-size="14.5" font-weight="600">Find &amp; Read</text>
+    <text x="370" y="84" text-anchor="middle" font-size="12.5" fill="#525763">Search past papers by course</text>
+    <text x="370" y="108" text-anchor="middle" font-size="12.5" fill="#525763">Preview &amp; download PDFs on phone</text>
+    <text x="370" y="132" text-anchor="middle" font-size="12.5" fill="#525763">Bookmark frequently used exams</text>
+    <text x="370" y="164" text-anchor="middle" font-size="11.5" fill="#6b707c">Native browser scrolling preserved</text>
+
+    <path d="M482 110 H514" stroke="#9ea4b0" stroke-width="1.5" fill="none" />
+    <polygon points="512,105 522,110 512,115" fill="#9ea4b0" />
+
+    <rect x="526" y="24" width="210" height="78" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="631" y="52" text-anchor="middle" font-size="14" font-weight="600">Photo-to-PDF Upload</text>
+    <text x="631" y="76" text-anchor="middle" font-size="12" fill="#525763">Combine phone photos into one PDF</text>
+
+    <rect x="526" y="118" width="210" height="78" rx="6" fill="#ffffff" stroke="#dcdfe5" />
+    <text x="631" y="146" text-anchor="middle" font-size="14" font-weight="600">Request Missing Papers</text>
+    <text x="631" y="170" text-anchor="middle" font-size="12" fill="#525763">Ask peers for unlisted courses</text>
+  </g>
+</svg>
