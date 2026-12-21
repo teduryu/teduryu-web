@@ -9,7 +9,7 @@ import { postPath } from '../../lib/routes';
 const posts = filterAndSortPosts(await getCollection('posts'), import.meta.env.PROD);
 ---
 
-<ListLayout title="Writing" description="記事の一覧。">
+<ListLayout title="記事" description="記事の一覧。">
   <ItemList empty={posts.length === 0}>
     {posts.map((post) => (
       <ItemRow

@@ -66,7 +66,7 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     await page.goto('/writing/zero-js-astro-v6/');
     await page
       .getByRole('navigation', { name: '戻る' })
-      .getByRole('link', { name: /Writing/ })
+      .getByRole('link', { name: /記事/ })
       .click();
     await expect(page).toHaveURL(/\/writing\/?$/);
   });

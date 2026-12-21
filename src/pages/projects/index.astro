@@ -10,7 +10,7 @@ const projects = sortProjects(await getCollection('projects'));
 const firstThumbIndex = projects.findIndex((project) => Boolean(project.data.thumbnail));
 ---
 
-<ListLayout title="Projects" description="プロジェクトの一覧。">
+<ListLayout title="プロジェクト" description="プロジェクトの一覧。">
   <ItemList empty={projects.length === 0}>
     {projects.map((project, index) => (
       <ItemRow
