@@ -105,6 +105,14 @@ const personJsonLd = {
     padding-top: var(--space-section);
   }
 
+  /*
+   * 最初のセクションはヘッダーのすぐ下に来るので、セクション間の余白は付けず、main の上余白に少し足すだけにする。
+   * セクション間と同じ余白だと、ヘッダーとの間が空きすぎていた（2026-12-21 Ryota が iPhone で指摘）。
+   */
+  .section:first-child {
+    padding-top: 0.75rem;
+  }
+
   .section + .section {
     margin-top: clamp(1rem, 2.5vw, 1.75rem);
   }
