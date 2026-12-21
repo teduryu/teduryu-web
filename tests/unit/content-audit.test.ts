@@ -35,7 +35,7 @@ describe('Content Quality & Safety Audit', () => {
     }
   });
 
-  it('Markdown 画像に非空の alt があり、相対参照アセットが同ディレクトリに実在する', () => {
+  it('Markdown 画像と Figure に非空の alt があり、相対参照アセットが同ディレクトリに実在する', () => {
     for (const file of files) {
       const raw = fs.readFileSync(file, 'utf8');
       const body = raw.replace(/```[\s\S]*?```/g, '');
@@ -47,6 +47,10 @@ describe('Content Quality & Safety Audit', () => {
           const resolved = path.resolve(path.dirname(file), src);
           expect(fs.existsSync(resolved), `Missing colocated asset ${src} in ${file}`).toBe(true);
         }
+      }
+      for (const [figure] of body.matchAll(/<Figure\b[\s\S]*?\/>/g)) {
+        const alt = figure.match(/\balt=["']([^"']*)["']/)?.[1]?.trim() ?? '';
+        expect(alt.length, `Empty or missing alt on <Figure> in ${file}`).toBeGreaterThan(0);
       }
     }
   });

@@ -1,32 +1,86 @@
 ---
+import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
 interface Props {
   src: string | ImageMetadata;
   /** 狭い画面（幅 44rem 未満）で代わりに出す縦長の図。図解（SVG）には必ず用意する。 */
-  narrow?: string | ImageMetadata;
+  narrow?: string | ImageMetadata | undefined;
+  /** ダークモード用のラスタ画像（スクリーンショット等）。SVG はファイル内の style 要素で切り替えるため指定しない。 */
+  dark?: string | ImageMetadata | undefined;
+  /** 狭い画面かつダークモード用のラスタ画像（必要時のみ）。 */
+  narrowDark?: string | ImageMetadata | undefined;
   alt: string;
-  caption?: string;
+  caption?: string | undefined;
 }
 
-const { src, narrow, alt, caption } = Astro.props;
-const urlOf = (image: string | ImageMetadata) => (typeof image === 'string' ? image : image.src);
-const resolvedSrc = urlOf(src);
-const sizeOf = (image: string | ImageMetadata | undefined) =>
-  image === undefined || typeof image === 'string'
-    ? {}
-    : { width: image.width, height: image.height };
-// 図解（SVG）は自分の面と角丸を持つので、外側の灰色の枠は付けない（枠を一重にする）。
-const isDiagram = /\.svg(?:$|\?)/i.test(resolvedSrc);
+const FIGURE_WIDTH = 1248; // --measure-layout (39rem = 624px) の 2x
 // 列が最大の幅（39rem）に届かない画面では、縦長の図に切り替える
 const NARROW_MEDIA = '(max-width: 43.99rem)';
+const DARK_MEDIA = '(prefers-color-scheme: dark)';
+const NARROW_DARK_MEDIA = `${NARROW_MEDIA} and ${DARK_MEDIA}`;
+
+async function optimizeFigure(image: string | ImageMetadata) {
+  if (typeof image === 'string') {
+    return { src: image };
+  }
+  if (image.format === 'svg') {
+    return { src: image.src, width: image.width, height: image.height };
+  }
+  const width = Math.min(image.width, FIGURE_WIDTH);
+  const optimized = await getImage({ src: image, width, format: 'webp' });
+  return {
+    src: optimized.src,
+    width: optimized.attributes.width,
+    height: optimized.attributes.height,
+  };
+}
+
+const { src, narrow, dark, narrowDark, alt, caption } = Astro.props;
+// 図解（SVG）は自分の面と角丸を持つので、外側の灰色の枠は付けない（枠を一重にする）。
+const isDiagram = typeof src === 'string' ? /\.svg(?:$|\?)/i.test(src) : src.format === 'svg';
+
+const lightFigure = await optimizeFigure(src);
+const narrowFigure = narrow ? await optimizeFigure(narrow) : undefined;
+const darkFigure = dark ? await optimizeFigure(dark) : undefined;
+const narrowDarkFigure = narrowDark ? await optimizeFigure(narrowDark) : undefined;
 ---
 
 <figure class="mdx-figure">
   <div class:list={['figure-frame', { 'is-diagram': isDiagram }]}>
     <picture>
-      {narrow && <source media={NARROW_MEDIA} srcset={urlOf(narrow)} {...sizeOf(narrow)} />}
-      <img src={resolvedSrc} alt={alt} {...sizeOf(src)} loading="lazy" decoding="async" />
+      {narrowDarkFigure && (
+        <source
+          media={NARROW_DARK_MEDIA}
+          srcset={narrowDarkFigure.src}
+          width={narrowDarkFigure.width}
+          height={narrowDarkFigure.height}
+        />
+      )}
+      {narrowFigure && (
+        <source
+          media={NARROW_MEDIA}
+          srcset={narrowFigure.src}
+          width={narrowFigure.width}
+          height={narrowFigure.height}
+        />
+      )}
+      {darkFigure && (
+        <source
+          media={DARK_MEDIA}
+          srcset={darkFigure.src}
+          width={darkFigure.width}
+          height={darkFigure.height}
+        />
+      )}
+      <img
+        src={lightFigure.src}
+        alt={alt}
+        width={lightFigure.width}
+        height={lightFigure.height}
+        loading="lazy"
+        decoding="async"
+      />
     </picture>
   </div>
   {caption && <figcaption class="figure-caption">{caption}</figcaption>}
@@ -39,8 +93,9 @@ const NARROW_MEDIA = '(max-width: 43.99rem)';
 
   .figure-frame {
     background-color: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
-    padding: clamp(0.85rem, 2.5vw, 1.5rem);
+    padding: clamp(0.75rem, 2.2vw, 1.25rem);
     display: flex;
     justify-content: center;
   }
@@ -49,6 +104,8 @@ const NARROW_MEDIA = '(max-width: 43.99rem)';
     display: block;
     max-width: 100%;
     height: auto;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
   }
 
   /*
@@ -57,12 +114,18 @@ const NARROW_MEDIA = '(max-width: 43.99rem)';
    */
   .figure-frame.is-diagram {
     background-color: transparent;
+    border: 0;
     padding: 0;
   }
 
   .figure-frame.is-diagram picture,
   .figure-frame.is-diagram img {
     width: 100%;
+  }
+
+  .figure-frame.is-diagram img {
+    border: 0;
+    border-radius: 0;
   }
 
   .figure-frame.is-diagram picture {
