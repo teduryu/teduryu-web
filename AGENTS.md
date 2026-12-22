@@ -1,6 +1,6 @@
 # AGENTS.md — teduryu-web (v6)
 
-本リポジトリは `teduryu` の個人ホームページ（Private / All Rights Reserved）であり、**Web 標準・完全 Zero-Runtime-JS・システムフォント・型安全・クラウド AI エージェント × GitHub CLI（`gh`）リモート開発のモデルケース**である（使うツールは問わない）。本ファイルは **200 行以内**（コードから推測できない制約とポインタのみ）を維持する。
+本リポジトリは `teduryu` の個人ホームページ（Public / All Rights Reserved）であり、**Web 標準・完全 Zero-Runtime-JS・システムフォント・型安全・クラウド AI エージェント × GitHub CLI（`gh`）リモート開発のモデルケース**である（使うツールは問わない）。本ファイルは **200 行以内**（コードから推測できない制約とポインタのみ）を維持する。
 
 ## 1. 最優先の設計制約（Non-Negotiable Constraints）
 
@@ -63,7 +63,7 @@ Node.js 24 LTS と `pnpm` を使用（`npm` / `yarn` 禁止）。Lint / Format �
 ## 5. リモート開発（クラウドエージェント × `gh`）厳守事項
 
 1. **1 タスク ＝ 1 ブランチ ＝ 1 PR**：必ず `feat/*`, `fix/*`, `post/*`, `project/*`, `chore/*` ブランチを切り、`gh pr create` で PR を作成する。
-2. **禁止操作**：`main` への直接プッシュ、`git push --force`、AI による自己マージ（`gh pr merge`）、手動 `wrangler deploy`、Lefthook（`--no-verify`）のバイパスを禁止する。`main` にはブランチ保護がない（無料の非公開リポジトリでは使えない）ので、これは設定ではなく規律で守る。本番公開は `ci.yml` の成功後にだけ走る（ADR 0002）。
+2. **禁止操作**：`main` への直接プッシュ、`git push --force`、AI による自己マージ（`gh pr merge`）、手動 `wrangler deploy`、Lefthook（`--no-verify`）のバイパスを禁止する。ブランチ保護の有無にかかわらず、これはエージェントの規律として守る。本番公開は `ci.yml` の成功後にだけ走る（ADR 0002）。
 3. **保護ファイルの明示**：`public/_headers`, `wrangler.jsonc`, `src/config/site.ts`, `.github/workflows/*` を変更した場合は、PR 本文に必ず変更理由と影響範囲を明記する。
 4. **文書より実装**：`ARCHITECTURE.md` などの文書と実装・テストが食い違っていたら、実装とテストを正とし、文書を直す PR を出す（文書に合わせて実装を変えない）。
 5. **規約のコード化**：人間から **2 回指摘された規約** は Markdown への追記で済ませず、`tests/unit/` または `tests/postbuild/` に機械検証として追加する。
