@@ -1,12 +1,12 @@
 /**
  * 見出し・リンクの文字とアイコンの上に積もる雪（ADR 0012）。形を別のキャンバスに写して上端を読み取り、
- * 要素ごとの小さなキャンバスに描く。文字を選び、リンクを押せるように、指には応えない。
+ * 要素ごとの小さなキャンバスに描く。文字を選び、リンクを押せるように、つかめる雪玉にはしない。
  */
-import { addSnow, bridge, roomOn } from '../../lib/snow-caps';
+import { addSnow, bridge, NONE, roomOn } from '../../lib/snow-caps';
 import { scatter, unevenness } from '../../lib/snow-drift';
 import type { Air } from './air';
 import type { Falling } from './flakes';
-import { placeOf, wipe } from './ledges';
+import { addCanvas, placeOf, wipe } from './ledges';
 import { rand } from './random';
 
 /** 文字の 1 行か、アイコン 1 つ。座標は要素の左上から */
@@ -15,6 +15,8 @@ interface Line {
   ground: Float32Array;
   room: Float32Array;
   depth: Float32Array;
+  /** 文字かアイコンの大きさ（px） */
+  size: number;
 }
 
 interface Glyph {
@@ -25,7 +27,6 @@ interface Glyph {
 
 interface Target {
   el: Element;
-  canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
   seed: number;
   rect: DOMRect;
@@ -34,9 +35,16 @@ interface Target {
   lines: Line[];
   /** 形を読み取ったときの大きさ。変わったら読み直す */
   measured: string;
-  dirty: boolean;
+  /** 描き直しが要るか。soon は少し間を置いて、now は次のコマで描く */
+  repaint: 'no' | 'soon' | 'now';
   paintedAt: number;
 }
+
+/** 舞った粉を、元の雪に戻す */
+export type Settle = (x: number, amount: number) => void;
+
+/** x・y は雪の面の画面座標、size は文字かアイコンの大きさ */
+type Visit = (x: number, y: number, size: number, settle: Settle) => number;
 
 export type Caps = ReturnType<typeof createCaps>;
 
@@ -51,6 +59,7 @@ const FINE = 3; // 形を読み取る細かさ（1px を何等分するか）
 const EDGE = 6; // 雪と影がはみ出す分の余白
 const AHEAD = 160; // 画面に入る前に、形を読み取っておく距離（px）
 const GAIN = 0.5; // 粒の大きさのうち、雪の厚みになる割合
+const KEEP = 0.3; // 粉が舞っても、はじいても残る厚み（上限に対する割合）
 const REPAINT_MS = 400;
 
 const ascents = new Map<string, number>(); // 書体ごとの readAscent の答え
@@ -158,7 +167,7 @@ function trace(
   draw();
 
   const { data } = pen.getImageData(0, 0, canvas.width, canvas.height);
-  const tops = new Float32Array(width).fill(Number.POSITIVE_INFINITY);
+  const tops = new Float32Array(width).fill(NONE);
   for (let y = canvas.height - 1; y >= 0; y -= 1) {
     for (let x = 0; x < canvas.width; x += 1) {
       const alpha = data[(y * canvas.width + x) * 4 + 3] ?? 0;
@@ -166,11 +175,11 @@ function trace(
     }
   }
   const lowest = Math.min(...tops) + size * UPPER;
-  const open = tops.map((y) => (y > lowest ? Number.POSITIVE_INFINITY : y));
+  const open = tops.map((y) => (y > lowest ? NONE : y));
   const ground = bridge(open, Math.round(size * BRIDGE), size * LEVEL);
   const room = roomOn(ground, size * DEEPEST);
   const depth = room.map((most, i) => most * (0.45 + 0.45 * unevenness((left + i) * 0.13)));
-  return { left, ground, room, depth };
+  return { left, ground, room, depth, size };
 }
 
 function traceGlyphs(glyphs: Glyph[], pen: CanvasRenderingContext2D, size: number): Line {
@@ -252,18 +261,18 @@ function drawLine(
   c.globalAlpha = 1;
 }
 
+function repaintSoon(target: Target): void {
+  if (target.repaint === 'no') target.repaint = 'soon';
+}
+
 export function createCaps(layer: HTMLElement) {
   const all: Target[] = [];
   const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   for (const el of document.querySelectorAll(TARGETS)) {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = addCanvas(layer, 'snow-cap');
     if (!ctx) continue;
-    canvas.className = 'snow-cap';
-    layer.append(canvas);
     all.push({
       el,
-      canvas,
       ctx,
       seed: rand(0, 1000),
       rect: el.getBoundingClientRect(),
@@ -271,7 +280,7 @@ export function createCaps(layer: HTMLElement) {
       place: '',
       lines: [],
       measured: '',
-      dirty: false,
+      repaint: 'no',
       paintedAt: 0,
     });
   }
@@ -290,8 +299,7 @@ export function createCaps(layer: HTMLElement) {
 
   function measure(target: Target, origin: DOMRect): void {
     target.lines = read(target, origin);
-    target.dirty = true;
-    target.paintedAt = Number.NEGATIVE_INFINITY;
+    target.repaint = 'now';
   }
 
   function paint(target: Target, now: number, air: Air): void {
@@ -303,7 +311,7 @@ export function createCaps(layer: HTMLElement) {
     ctx.setTransform(dpr, 0, 0, dpr, EDGE * dpr, EDGE * dpr);
     for (const line of target.lines) drawLine(line, ctx, air.ink, dpr, target.seed);
     target.paintedAt = now;
-    target.dirty = false;
+    target.repaint = 'no';
   }
 
   return {
@@ -318,7 +326,7 @@ export function createCaps(layer: HTMLElement) {
         const place = placeOf(rect, origin, fineDpr());
         if (place !== target.place) {
           target.place = place;
-          target.canvas.style.transform = place;
+          target.ctx.canvas.style.transform = place;
         }
         const measured = `${rect.width} ${rect.height}`;
         if (measured === target.measured || busy) continue;
@@ -340,31 +348,55 @@ export function createCaps(layer: HTMLElement) {
           const top = (ground[i] ?? 0) - (depth[i] ?? 0);
           if (y < top || y - (p.y - p.prevY) > top + 3) continue;
           addSnow(depth, room, i, p.radius * GAIN);
-          target.dirty = true;
+          repaintSoon(target);
           return true;
         }
       }
       return false;
     },
 
+    /**
+     * 見えている雪を 1px ずつたどる。visit は、そこから取り去る厚みを返す。
+     * touched は触っているときで、待たずに描き直す
+     */
+    comb(visit: Visit, touched = false): void {
+      for (const target of all) {
+        const { rect, lines } = target;
+        if (rect.bottom < 0 || rect.top > innerHeight) continue;
+        for (const { left, ground, room, depth, size } of lines) {
+          const settle: Settle = (x, amount) => {
+            addSnow(depth, room, Math.floor(x - target.rect.left - left), amount);
+            repaintSoon(target);
+          };
+          for (let i = 0; i < room.length; i += 1) {
+            const snow = depth[i] ?? 0;
+            if (snow <= (room[i] ?? 0) * KEEP) continue;
+            const y = rect.top + (ground[i] ?? 0) - snow;
+            const taken = visit(rect.left + left + i, y, size, settle);
+            if (taken <= 0) continue;
+            for (let k = Math.max(0, i - 3); k <= Math.min(room.length - 1, i + 3); k += 1) {
+              depth[k] = Math.max((room[k] ?? 0) * KEEP, (depth[k] ?? 0) - taken);
+            }
+            if (touched) target.repaint = 'now';
+            else repaintSoon(target);
+          }
+        }
+      }
+    },
+
     update(now: number, scrolling: boolean, air: Air): void {
       for (const target of all) {
-        const first = target.paintedAt === Number.NEGATIVE_INFINITY;
-        const due = !scrolling && now - target.paintedAt > REPAINT_MS;
-        if (target.visible && target.dirty && (first || due)) paint(target, now, air);
+        const calm = !scrolling && now - target.paintedAt > REPAINT_MS;
+        const due = target.repaint === 'now' || (target.repaint === 'soon' && calm);
+        if (target.visible && due) paint(target, now, air);
       }
     },
 
     /** 画面の細かさや色が変わったときに、すべて描き直す */
     repaint(): void {
       for (const target of all) {
-        target.dirty = true;
-        target.paintedAt = Number.NEGATIVE_INFINITY;
+        target.repaint = 'now';
       }
-    },
-
-    remove(): void {
-      for (const target of all) target.canvas.remove();
     },
   };
 }

@@ -287,6 +287,35 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
       }
     });
 
+    test('見出しの雪は、マウスでなぞると散って薄くなる', async ({ page, isMobile }) => {
+      test.skip(isMobile, 'マウスで確かめる');
+      await page.goto('/writing/zero-js-astro-v6/');
+      const heading = page.getByRole('heading', { level: 1 });
+      const headings = page.locator(':is(h1, h2, h3, [data-snow-cap]):not(details *)');
+      const index = await headings.evaluateAll((all) => all.findIndex((el) => el.matches('h1')));
+      const snow = () =>
+        page
+          .locator('.snow-cap')
+          .nth(index)
+          .evaluate((el) => {
+            const canvas = el as HTMLCanvasElement;
+            const pixels = canvas
+              .getContext('2d')
+              ?.getImageData(0, 0, canvas.width, canvas.height).data;
+            return Array.from(pixels ?? []).filter((value, i) => i % 4 === 3 && value > 127).length;
+          });
+      await expect.poll(snow).toBeGreaterThan(20);
+      const before = await snow();
+      const box = await heading.boundingBox();
+      const [x, y] = [box?.x ?? 0, (box?.y ?? 0) + 16];
+      await page.mouse.move(x, y);
+      for (let n = 0; n < 3; n += 1) {
+        await page.mouse.move(x + 400, y, { steps: 20 });
+        await page.mouse.move(x, y, { steps: 20 });
+      }
+      await expect.poll(snow).toBeLessThan(before * 0.9);
+    });
+
     test('雪が降っていても、行はふつうに押せる', async ({ page }) => {
       await page.goto('/projects/');
       await expect(page.locator('.snow-drift').first()).toBeAttached();
@@ -448,12 +477,11 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
         expect(count, route).toBeGreaterThan(0);
         for (let i = 0; i < count; i += 1) {
           const frame = frames.nth(i);
-          await frame.scrollIntoViewIfNeeded();
-          const { scrollable, currentSrc, imageWidth } = await frame.evaluate((el) => {
+          const currentSrc = await loadedSrc(frame.locator('img'));
+          const { scrollable, imageWidth } = await frame.evaluate((el) => {
             const img = el.querySelector('img');
             return {
               scrollable: el.scrollWidth > el.clientWidth,
-              currentSrc: img?.currentSrc ?? '',
               imageWidth: img?.getBoundingClientRect().width ?? 0,
             };
           });

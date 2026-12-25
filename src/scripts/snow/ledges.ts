@@ -24,7 +24,6 @@ type SnowLook = Pick<Air, 'ink' | 'textures'>;
 
 export interface Ledge {
   el: HTMLElement;
-  canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
   drift: Drift;
   /** でこぼことざらつきを、台ごとに変えるための数 */
@@ -64,6 +63,14 @@ export function placeOf(rect: DOMRect, origin: DOMRect, dpr: number): string {
   const x = Math.round((rect.left - origin.left) * dpr) / dpr;
   const y = Math.round((rect.top - origin.top) * dpr) / dpr;
   return `translate(${x}px, ${y}px)`;
+}
+
+/** 文書の側に置く小さなキャンバスを足す */
+export function addCanvas(layer: HTMLElement, name: string): CanvasRenderingContext2D | null {
+  const canvas = document.createElement('canvas');
+  canvas.className = name;
+  layer.append(canvas);
+  return canvas.getContext('2d');
 }
 
 /** キャンバスを、画面の細かさに合わせた大きさにして消す。margin は、台からはみ出す余白の分 */
@@ -184,17 +191,13 @@ function drawDrift(ledge: Ledge, c: CanvasRenderingContext2D, look: SnowLook, dp
 export function createLedges(layer: HTMLElement) {
   const all: Ledge[] = [];
   for (const el of document.querySelectorAll<HTMLElement>(LEDGES)) {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = addCanvas(layer, 'snow-drift');
     if (!ctx) continue;
-    canvas.className = 'snow-drift';
-    layer.append(canvas);
     const rect = el.getBoundingClientRect();
     const drift = createDrift(usableWidth(rect));
     for (let i = 0; i < SETTLE_FRAMES; i += 1) relax(drift);
     all.push({
       el,
-      canvas,
       ctx,
       drift,
       seed: rand(0, 1000),
@@ -251,7 +254,7 @@ export function createLedges(layer: HTMLElement) {
         const place = placeOf(rect, origin, dpr);
         if (place === ledge.place) continue;
         ledge.place = place;
-        ledge.canvas.style.transform = place;
+        ledge.ctx.canvas.style.transform = place;
       }
       return scrolled;
     },

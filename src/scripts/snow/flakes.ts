@@ -89,7 +89,6 @@ export type Grains = ReturnType<typeof createGrains>;
 
 export function createFlakes(air: Air, ledges: Ledges, grains: Grains, caps: Caps) {
   let flakes: Flake[] = [];
-  let lag = 0; // 降る雪にまだ伝えていないスクロールの量
 
   /** 行の面の上か。空中に現れる粒はここを避け、文字にかぶせない */
   const onRow = (x: number, y: number): boolean =>
@@ -173,11 +172,8 @@ export function createFlakes(air: Air, ledges: Ledges, grains: Grains, caps: Cap
       }
     },
 
-    step(dt: number, t: number, scrolled: number, stirrer: Stirrer): void {
-      // コマが落ちてスクロールがまとめて届いても、跳ばずになめらかに追いつく
-      lag += scrolled;
-      const glide = lag * (1 - Math.exp(-dt * 14));
-      lag -= glide;
+    /** 降る雪は画面に付き、スクロールでは動かさない */
+    step(dt: number, t: number, stirrer: Stirrer): void {
       const wind = Math.sin(t * 0.26) * 18 - 10;
 
       for (const f of flakes) {
@@ -190,7 +186,7 @@ export function createFlakes(air: Air, ledges: Ledges, grains: Grains, caps: Cap
         f.vx *= limit;
         f.vy *= limit;
         f.x += f.vx * dt;
-        f.y += f.vy * dt - glide * f.depth * 0.28;
+        f.y += f.vy * dt;
         f.angle += (f.spin + f.vx * 0.008) * dt;
         f.shown = Math.min(1, f.shown + dt * 1.6);
 
