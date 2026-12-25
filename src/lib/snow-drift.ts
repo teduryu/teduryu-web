@@ -21,6 +21,20 @@ const SPREAD = [0.08, 0.2, 0.42, 0.68, 0.85, 0.68, 0.42, 0.2, 0.08];
 /** その列の厚み。並びの外は 0 */
 export const depthOf = (drift: Drift, i: number): number => drift[i] ?? 0;
 
+/** 場所ごとに決まる、ばらばらの値（0..1）。同じ場所ならいつも同じ */
+export function scatter(n: number): number {
+  const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+/** 場所ごとに決まる、なめらかなでこぼこ（0..1）。1 ごとに向きが変わる */
+export function unevenness(n: number): number {
+  const i = Math.floor(n);
+  const part = n - i;
+  const ease = part * part * (3 - 2 * part);
+  return scatter(i) * (1 - ease) + scatter(i + 1) * ease;
+}
+
 /** 台の幅に並ぶ列の数 */
 export const columnsFor = (width: number): number => Math.max(4, Math.floor(width / STEP) + 1);
 

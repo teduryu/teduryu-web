@@ -28,15 +28,16 @@
     --shadow-ink: oklch(0.16 0.005 260);
 
     /*
-     * 雪（ADR 0011）。降る粒は flake、積もった雪は上から light → body → shade。edge は輪郭と影の粒。
-     * 白い面の上の白い雪は見えないので、ライトでは雪のほうを薄い青にする。src/scripts/snow/air.ts が読む。
+     * 雪（ADR 0011）。降る粒は flake、積もった雪は光の当たる面から light → body → shade。
+     * 白い面の上の白い雪は見えないので、ライトでは雪の降るページの面を雪空の色（sky）にする。
+     * src/scripts/snow/air.ts が読む。
      */
-    --snow-flake: oklch(0.88 0.028 255);
-    --snow-light: oklch(0.985 0.006 255);
-    --snow-body: oklch(0.945 0.016 255);
-    --snow-shade: oklch(0.875 0.034 255);
-    --snow-edge: oklch(0.68 0.05 255);
-    --snow-shadow: oklch(0.44 0.04 255 / 0.22);
+    --snow-sky: oklch(0.9 0.012 248);
+    --snow-flake: oklch(1 0 0);
+    --snow-light: oklch(0.995 0.002 250);
+    --snow-body: oklch(0.97 0.004 250);
+    --snow-shade: oklch(0.83 0.018 250);
+    --snow-shadow: oklch(0.35 0.015 250 / 0.3);
 
     /* Radius（3 段） */
     --radius-sm: 4px;
@@ -85,12 +86,12 @@
 
       --shadow-ink: oklch(0 0 0);
 
-      --snow-flake: oklch(0.93 0.015 255);
-      --snow-light: oklch(0.93 0.015 255);
-      --snow-body: oklch(0.84 0.025 255);
-      --snow-shade: oklch(0.66 0.045 255);
-      --snow-edge: oklch(0.72 0.045 255);
-      --snow-shadow: oklch(0.1 0.02 260 / 0.5);
+      --snow-sky: var(--bg-canvas);
+      --snow-flake: oklch(0.94 0.006 250);
+      --snow-light: oklch(0.95 0.005 250);
+      --snow-body: oklch(0.88 0.01 252);
+      --snow-shade: oklch(0.68 0.022 255);
+      --snow-shadow: oklch(0.05 0.01 260 / 0.55);
     }
   }
 }

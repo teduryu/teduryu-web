@@ -22,9 +22,13 @@ export const PALETTE = {
     muted: '#6b707c',
     rule: '#e4e6eb',
   },
-  /** ブラウザの枠の色（<meta name="theme-color">）。面（--bg-canvas）を 16 進にしたもの。 */
+  /**
+   * ブラウザの枠の色（<meta name="theme-color">）。面（--bg-canvas）を 16 進にしたもの。
+   * snow は、雪の降るページのライトの面（--snow-sky、ADR 0011）。
+   */
   themeColor: {
     light: '#fcfcfd',
     dark: '#101214',
+    snow: '#d8dfe6',
   },
 } as const;

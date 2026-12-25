@@ -7,7 +7,7 @@ import { depthOf, STEP, scrape, THIN } from '../../lib/snow-drift';
 import type { Air } from './air';
 import type { Falling, Grains } from './flakes';
 import { holds, type Ledge, type Ledges, pileAt, startOf, wake } from './ledges';
-import { rand } from './random';
+import { rand, randomLook } from './random';
 
 interface Puff extends Falling {
   vx: number;
@@ -53,8 +53,11 @@ export function createPuffs(air: Air, grains: Grains) {
         prevY: y,
         vx: vx + rand(-42, 42),
         vy: vy - rand(28, 76),
-        radius: rand(1.8, 4.1),
-        alpha: rand(0.72, 0.98),
+        radius: rand(0.9, 3),
+        alpha: rand(0.6, 0.95),
+        look: randomLook(),
+        near: false,
+        angle: rand(0, Math.PI * 2),
         life: 0,
         span: rand(0.8, 1.7),
         settles,
@@ -73,7 +76,7 @@ export function createPuffs(air: Air, grains: Grains) {
         p.y += p.vy * dt;
         const fade = 1 - p.life / p.span;
         if (p.settles && p.life > 0.24 && p.vy > 10 && grains.land(p, p.alpha * fade)) return false;
-        air.flake(p.x, p.y, p.radius * (0.7 + fade * 0.3), p.alpha * fade);
+        air.flake(p, p.x, p.y, p.radius * (0.7 + fade * 0.3), p.alpha * fade);
         return true;
       });
     },
@@ -92,7 +95,8 @@ export function createPowder(air: Air, ledges: Ledges) {
     const x = startOf(ledge) + i * STEP;
     // 一様に浮くと機械的に見えるので、ゆっくり移る濃淡を作る
     const thick = 0.5 + 0.5 * Math.sin(x * 0.021 + t * 0.7) * Math.sin(x * 0.0083 - t * 0.4 + 1.3);
-    const image = air.wisps[Math.floor(Math.random() * air.wisps.length)];
+    const { wisps } = air.textures;
+    const image = wisps[Math.floor(Math.random() * wisps.length)];
     if (!image || Math.random() > 0.15 + thick * 1.1) return;
     powder.push({
       ledge,
@@ -151,8 +155,8 @@ export function createPowder(air: Air, ledges: Ledges) {
     // 薄れながら、元の雪に戻って積もる
     if (left < 0.5 && p.ledge.visible && holds(p.ledge, p.x)) pileAt(p.ledge, p.x, dt * 0.24);
     const spread = 0.3 + 0.7 * (1 - Math.exp(-p.life * 1.6));
-    air.ctx.globalAlpha = p.alpha * Math.min(1, p.life * 9, left * 2.2);
-    air.stamp(p.image, p.x, p.y, p.size * spread, p.angle);
+    const alpha = p.alpha * Math.min(1, p.life * 9, left * 2.2);
+    air.stamp(p.image, p.x, p.y, p.size * spread, alpha, p.angle);
     return true;
   }
 

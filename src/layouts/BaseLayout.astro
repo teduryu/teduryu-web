@@ -50,6 +50,13 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     {!noindex && <link rel="canonical" href={canonicalUrl} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {Astro.slots.has('snow') && (
+      <meta
+        name="theme-color"
+        content={PALETTE.themeColor.snow}
+        media="(prefers-color-scheme: light) and (prefers-reduced-motion: no-preference)"
+      />
+    )}
     <meta name="theme-color" content={PALETTE.themeColor.light} media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content={PALETTE.themeColor.dark} media="(prefers-color-scheme: dark)" />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href={SITE.links.rss} />

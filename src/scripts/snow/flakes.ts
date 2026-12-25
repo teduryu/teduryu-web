@@ -1,9 +1,9 @@
 /**
  * 降る雪と、積もった雪に着いた粒。着いた粒は表面に乗り、沈みながらその場所の雪を厚くする。
  */
-import type { Air } from './air';
+import type { Air, FlakeLook } from './air';
 import { holds, type Ledge, type Ledges, pileAt } from './ledges';
-import { rand } from './random';
+import { rand, randomLook } from './random';
 
 /** 雪をかき回す指やポインタ */
 export interface Stirrer {
@@ -14,7 +14,7 @@ export interface Stirrer {
   active: boolean;
 }
 
-export interface Falling {
+export interface Falling extends FlakeLook {
   x: number;
   y: number;
   prevY: number;
@@ -24,31 +24,28 @@ export interface Falling {
 interface Flake extends Falling {
   vx: number;
   vy: number;
-  depth: number; // 0.35（遠い）〜 1（近い）
+  depth: number; // 0.3（遠い）〜 1（近い）
   alpha: number;
   shown: number; // 空中に現れるときの濃さ（0..1）
   phase: number;
   swaySpeed: number;
   sway: number;
-  angle: number;
   spin: number;
-  crystal: boolean;
 }
 
-interface Grain {
+interface Grain extends FlakeLook {
   ledge: Ledge;
   at: number; // 台の左端からの距離
   radius: number;
   alpha: number;
-  angle: number | null;
   age: number;
 }
 
 export type Surface = (ledge: Ledge, x: number) => number;
 
-const COUNT = { phone: 110, wide: 185 };
+const COUNT = { phone: 130, wide: 230 };
 const MELT = 0.8; // 着いた粒が、積もった雪になじむまでの秒数
-const GAIN = 0.34; // 粒の大きさのうち、雪の厚みになる割合
+const GAIN = 0.4; // 粒の大きさのうち、雪の厚みになる割合
 const STIR_RADIUS = 175;
 const MAX_SPEED = 360;
 
@@ -56,7 +53,7 @@ export function createGrains(air: Air, ledges: Ledges, surface: Surface) {
   let grains: Grain[] = [];
   return {
     /** 落ちてきた粒が積もった雪に触れたら、そこに乗せる */
-    land(p: Falling, alpha: number, angle: number | null = null): boolean {
+    land(p: Falling, alpha: number): boolean {
       const ledge = ledges.visible().find((l) => {
         if (!holds(l, p.x)) return false;
         const top = surface(l, p.x);
@@ -64,7 +61,8 @@ export function createGrains(air: Air, ledges: Ledges, surface: Surface) {
         return p.prevY <= top + 3 && p.y >= top;
       });
       if (!ledge) return false;
-      grains.push({ ledge, at: p.x - ledge.rect.left, radius: p.radius, alpha, angle, age: 0 });
+      const { radius, look, near, angle } = p;
+      grains.push({ ledge, at: p.x - ledge.rect.left, radius, alpha, look, near, angle, age: 0 });
       return true;
     },
 
@@ -78,7 +76,7 @@ export function createGrains(air: Air, ledges: Ledges, surface: Surface) {
         if (g.age >= MELT || !g.ledge.visible) return false;
         const k = g.age / MELT;
         const y = surface(g.ledge, x) + g.radius * (k * 1.1 - 0.6);
-        air.flake(x, y, g.radius, g.alpha * (1 - k * k), g.angle);
+        air.flake(g, x, y, g.radius, g.alpha * (1 - k * k));
         return true;
       });
     },
@@ -115,24 +113,26 @@ export function createFlakes(air: Air, ledges: Ledges, grains: Grains) {
   }
 
   function makeFlake(): Flake {
-    const depth = rand(0.35, 1);
-    const crystal = depth > 0.84 && Math.random() < 0.28;
+    // 遠くの小さな粒が多く、手前の大きくぼけた粒は少ない
+    const depth = 0.3 + 0.7 * Math.random() ** 1.7;
+    const near = depth > 0.82;
     const flake: Flake = {
       x: 0,
       y: 0,
       prevY: 0,
       vx: 0,
       vy: 0,
-      radius: crystal ? rand(4.2, 6.4) : rand(1.9, 4.6) * (0.65 + depth * 0.45),
+      radius: (0.9 + 3.6 * depth ** 2) * rand(0.75, 1.3),
       depth,
-      alpha: rand(0.58, 0.98) * (0.65 + depth * 0.35),
+      alpha: near ? rand(0.45, 0.7) : rand(0.6, 1),
       shown: 0,
       phase: rand(0, Math.PI * 2),
       swaySpeed: rand(0.8, 1.8),
       sway: rand(10, 26) * depth,
       angle: rand(0, Math.PI * 2),
       spin: rand(-1, 1),
-      crystal,
+      look: randomLook(),
+      near,
     };
     place(flake, true);
     return flake;
@@ -192,15 +192,13 @@ export function createFlakes(air: Air, ledges: Ledges, grains: Grains) {
         f.angle += (f.spin + f.vx * 0.008) * dt;
         f.shown = Math.min(1, f.shown + dt * 1.6);
 
-        const angle = f.crystal ? f.angle : null;
-        const alpha = f.alpha * f.shown;
-        if (f.vy > 0 && grains.land(f, alpha, angle)) place(f, Math.random() < 0.7);
+        if (f.vy > 0 && grains.land(f, f.alpha * f.shown)) place(f, Math.random() < 0.7);
         else if (f.y > air.skyHeight + 28) place(f, false);
         else if (f.y < -60) f.y = air.skyHeight + rand(4, 18);
         if (f.x < -34) f.x = air.width + 30;
         else if (f.x > air.width + 34) f.x = -30;
 
-        air.flake(f.x, f.y, f.radius, f.alpha * f.shown, f.crystal ? f.angle : null);
+        air.flake(f, f.x, f.y, f.radius, f.alpha * f.shown);
       }
     },
   };

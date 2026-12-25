@@ -49,7 +49,7 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
     grains.step(dt, scrolling);
     snowballs.step(dt, scrolled);
     puffs.step(dt, scrolled);
-    ledges.update(now, scrolling, air.dpr, air.ink, snowballs.rider);
+    ledges.update(now, scrolling, air, snowballs.rider);
   }
 
   let last = performance.now();

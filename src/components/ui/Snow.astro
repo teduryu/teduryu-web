@@ -41,6 +41,13 @@
     touch-action: pan-y pinch-zoom;
   }
 
+  /* 雪の降るページだけ、面を雪空の色にする。雪を出さない設定では、いつもの面のまま */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(body:has(> .snow)) {
+      background-color: var(--snow-sky);
+    }
+  }
+
   @keyframes snow-in {
     from {
       opacity: 0;

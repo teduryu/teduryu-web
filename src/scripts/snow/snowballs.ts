@@ -8,6 +8,7 @@ import type { Puffs } from './dust';
 import type { Surface } from './flakes';
 import { columnAt, depthAt, type Ledge, type Ledges, pileAt, type Rider, wake } from './ledges';
 import { rand } from './random';
+import { GRAIN_SIZE } from './texture';
 
 interface Ball {
   x: number;
@@ -32,11 +33,14 @@ interface Crumb {
   rest: number; // 止まってからの秒数。0 はまだ動いている
 }
 
+type Lump = Pick<Ball, 'x' | 'y' | 'turn' | 'bumps'>;
+
 const GRAVITY = 1500;
 const MAX_BALLS = 5;
 const MAX_RADIUS = { phone: 28, wide: 34 };
 const SOFT_LANDING = 150; // これより遅く着いた玉は、崩れずに載る（px/秒）
 const CRUMB_LIFE = 1.6;
+const AWAY = 4000; // 影だけを使うとき、形を逃がす距離（px）
 
 const bumps = (count: number, low: number, high: number): number[] =>
   Array.from({ length: count }, () => rand(low, high));
@@ -177,14 +181,10 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
     for (let d = -b.r; d <= b.r; d += 5) pileAt(on, b.x + d, b.r * 0.05, true);
   }
 
-  /** でこぼこの丸を塗る。左上から光が当たる */
-  function drawLump(
-    c: CanvasRenderingContext2D,
-    { x, y, turn, bumps: rough }: Pick<Ball, 'x' | 'y' | 'turn' | 'bumps'>,
-    r: number,
-    roughness: number,
-    line: number,
-  ): void {
+  /** でこぼこのかたまりを塗る。左上から光が当たり、表面のざらつきは転がりについて回る */
+  function drawLump(c: CanvasRenderingContext2D, lump: Lump, r: number, roughness: number): void {
+    const { x, y, turn, bumps: rough } = lump;
+    const { ink, textures } = air;
     const points = rough.map((bump, i): [number, number] => {
       const a = turn + (i / rough.length) * Math.PI * 2;
       const d = r * (1 + bump * roughness);
@@ -198,37 +198,26 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
       c.quadraticCurveTo(px, py, (px + nx) / 2, (py + ny) / 2);
     });
     c.closePath();
-    const fill = c.createRadialGradient(x - r * 0.34, y - r * 0.42, r * 0.1, x, y, r * 1.1);
-    fill.addColorStop(0, air.ink.light);
-    fill.addColorStop(0.55, air.ink.body);
-    fill.addColorStop(1, air.ink.shade);
+    const fill = c.createRadialGradient(x - r * 0.4, y - r * 0.5, r * 0.15, x, y, r * 1.15);
+    fill.addColorStop(0, ink.light);
+    fill.addColorStop(0.5, ink.body);
+    fill.addColorStop(1, ink.shade);
     c.fillStyle = fill;
     c.fill();
-    const alpha = c.globalAlpha;
-    c.globalAlpha = alpha * line;
-    c.lineWidth = 0.9;
-    c.strokeStyle = air.ink.edge;
-    c.stroke();
-    c.globalAlpha = alpha;
+    if (r < 3) return;
+    c.save();
+    c.clip();
+    c.translate(x, y);
+    c.rotate(turn);
+    c.globalAlpha *= 0.75;
+    const half = GRAIN_SIZE / air.dpr / 2;
+    c.drawImage(textures.grain, -half, -half, half * 2, half * 2);
+    c.restore();
   }
 
   function drawBall(c: CanvasRenderingContext2D, b: Ball): void {
     c.globalAlpha = 1;
-    drawLump(c, b, b.r, 0.03 + 0.2 * (1 - b.round), 0.5);
-    if (b.r < 7) return;
-    // 転がりが見えるように、表面にくぼみを少しだけ
-    c.globalAlpha = 0.34;
-    c.strokeStyle = air.ink.edge;
-    c.lineWidth = Math.max(0.9, b.r * 0.04);
-    c.lineCap = 'round';
-    for (let i = 0; i < 4; i += 1) {
-      const a = b.turn + i * 1.7;
-      const d = b.r * (0.32 + (i % 3) * 0.17);
-      c.beginPath();
-      c.arc(b.x + Math.cos(a) * d, b.y + Math.sin(a) * d, b.r * 0.12, a + 0.4, a + 2.1);
-      c.stroke();
-    }
-    c.globalAlpha = 1;
+    drawLump(c, b, b.r, 0.04 + 0.2 * (1 - b.round));
   }
 
   function fall(b: Ball, dt: number, scrolled: number): void {
@@ -272,7 +261,7 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
     if (p.rest > CRUMB_LIFE || p.y > air.height + 40) return false;
     const left = 1 - Math.max(0, (p.rest - 0.5) / (CRUMB_LIFE - 0.5));
     air.ctx.globalAlpha = Math.min(1, left * 1.6);
-    drawLump(air.ctx, { ...p, y: p.y + p.r * (1 - left) }, p.r * left + 0.01, 1, 0.3);
+    drawLump(air.ctx, { ...p, y: p.y + p.r * (1 - left) }, p.r * left + 0.01, 1);
     return true;
   }
 
@@ -282,6 +271,24 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
       for (const b of balls) {
         if (b.ledge !== ledge) continue;
         seat(b);
+        // 雪の面に落ちる、玉の影。形は画面の外に描き、ぼけた影だけを足もとに落とす
+        c.save();
+        c.shadowColor = air.ink.shadow;
+        c.shadowBlur = b.r * 0.3 * air.dpr;
+        c.shadowOffsetX = AWAY * air.dpr;
+        c.fillStyle = air.ink.shade;
+        c.beginPath();
+        c.ellipse(
+          b.x + b.r * 0.12 - AWAY,
+          b.y + b.r * 0.9,
+          b.r * 0.7,
+          b.r * 0.16,
+          0,
+          0,
+          Math.PI * 2,
+        );
+        c.fill();
+        c.restore();
         drawBall(c, b);
       }
     },

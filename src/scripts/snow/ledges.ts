@@ -12,15 +12,23 @@ import {
   pileUp,
   relax,
   STEP,
+  scatter,
   stretchDrift,
+  unevenness,
 } from '../../lib/snow-drift';
-import type { SnowInk } from './air';
+import type { Air } from './air';
+import { rand } from './random';
+import { GRAIN_SIZE } from './texture';
+
+type SnowLook = Pick<Air, 'ink' | 'textures'>;
 
 export interface Ledge {
   el: HTMLElement;
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
   drift: Drift;
+  /** でこぼことざらつきを、台ごとに変えるための数 */
+  seed: number;
   /** 台の画面座標。毎フレーム読み直す */
   rect: DOMRect;
   visible: boolean;
@@ -43,7 +51,7 @@ export interface Rider {
 export type Ledges = ReturnType<typeof createLedges>;
 
 const INSET = 8; // 角丸（--radius-lg）の分、雪の端を内側に寄せる
-const OVERHANG = 2.5; // 台の縁にかぶさる分
+const OVERHANG = 3.5; // 台の縁にかぶさる分
 const EDGE = 10; // 影がはみ出す分の余白
 const RIDER_ROOM = 76; // 雪玉が載った台に足す上の余白
 const SETTLE_FRAMES = 40;
@@ -71,47 +79,77 @@ export function pileAt(ledge: Ledge, x: number, amount: number, touched = false)
   wake(ledge, touched);
 }
 
-function drawDrift(ledge: Ledge, c: CanvasRenderingContext2D, ink: SnowInk): void {
+/** 台の縁に、不ぞろいにかぶさる分 */
+const lipOf = (depth: number, x: number): number =>
+  Math.min(1, depth / 4) * (0.6 + 2.6 * unevenness(x * 0.09) ** 2);
+
+/**
+ * 積もった雪。輪郭線は引かず、上からの光と影、傾き、ざらつきで厚みを見せる。
+ * ざらつきとでこぼこは場所で決めるので、描き直してもちらつかない
+ */
+function drawDrift(ledge: Ledge, c: CanvasRenderingContext2D, look: SnowLook, dpr: number): void {
   const { drift, rect } = ledge;
+  const { ink, textures } = look;
   const peak = Math.max(...drift);
   if (peak < 0.4) return;
-  const last = drift.length - 1;
-  const base = rect.top + OVERHANG;
-  const x = (i: number) => startOf(ledge) + i * STEP;
-  const y = (i: number) => rect.top - depthOf(drift, i);
+  const start = startOf(ledge);
+  const width = (drift.length - 1) * STEP;
+  const seed = ledge.seed;
+  /** 端からの距離ごとの、雪の面の y */
+  const surface = (d: number) => {
+    const i = Math.floor(d / STEP);
+    const part = d / STEP - i;
+    const depth = depthOf(drift, i) * (1 - part) + depthOf(drift, i + 1) * part;
+    return rect.top - depth - Math.min(1, depth / 5) * 1.5 * (unevenness(seed + d * 0.16) - 0.5);
+  };
 
   c.beginPath();
-  c.moveTo(x(0), base);
-  c.lineTo(x(0), y(0));
-  for (let i = 0; i < last; i += 1) {
-    c.quadraticCurveTo(x(i), y(i), x(i + 0.5), (y(i) + y(i + 1)) / 2);
-  }
-  c.lineTo(x(last), y(last));
-  // 台の縁に、少しだけ不ぞろいにかぶさる
-  for (let i = last; i > 0; i -= 2) {
-    const depth = depthOf(drift, i);
-    const lip = depth > 2.2 ? Math.min(OVERHANG, depth * 0.22) + Math.sin(i * 0.65) * 0.7 : 0;
-    c.lineTo(x(i), rect.top + lip);
+  c.moveTo(start, rect.top + 1);
+  for (let d = 0; d <= width; d += 2) c.lineTo(start + d, surface(d));
+  for (let d = width; d >= 0; d -= 2) {
+    c.lineTo(start + d, rect.top + lipOf(rect.top - surface(d), seed + d));
   }
   c.closePath();
 
-  const fill = c.createLinearGradient(0, rect.top - peak - 1, 0, base + 1);
+  const fill = c.createLinearGradient(0, rect.top - peak, 0, rect.top + OVERHANG);
   fill.addColorStop(0, ink.light);
-  fill.addColorStop(0.68, ink.body);
+  fill.addColorStop(0.45, ink.body);
   fill.addColorStop(1, ink.shade);
   c.save();
   c.shadowColor = ink.shadow;
-  c.shadowBlur = 5;
-  c.shadowOffsetY = 1.5;
+  c.shadowBlur = 4 * dpr;
+  c.shadowOffsetY = dpr;
   c.fillStyle = fill;
   c.fill();
   c.restore();
+
   c.save();
-  c.globalAlpha = 0.34;
-  c.strokeStyle = ink.edge;
-  c.lineWidth = 0.85;
-  c.stroke();
+  c.clip();
+  // 光は左上から。右へ下がる面を陰らせ、左へ下がる面を明るくする
+  for (let i = 0; i < drift.length - 1; i += 1) {
+    const slope = (depthOf(drift, i - 2) - depthOf(drift, i + 3)) / (STEP * 5);
+    c.globalAlpha = Math.min(0.6, Math.abs(slope) * 1.6);
+    c.fillStyle = slope > 0 ? ink.shade : ink.light;
+    c.fillRect(start + i * STEP, rect.top - MAX_DEPTH - 2, STEP, MAX_DEPTH + OVERHANG + 2);
+  }
+  c.globalAlpha = 0.8;
+  const tile = GRAIN_SIZE / dpr;
+  const shift = (seed * 37) % tile;
+  for (let x = start - shift; x < start + width; x += tile) {
+    c.drawImage(textures.grain, x, rect.top - tile / 2, tile, tile);
+  }
   c.restore();
+
+  // 雪の面は線でなく、粉の粒で終わる
+  c.fillStyle = ink.light;
+  for (let d = 2; d < width - 2; d += 0.9) {
+    const a = scatter(seed + d);
+    const b = scatter(seed - d * 3.7);
+    const size = 0.5 + b * 0.7;
+    c.globalAlpha = 0.2 + 0.6 * a;
+    c.fillRect(start + d, surface(d) - 0.7 + (b - a) * 0.9, size, size);
+  }
+  c.globalAlpha = 1;
 }
 
 export function createLedges(layer: HTMLElement) {
@@ -128,6 +166,7 @@ export function createLedges(layer: HTMLElement) {
       canvas,
       ctx,
       drift: createDrift(usableWidth(rect)),
+      seed: rand(0, 1000),
       rect,
       visible: false,
       place: '',
@@ -143,7 +182,8 @@ export function createLedges(layer: HTMLElement) {
   let scrolledAt = Number.NEGATIVE_INFINITY;
 
   /** 画面座標のまま描けるように、台の位置だけずらして描く */
-  function paint(ledge: Ledge, now: number, dpr: number, ink: SnowInk, rider: Rider): void {
+  function paint(ledge: Ledge, now: number, air: Air, rider: Rider): void {
+    const { dpr } = air;
     const { canvas, ctx, rect } = ledge;
     // 横スクロールを作らないように、余白は画面の内側に収める
     const left = Math.max(0, Math.min(EDGE, rect.left));
@@ -161,7 +201,7 @@ export function createLedges(layer: HTMLElement) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, width, height);
     ctx.setTransform(dpr, 0, 0, dpr, (left - rect.left) * dpr, (head - rect.top) * dpr);
-    drawDrift(ledge, ctx, ink);
+    drawDrift(ledge, ctx, air, dpr);
     rider.drawOn(ledge, ctx);
     ledge.paintedWidth = rect.width;
     ledge.paintedAt = now;
@@ -197,7 +237,7 @@ export function createLedges(layer: HTMLElement) {
     },
 
     /** 動いた雪をならして描き直す。スクロール中は、触っていないかぎり止まるまで待つ */
-    update(now: number, scrolling: boolean, dpr: number, ink: SnowInk, rider: Rider): void {
+    update(now: number, scrolling: boolean, air: Air, rider: Rider): void {
       if (scrolling) scrolledAt = now;
       const calm = now - scrolledAt > 140;
       for (const ledge of all) {
@@ -208,7 +248,7 @@ export function createLedges(layer: HTMLElement) {
         }
         const resized = Math.abs(ledge.rect.width - ledge.paintedWidth) > 0.5;
         const due = calm && now - ledge.paintedAt > REPAINT_MS;
-        if (resized || (ledge.dirty && (ledge.touched || due))) paint(ledge, now, dpr, ink, rider);
+        if (resized || (ledge.dirty && (ledge.touched || due))) paint(ledge, now, air, rider);
         if (ledge.settling === 0) ledge.touched = false;
       }
     },
