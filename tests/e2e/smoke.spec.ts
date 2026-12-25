@@ -127,10 +127,7 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('ページが見つかりません');
   });
 
-  test('PC 幅ではヘッダーのアイコン・本文・末尾の罫線の右端がそろう', async ({
-    page,
-    isMobile,
-  }) => {
+  test('PC 幅ではヘッダーのアイコンと本文の右端がそろう', async ({ page, isMobile }) => {
     test.skip(isMobile, 'PC 幅のプロジェクトだけで確かめる');
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/writing/zero-js-astro-v6/');
@@ -141,7 +138,6 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
         .evaluate((el) => el.getBoundingClientRect().right);
     const header = await rightOf('header.site-top');
     expect(Math.abs((await rightOf('.prose')) - header)).toBeLessThan(1);
-    expect(Math.abs((await rightOf('.detail-end')) - header)).toBeLessThan(1);
   });
 
   test('PC 幅では記事の図が横スクロールにならない', async ({ page, isMobile }) => {

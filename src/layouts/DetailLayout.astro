@@ -58,7 +58,7 @@ const {
       <slot />
     </div>
 
-    <div class="detail-end" data-snow-ledge>
+    <div class="detail-end">
       <a class="return-link" href={back.href}>
         <span class="return-arrow" aria-hidden="true">←</span>
         {back.label}
@@ -82,9 +82,7 @@ const {
   }
 
   .detail-end {
-    margin-top: 3rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border-subtle);
+    margin-top: var(--space-section);
   }
 
   .return-link {
@@ -113,7 +111,7 @@ const {
     background-color: var(--bg-subtle);
   }
 
-  /* 紙では押せないので、末尾の戻りリンクは罫線ごと印刷しない */
+  /* 紙では押せないので、末尾の戻りリンクは印刷しない */
   @media print {
     .detail-end {
       display: none;
