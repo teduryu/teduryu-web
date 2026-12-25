@@ -45,6 +45,7 @@ const DEEPEST = 0.2; // 積もる厚みの上限（文字かアイコンの大�
 const UPPER = 0.3; // いちばん高いところから、積もらせる深さ（同上）。字の中のくぼみには積もらせない
 const BRIDGE = 0.13; // 雪が渡る字間（同上）
 const LEVEL = 0.08; // 字間に雪が渡るときの、両側の高さの差の上限（同上）
+const ICON = 0.7; // アイコンは字より丸く小さいので、大きさを控えめに見て薄く積もらせる
 const MAX_DPR = 3; // 小さなキャンバスなので、空の雪より細かく描いて字の縁に合わせる
 const FINE = 3; // 形を読み取る細かさ（1px を何等分するか）
 const EDGE = 6; // 雪と影がはみ出す分の余白
@@ -121,15 +122,11 @@ function drawIcon(svg: SVGSVGElement, pen: CanvasRenderingContext2D): void {
   pen.scale(width / box.width, height / box.height);
   for (const part of svg.children) {
     const read = (name: string) => part.getAttribute(name) ?? '';
+    const [x = 0, y = 0, w = 0, h = 0, rx = 0] = ['x', 'y', 'width', 'height', 'rx'].map((name) =>
+      Number(read(name)),
+    );
     const shape = new Path2D(read('d'));
-    if (part.tagName === 'rect') {
-      shape.rect(
-        Number(read('x')),
-        Number(read('y')),
-        Number(read('width')),
-        Number(read('height')),
-      );
-    }
+    if (part.tagName === 'rect') shape.roundRect(x, y, w, h, rx);
     pen.lineWidth = Number(read('stroke-width'));
     if (read('stroke')) pen.stroke(shape);
     if (read('fill') !== 'none') pen.fill(shape);
@@ -274,7 +271,7 @@ export function createCaps(layer: HTMLElement) {
     if (!pen) return [];
     if (el instanceof SVGSVGElement) {
       const area = { left: 0, top: 0, width: Math.ceil(rect.width), height: rect.height };
-      return [trace(pen, rect.height, area, () => drawIcon(el, pen))];
+      return [trace(pen, rect.height * ICON, area, () => drawIcon(el, pen))];
     }
     const style = getComputedStyle(el);
     pen.font = fontOf(style);
