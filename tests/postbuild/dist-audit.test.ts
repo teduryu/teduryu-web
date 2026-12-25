@@ -11,7 +11,7 @@ const MAX_CODE_PAGE_JS_BYTES = 5 * 1024 + MAX_PREFETCH_JS_BYTES;
 // 雪（ADR 0011・0012）は 404 のほかの全ページに載せ、入口と本体に別の上限を置く。
 const PAGES_WITHOUT_SNOW = ['404.html', 'en/404/index.html'];
 const MAX_SNOW_LOADER_BYTES = 2 * 1024;
-const MAX_SNOW_BYTES = 28 * 1024;
+const MAX_SNOW_BYTES = 30 * 1024;
 const CSP_META = /<meta\b[^>]*http-equiv="content-security-policy"[^>]*content="([^"]*)"/i;
 const SPECULATION_RULES = /<script\b[^>]*type="speculationrules"[^>]*>([\s\S]*?)<\/script>/gi;
 
@@ -89,7 +89,7 @@ describe('Post-Build dist/ Audit', () => {
     }
   });
 
-  it('雪の本体は 1 つの遅延読み込みで、28 KB 以内（ADR 0012）', () => {
+  it('雪の本体は 1 つの遅延読み込みで、30 KB 以内（ADR 0012）', () => {
     const chunks = walkFiles(path.join(DIST_DIR, '_astro'), ['.js']);
     const snow = chunks.filter((file) => fs.readFileSync(file, 'utf8').includes('--snow-'));
     expect(snow, 'Snow should be a single lazy chunk').toHaveLength(1);

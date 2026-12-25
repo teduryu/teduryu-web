@@ -18,6 +18,11 @@ const MAX_SLOPE = 2;
 /** 1 粒が着いたときに、まわりへ分ける割合。なだらかにふくらみ、こぶにならない */
 const SPREAD = [0.08, 0.2, 0.42, 0.68, 0.85, 0.68, 0.42, 0.2, 0.08];
 
+/** 1 の厚みを pileUp したときに増える雪の量（px²） */
+export const PILE = STEP * SPREAD.reduce((sum, share) => sum + share, 0);
+/** 端の重さを見る範囲（列の数） */
+const END = 24;
+
 /** その列の厚み。並びの外は 0 */
 export const depthOf = (drift: Drift, i: number): number => drift[i] ?? 0;
 
@@ -78,7 +83,7 @@ export function pileUp(drift: Drift, at: number, amount: number): void {
     const cap = capOf(i, drift.length);
     const now = depthOf(drift, i);
     if (now >= cap) return;
-    drift[i] = Math.min(cap, now + amount * share * (1 - now / cap) ** 2);
+    drift[i] = Math.min(cap, now + amount * share * (1 - now / cap));
   });
 }
 
@@ -88,6 +93,29 @@ export function scrape(drift: Drift, at: number, amount: number): number {
   if (taken <= 0) return 0;
   drift[at] = depthOf(drift, at) - taken;
   return taken;
+}
+
+/** 端からの順番を、左からの列の番号にする */
+const fromEnd = (drift: Drift, left: boolean, k: number) => (left ? k : drift.length - 1 - k);
+
+/** 端の雪の重さ。上限まで積もったときを 1 とする */
+export function endLoad(drift: Drift, left: boolean): number {
+  let depth = 0;
+  let cap = 0;
+  for (let k = 2; k < Math.min(END, drift.length); k += 1) {
+    const i = fromEnd(drift, left, k);
+    depth += depthOf(drift, i);
+    cap += capOf(i, drift.length);
+  }
+  return cap > 0 ? depth / cap : 0;
+}
+
+/** 端から count 列の雪を崩す。奥ほど斜めに残る。返すのは、列ごとの [番号, 崩れた厚み] */
+export function breakOff(drift: Drift, left: boolean, count: number): [number, number][] {
+  return Array.from({ length: Math.min(count, drift.length) }, (_, k) => {
+    const i = fromEnd(drift, left, k);
+    return [i, scrape(drift, i, depthOf(drift, i) * Math.min(1, ((count - k) / count) * 2.5))];
+  });
 }
 
 /** 急な段差を、となりへ少しずつ崩してならす */

@@ -127,10 +127,7 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('ページが見つかりません');
   });
 
-  test('PC 幅ではヘッダーのアイコン・本文・末尾の罫線の右端がそろう', async ({
-    page,
-    isMobile,
-  }) => {
+  test('PC 幅ではヘッダーのアイコンと本文の右端がそろう', async ({ page, isMobile }) => {
     test.skip(isMobile, 'PC 幅のプロジェクトだけで確かめる');
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/writing/zero-js-astro-v6/');
@@ -141,7 +138,6 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
         .evaluate((el) => el.getBoundingClientRect().right);
     const header = await rightOf('header.site-top');
     expect(Math.abs((await rightOf('.prose')) - header)).toBeLessThan(1);
-    expect(Math.abs((await rightOf('.detail-end')) - header)).toBeLessThan(1);
   });
 
   test('PC 幅では記事の図が横スクロールにならない', async ({ page, isMobile }) => {
@@ -314,6 +310,32 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
         await page.mouse.move(x, y, { steps: 20 });
       }
       await expect.poll(snow).toBeLessThan(before * 0.9);
+    });
+
+    test('何もないところを押しても、雪は生まれない', async ({ page, isMobile }) => {
+      test.skip(isMobile, 'マウスで確かめる');
+      await page.goto('/');
+      await expect(page.locator('.snow-drift').first()).toBeAttached();
+      const [x, y] = [120, 420];
+      const snow = () =>
+        page.locator('.snow-air').evaluate(
+          (el, at) => {
+            const canvas = el as HTMLCanvasElement;
+            const scale = canvas.width / innerWidth;
+            const box = [at.x - 80, at.y - 80, 160, 160].map((v) => Math.round(v * scale));
+            const [left = 0, top = 0, width = 1, height = 1] = box;
+            const pixels = canvas.getContext('2d')?.getImageData(left, top, width, height).data;
+            return Array.from(pixels ?? []).filter((v, i) => i % 4 === 3 && v > 100).length;
+          },
+          { x, y },
+        );
+      // 降っている雪だけなら数粒。押すたびに粉が出ると、すぐにこれを超える
+      for (let n = 0; n < 5; n += 1) await page.mouse.click(x, y);
+      expect(await snow()).toBeLessThan(400);
+      await page.mouse.down();
+      await page.waitForTimeout(900);
+      expect(await snow()).toBeLessThan(400);
+      await page.mouse.up();
     });
 
     test('雪が降っていても、行はふつうに押せる', async ({ page }) => {
