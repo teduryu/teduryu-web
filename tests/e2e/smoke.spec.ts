@@ -273,6 +273,24 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
       expect(errors).toEqual([]);
     });
 
+    test('見出しの文字の上にも積もる', async ({ page }) => {
+      for (const route of SNOW_ROUTES) {
+        await page.goto(route);
+        const headings = await page.locator(':is(h1, h2, h3):not(details *)').count();
+        const caps = page.locator('.snow-cap');
+        await expect(caps, route).toHaveCount(headings);
+        const painted = () =>
+          caps.first().evaluate((el) => {
+            const canvas = el as HTMLCanvasElement;
+            const { data } = canvas
+              .getContext('2d')
+              ?.getImageData(0, 0, canvas.width, canvas.height) ?? { data: [] };
+            return Array.from(data).filter((value, i) => i % 4 === 3 && value > 127).length;
+          });
+        await expect.poll(painted, { message: route }).toBeGreaterThan(20);
+      }
+    });
+
     test('雪が降っていても、行はふつうに押せる', async ({ page }) => {
       await page.goto('/projects/');
       await expect(page.locator('.snow-drift').first()).toBeAttached();

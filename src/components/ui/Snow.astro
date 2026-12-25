@@ -1,6 +1,6 @@
 ---
 /**
- * ページに降り、行・図・コードなど（data-snow-ledge）に積もる雪（ADR 0011・0012）。
+ * ページに降り、行・図・コードなど（data-snow-ledge）と見出しの文字に積もる雪（ADR 0011・0012）。
  * 飾りなので読み上げず、押せるものをさえぎらない。動きを減らす設定と印刷では出さない。
  */
 interface Props {
@@ -41,7 +41,7 @@ const { reading = false } = Astro.props;
     z-index: -1;
   }
 
-  .snow :global(.snow-drift) {
+  .snow :global(:is(.snow-drift, .snow-cap)) {
     position: absolute;
     inset: 0 auto auto 0;
     z-index: 1;

@@ -5,7 +5,7 @@
 ## 1. 最優先の設計制約（Non-Negotiable Constraints）
 
 1. **True Zero-Runtime-JS & System Fonts**
-   - 通常閲覧時のクライアント JS は **0 KB** を維持する（例外は 3 つ：コードブロックのコピー処理は上限 5 KB 以内、Safari 向けの先読み `src/scripts/prefetch.ts` は 1 KB 以内。ADR 0007。雪 `src/scripts/snow/` は 404 のほかの全ページで、入口 2 KB＋本体 24 KB 以内。ADR 0011・0012）。読むページでは文字の後ろに降らせ、本文を選ぶ動きをじゃましない。
+   - 通常閲覧時のクライアント JS は **0 KB** を維持する（例外は 3 つ：コードブロックのコピー処理は上限 5 KB 以内、Safari 向けの先読み `src/scripts/prefetch.ts` は 1 KB 以内。ADR 0007。雪 `src/scripts/snow/` は 404 のほかの全ページで、入口 2 KB＋本体 28 KB 以内。ADR 0011・0012）。読むページでは文字の後ろに降らせ、本文を選ぶ動きをじゃましない。
    - 本文は OS 標準のシステムフォントを使用し、外部 Web フォントの読み込みを追加しない。
    - UI は HTML / CSS 標準で実装する（`<details>`、Popover API、CSS `:has()`、Cross-Document View Transitions）。検索機能・テーマ切替・アクセス解析を追加しない。
 2. **No CSS Frameworks & OS-Following Palette**

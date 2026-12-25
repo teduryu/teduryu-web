@@ -2,6 +2,7 @@
  * 降る雪と、積もった雪に着いた粒。着いた粒は表面に乗り、沈みながらその場所の雪を厚くする。
  */
 import type { Air, FlakeLook } from './air';
+import type { Caps } from './caps';
 import { holds, type Ledge, type Ledges, pileAt } from './ledges';
 import { rand, randomLook } from './random';
 
@@ -86,7 +87,7 @@ export function createGrains(air: Air, ledges: Ledges, surface: Surface) {
 
 export type Grains = ReturnType<typeof createGrains>;
 
-export function createFlakes(air: Air, ledges: Ledges, grains: Grains) {
+export function createFlakes(air: Air, ledges: Ledges, grains: Grains, caps: Caps) {
   let flakes: Flake[] = [];
   let lag = 0; // 降る雪にまだ伝えていないスクロールの量
 
@@ -193,7 +194,8 @@ export function createFlakes(air: Air, ledges: Ledges, grains: Grains) {
         f.angle += (f.spin + f.vx * 0.008) * dt;
         f.shown = Math.min(1, f.shown + dt * 1.6);
 
-        if (f.vy > 0 && grains.land(f, f.alpha * f.shown)) place(f, Math.random() < 0.7);
+        const landed = f.vy > 0 && (grains.land(f, f.alpha * f.shown) || caps.land(f));
+        if (landed) place(f, Math.random() < 0.7);
         else if (f.y > air.skyHeight + 28) place(f, false);
         else if (f.y < -60) f.y = air.skyHeight + rand(4, 18);
         if (f.x < -34) f.x = air.width + 30;

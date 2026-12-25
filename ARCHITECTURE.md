@@ -135,6 +135,7 @@
 │   │   ├── routes.ts             # サイト内 URL の単一ソース（直書きはテストで禁止）
 │   │   ├── schema.ts             # コンテンツの Zod スキーマと、そこから取り出す型
 │   │   ├── slug.ts               # ディレクトリ名から slug を作る正規化関数
+│   │   ├── snow-caps.ts          # 見出しの文字の上に積もる雪の形
 │   │   ├── snow-drift.ts         # 積もった雪の形（厚みの並び）を足す・削る・ならす
 │   │   └── touch-icon.ts         # iPhone のホーム画面用アイコン（apple-touch-icon）の PNG 生成
 │   ├── pages/

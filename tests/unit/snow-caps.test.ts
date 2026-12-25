@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import { addSnow, bridge, roomOn } from '../../src/lib/snow-caps';
+
+const NONE = Number.POSITIVE_INFINITY;
+const flat = (width: number, y = 10) => Array.from({ length: width }, () => y);
+
+describe('snow-caps', () => {
+  it('文字のないところと急な斜面には積もらない', () => {
+    const slope = Array.from({ length: 10 }, (_, i) => 10 + i * 2.5);
+    const room = [...roomOn(Float32Array.from([NONE, NONE, ...slope, NONE]), 4)];
+    expect(room.every((most) => most === 0)).toBe(true);
+  });
+
+  it('平らな面は真ん中が厚く、両端は薄い', () => {
+    const room = roomOn(Float32Array.from([NONE, ...flat(21), NONE]), 4);
+    expect(room[11]).toBeCloseTo(4);
+    expect(room[1]).toBeLessThan(2);
+    expect(room[21]).toBeCloseTo(room[1] ?? 0);
+  });
+
+  it('文字の間の狭いすき間は渡り、語の間の広いすき間は空けておく', () => {
+    const row = Float32Array.from([
+      ...flat(8),
+      NONE,
+      NONE,
+      ...flat(8),
+      ...flat(9, NONE),
+      ...flat(8),
+    ]);
+    const bridged = [...bridge(row, 2)];
+    expect(bridged.slice(0, 18).every((y) => y === 10)).toBe(true);
+    expect(bridged.slice(18, 27).every((y) => y === NONE)).toBe(true);
+  });
+
+  it('細い線の上は、広い面より低い', () => {
+    const thin = Math.max(...roomOn(Float32Array.from([NONE, ...flat(3), NONE]), 4));
+    expect(thin).toBeGreaterThan(0);
+    expect(thin).toBeLessThan(3);
+  });
+
+  it('段のちがう面は分けて、段の角を薄くする', () => {
+    const room = roomOn(Float32Array.from([...flat(12, 4), ...flat(12, 12)]), 4);
+    expect(room[11]).toBeLessThan(room[6] ?? 0);
+    expect(room[12]).toBeLessThan(room[18] ?? 0);
+  });
+
+  it('降り続けても上限をこえず、文字のないところに広がらない', () => {
+    const room = roomOn(Float32Array.from([NONE, NONE, ...flat(9), NONE, NONE]), 4);
+    const depth = new Float32Array(room.length);
+    for (let n = 0; n < 300; n += 1) addSnow(depth, room, n % room.length, 1);
+    depth.forEach((snow, i) => {
+      expect(snow).toBeLessThanOrEqual(room[i] ?? 0);
+    });
+    expect(depth[1]).toBe(0);
+    expect(depth[6]).toBeGreaterThan(2);
+  });
+});
