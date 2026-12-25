@@ -50,7 +50,7 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
     grains.step(dt, scrolling);
     snowballs.step(dt, scrolled);
     puffs.step(dt, scrolled);
-    canvas.classList.toggle('is-playing', snowballs.loose());
+    canvas.toggleAttribute('data-playing', snowballs.loose());
     ledges.update(now, scrolling, air, snowballs.rider);
   }
 

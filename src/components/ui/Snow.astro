@@ -37,7 +37,7 @@ const { reading = false } = Astro.props;
   }
 
   /* 読むページでは文字の後ろに降らせる。雪玉を持っている間と、崩れている間だけ手前に出す */
-  .is-reading .snow-air:not(:global(.is-playing)) {
+  .is-reading .snow-air:not([data-playing]) {
     z-index: -1;
   }
 
