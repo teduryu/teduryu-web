@@ -1,6 +1,6 @@
 # ADR 0011: 一覧に雪を降らせる
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-25
 
 ## Context
