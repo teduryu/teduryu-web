@@ -144,6 +144,15 @@ describe('Architecture Fitness Functions (Static)', () => {
     }
   });
 
+  it('ブラウザで動くスクリプトは色を直書きせず、tokens.css から読む（ADR 0011）', () => {
+    for (const file of walkFiles(path.join(ROOT, 'src/scripts'), ['.ts'])) {
+      const code = fs.readFileSync(file, 'utf8');
+      expect(code, `Hardcoded color in ${file}; use tokens.css`).not.toMatch(
+        /['"`]#[0-9a-fA-F]{3,8}['"`]|\b(?:rgba?|hsla?|oklch|oklab)\(/,
+      );
+    }
+  });
+
   it('段落に text-wrap: pretty を使わない（Safari でまだ入る行も手前で折るため）', () => {
     for (const file of walkFiles(path.join(ROOT, 'src'), ['.css', '.astro'])) {
       const css = extractCssBlocks(file, fs.readFileSync(file, 'utf8'));

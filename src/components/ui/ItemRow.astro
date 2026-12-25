@@ -53,7 +53,7 @@ const darkThumb = thumbnail && thumbnailDark ? await optimizeThumbnail(thumbnail
 ---
 
 <li class="item-row">
-  <a class:list={['row-trigger', { 'has-thumb': Boolean(lightThumb) }]} href={href}>
+  <a class:list={['row-trigger', { 'has-thumb': Boolean(lightThumb) }]} href={href} data-snow-ledge>
     {lightThumb && (
       <span class="row-thumb">
         <picture>
