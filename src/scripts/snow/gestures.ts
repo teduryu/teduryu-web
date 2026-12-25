@@ -24,6 +24,8 @@ interface Press {
 }
 
 interface Scene {
+  /** 読むページでは、文字を選ぶ動きのじゃまをしないよう、積もった雪のそばでだけ応える */
+  reading: boolean;
   ledges: Ledges;
   puffs: Puffs;
   snowballs: Snowballs;
@@ -158,13 +160,14 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
     if (grabbed) return;
     const target = e.target instanceof Element ? e.target : null;
     const near = snowballs.near(x, y, touch);
+    if (scene.reading && !near) return;
     press = {
       x,
       y,
       at: performance.now(),
       touch,
       near,
-      link: target?.closest('a') != null,
+      link: target?.closest('a, button, summary') != null,
       ledge: ledges.all.find((ledge) => target && ledge.el.contains(target)),
       // ページの送り・雪玉・ただ押しただけを見分けられるまで、離すのを待つ
       tap: touch || near,

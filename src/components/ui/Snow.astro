@@ -1,11 +1,17 @@
 ---
 /**
- * 一覧に降り、行（data-snow-ledge）に積もる雪（ADR 0011）。
+ * ページに降り、行・図・コードなど（data-snow-ledge）と見出しの文字に積もる雪（ADR 0011・0012）。
  * 飾りなので読み上げず、押せるものをさえぎらない。動きを減らす設定と印刷では出さない。
  */
+interface Props {
+  /** 読むページ。本文をさえぎらないよう、雪を文字の後ろに、少なめに降らせる */
+  reading?: boolean;
+}
+
+const { reading = false } = Astro.props;
 ---
 
-<div class="snow" aria-hidden="true">
+<div class:list={['snow', { 'is-reading': reading }]} aria-hidden="true">
   <canvas class="snow-air"></canvas>
 </div>
 
@@ -18,7 +24,6 @@
     position: absolute;
     inset: 0 auto auto 0;
     pointer-events: none;
-    animation: snow-in 600ms ease-out;
   }
 
   /* 高さは、アドレスバーが隠れたときの画面に合わせる。出入りのたびに描き直さない */
@@ -28,12 +33,19 @@
     z-index: 2;
     width: 100%;
     height: 100lvh;
+    animation: snow-in 600ms ease-out;
   }
 
-  .snow :global(.snow-drift) {
+  /* 読むページでは文字の後ろに降らせる。雪玉を持っている間と、崩れている間だけ手前に出す */
+  .is-reading .snow-air:not([data-playing]) {
+    z-index: -1;
+  }
+
+  .snow :global(:is(.snow-drift, .snow-cap)) {
     position: absolute;
     inset: 0 auto auto 0;
     z-index: 1;
+    animation: snow-in 600ms ease-out;
   }
 
   /* 縦の送りと拡大はページに渡し、横に動く指と押し続ける指だけを雪に使う */

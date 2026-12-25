@@ -1,8 +1,9 @@
 /**
- * 一覧に降る雪の本体（ADR 0011）。手前のキャンバスに降る雪・舞う粉・雪玉を、台ごとのキャンバスに
- * 積もった雪を描く。signal が止まると、片付けて終わる。
+ * ページに降る雪の本体（ADR 0011・0012）。手前のキャンバスに降る雪・舞う粉・雪玉を、台ごとのキャンバスに
+ * 積もった雪を、見出しごとのキャンバスに文字の上の雪を描く。signal が止まると、片付けて終わる。
  */
 import { createAir } from './air';
+import { createCaps } from './caps';
 import { createPowder, createPuffs } from './dust';
 import { createFlakes, createGrains, type Surface } from './flakes';
 import { createGestures } from './gestures';
@@ -20,15 +21,17 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
   const surface: Surface = (ledge, x) =>
     Math.min(ledge.rect.top - depthAt(ledge, x), snowballs.topAt(ledge, x));
 
-  const air = createAir(canvas, ctx);
+  const reading = layer.classList.contains('is-reading');
+  const air = createAir(canvas, ctx, reading);
   const ledges = createLedges(layer);
   const grains = createGrains(air, ledges, surface);
   const puffs = createPuffs(air, grains);
   const powder = createPowder(air, ledges);
   const snowballs = createSnowballs(air, ledges, puffs);
-  const flakes = createFlakes(air, ledges, grains);
+  const caps = createCaps(layer);
+  const flakes = createFlakes(air, ledges, grains, caps);
   const gestures = createGestures(
-    { ledges, puffs, snowballs, scatter: flakes.scatter, surface },
+    { reading, ledges, puffs, snowballs, scatter: flakes.scatter, surface },
     signal,
   );
 
@@ -36,11 +39,13 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
     if (!air.fit()) return;
     flakes.fill();
     ledges.repaint();
+    caps.repaint();
   }
 
   function step(dt: number, now: number): void {
     const t = now / 1000;
     const scrolled = ledges.sync(air.height, air.dpr);
+    caps.sync(air);
     const scrolling = Math.abs(scrolled) > 0.1;
     air.clear();
     gestures.step(dt, now);
@@ -49,7 +54,9 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
     grains.step(dt, scrolling);
     snowballs.step(dt, scrolled);
     puffs.step(dt, scrolled);
+    canvas.toggleAttribute('data-playing', snowballs.loose());
     ledges.update(now, scrolling, air, snowballs.rider);
+    caps.update(now, scrolling, air);
   }
 
   let last = performance.now();
@@ -70,6 +77,7 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
     () => {
       air.recolor();
       ledges.repaint();
+      caps.repaint();
     },
     { signal },
   );
@@ -77,6 +85,7 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
     cancelAnimationFrame(frame);
     air.clear();
     for (const ledge of ledges.all) ledge.canvas.remove();
+    caps.remove();
   });
   frame = requestAnimationFrame(loop);
 }

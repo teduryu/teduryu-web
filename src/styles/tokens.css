@@ -30,9 +30,10 @@
     /*
      * 雪（ADR 0011）。降る粒は flake、積もった雪は光の当たる面から light → body → shade。
      * 白い面の上の白い雪は見えないので、ライトでは雪の降るページの面を雪空の色（sky）にする。
+     * 図の説明（--fg-muted）が WCAG AA で読める明るさより暗くしない。
      * src/scripts/snow/air.ts が読む。
      */
-    --snow-sky: oklch(0.9 0.012 248);
+    --snow-sky: oklch(0.925 0.01 248);
     --snow-flake: oklch(1 0 0);
     --snow-light: oklch(0.995 0.002 250);
     --snow-body: oklch(0.97 0.004 250);

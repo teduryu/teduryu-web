@@ -8,13 +8,10 @@ const DIST_DIR = path.join(process.cwd(), 'dist');
 // Safari 向け先読み（src/scripts/prefetch.ts、ADR 0007）は全ページに載る。
 const MAX_PREFETCH_JS_BYTES = 1024;
 const MAX_CODE_PAGE_JS_BYTES = 5 * 1024 + MAX_PREFETCH_JS_BYTES;
-// 雪（ADR 0011）は一覧のある 3 ページ（日英）だけに載せ、入口と本体に別の上限を置く。
-const SNOW_PAGES = ['index.html', 'projects/index.html', 'writing/index.html'].flatMap((page) => [
-  page,
-  `en/${page}`,
-]);
+// 雪（ADR 0011・0012）は 404 のほかの全ページに載せ、入口と本体に別の上限を置く。
+const PAGES_WITHOUT_SNOW = ['404.html', 'en/404/index.html'];
 const MAX_SNOW_LOADER_BYTES = 2 * 1024;
-const MAX_SNOW_BYTES = 24 * 1024;
+const MAX_SNOW_BYTES = 28 * 1024;
 const CSP_META = /<meta\b[^>]*http-equiv="content-security-policy"[^>]*content="([^"]*)"/i;
 const SPECULATION_RULES = /<script\b[^>]*type="speculationrules"[^>]*>([\s\S]*?)<\/script>/gi;
 
@@ -54,14 +51,14 @@ describe('Post-Build dist/ Audit', () => {
     expect(fs.readFileSync(sitemapPath, 'utf8')).not.toContain('/en/');
   });
 
-  it('通常ページは先読み 1 KB のみ、コードブロック含むページも極小コピー処理のみ', () => {
+  it('ページの JS は、先読み・コピー処理・雪の入口だけで、それぞれの上限に収まる', () => {
     const htmlFiles = walkFiles(DIST_DIR, ['.html']);
     expect(htmlFiles.length).toBeGreaterThan(0);
 
     for (const file of htmlFiles) {
       const html = fs.readFileSync(file, 'utf8');
       const hasCodeBlock = html.includes('expressive-code');
-      const hasSnow = SNOW_PAGES.includes(path.relative(DIST_DIR, file));
+      const hasSnow = !PAGES_WITHOUT_SNOW.includes(path.relative(DIST_DIR, file));
       expect(html.includes('class="snow-air'), `Snow on the wrong page: ${file}`).toBe(hasSnow);
       const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(
         ([, attrs]) => !/type=["'](speculationrules|application\/ld\+json)["']/i.test(attrs ?? ''),
@@ -92,7 +89,7 @@ describe('Post-Build dist/ Audit', () => {
     }
   });
 
-  it('雪の本体は 24 KB 以内で、ほかの JS は増えていない（ADR 0011）', () => {
+  it('雪の本体は 1 つの遅延読み込みで、28 KB 以内（ADR 0012）', () => {
     const chunks = walkFiles(path.join(DIST_DIR, '_astro'), ['.js']);
     const snow = chunks.filter((file) => fs.readFileSync(file, 'utf8').includes('--snow-'));
     expect(snow, 'Snow should be a single lazy chunk').toHaveLength(1);

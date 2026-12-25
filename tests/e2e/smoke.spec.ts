@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
 
 const CORE_ROUTES = [
   '/',
@@ -15,6 +15,17 @@ const DIAGRAM_ROUTES = [
   '/projects/teduryu-web/',
   '/writing/zero-js-astro-v6/',
 ] as const;
+
+/** 画面に入れて、遅延読み込みの画像が読み込まれるまで待ち、選ばれた画像の URL を返す */
+async function loadedSrc(img: Locator): Promise<string> {
+  await img.scrollIntoViewIfNeeded();
+  const read = () =>
+    img.evaluate((el) =>
+      el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0 ? el.currentSrc : '',
+    );
+  await expect.poll(read).not.toBe('');
+  return read();
+}
 
 test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
   for (const route of CORE_ROUTES) {
@@ -156,24 +167,15 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
   });
 
   test('本文の Figure 画像がダークモードで dark 用画像に切り替わる', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'light' });
-    await page.goto('/projects/teduryu-web/');
     const img = page.locator('.figure-frame:not(.is-diagram) img').first();
-    await img.scrollIntoViewIfNeeded();
-    const lightSrc = await img.evaluate((el) =>
-      el instanceof HTMLImageElement ? el.currentSrc : '',
-    );
-
+    const srcOf = async () => {
+      await page.goto('/projects/teduryu-web/');
+      return loadedSrc(img);
+    };
+    await page.emulateMedia({ colorScheme: 'light' });
+    const lightSrc = await srcOf();
     await page.emulateMedia({ colorScheme: 'dark' });
-    await page.goto('/projects/teduryu-web/');
-    await img.scrollIntoViewIfNeeded();
-    const darkSrc = await img.evaluate((el) =>
-      el instanceof HTMLImageElement ? el.currentSrc : '',
-    );
-
-    expect(lightSrc).not.toBe('');
-    expect(darkSrc).not.toBe('');
-    expect(darkSrc).not.toBe(lightSrc);
+    expect(await srcOf()).not.toBe(lightSrc);
   });
 
   test('ダークモードでも a11y 違反がなく、面と文字の色が入れ替わる', async ({ page }) => {
@@ -211,41 +213,29 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
 
       for (let i = 0; i < count; i += 1) {
         const img = thumbs.nth(i);
-        await img.scrollIntoViewIfNeeded();
         await expect(img, `${route}#${i}`).toHaveAttribute('alt', '');
         await expect(img, `${route}#${i}`).toHaveAttribute('loading', i === 0 ? 'eager' : 'lazy');
         if (i === 0) {
           await expect(img, `${route}#0`).toHaveAttribute('fetchpriority', 'high');
         }
-        const loaded = await img.evaluate(
-          (el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0,
-        );
-        expect(loaded, `${route}#${i}`).toBe(true);
+        await loadedSrc(img);
       }
 
       const darkTarget = page.locator('a[href="/projects/teduryu-web/"] .row-thumb img');
-      await darkTarget.scrollIntoViewIfNeeded();
-      const lightSrc = await darkTarget.evaluate((el) =>
-        el instanceof HTMLImageElement ? el.currentSrc : '',
-      );
+      const lightSrc = await loadedSrc(darkTarget);
 
       await page.emulateMedia({ colorScheme: 'dark' });
       await page.goto(route);
-      await darkTarget.scrollIntoViewIfNeeded();
-      const darkSrc = await darkTarget.evaluate((el) =>
-        el instanceof HTMLImageElement ? el.currentSrc : '',
-      );
+      const darkSrc = await loadedSrc(darkTarget);
 
-      expect(lightSrc, route).not.toBe('');
-      expect(darkSrc, route).not.toBe('');
       expect(darkSrc, route).not.toBe(lightSrc);
     }
   });
 
-  test.describe('一覧に降る雪（ADR 0011）', () => {
-    const SNOW_ROUTES = ['/', '/projects/', '/writing/'] as const;
+  test.describe('ページに降る雪（ADR 0011・0012）', () => {
+    const SNOW_ROUTES = CORE_ROUTES;
 
-    test('一覧の行の数だけ積もり、降る雪が描かれ、横にはみ出さない', async ({ page }) => {
+    test('行・図・枠の数だけ積もり、降る雪が描かれ、横にはみ出さない', async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
       for (const route of SNOW_ROUTES) {
@@ -273,6 +263,30 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
       expect(errors).toEqual([]);
     });
 
+    test('見出し・ヘッダー・外部リンクの文字とアイコンの上にも積もる', async ({ page }) => {
+      for (const route of SNOW_ROUTES) {
+        await page.goto(route);
+        const headings = await page
+          .locator(':is(h1, h2, h3, [data-snow-cap]):not(details *)')
+          .count();
+        const caps = page.locator('.snow-cap');
+        await expect(caps, route).toHaveCount(headings);
+        const painted = () =>
+          caps.evaluateAll((all) => {
+            // 画面の外の分は、近づくまで描かない。ヘッダーと見出しの分を見る
+            const inked = (el: Element) => {
+              const canvas = el as HTMLCanvasElement;
+              const { data } = canvas
+                .getContext('2d')
+                ?.getImageData(0, 0, canvas.width, canvas.height) ?? { data: [] };
+              return Array.from(data).filter((value, i) => i % 4 === 3 && value > 127).length;
+            };
+            return Math.min(...all.slice(0, 3).map(inked));
+          });
+        await expect.poll(painted, { message: route }).toBeGreaterThan(20);
+      }
+    });
+
     test('雪が降っていても、行はふつうに押せる', async ({ page }) => {
       await page.goto('/projects/');
       await expect(page.locator('.snow-drift').first()).toBeAttached();
@@ -297,11 +311,32 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
       await expect(page).toHaveURL(/\/$/);
     });
 
-    test('読むページには雪を載せない', async ({ page }) => {
+    test('読むページでは文字の後ろに降り、404 には降らない', async ({ page }) => {
+      const layerOf = () =>
+        page.locator('.snow-air').evaluate((el) => Number(getComputedStyle(el).zIndex));
+      await page.goto('/');
+      expect(await layerOf()).toBeGreaterThan(0);
       for (const route of ['/projects/teduryu-web/', '/writing/zero-js-astro-v6/']) {
         await page.goto(route);
-        await expect(page.locator('.snow'), route).toHaveCount(0);
+        expect(await layerOf(), route).toBeLessThan(0);
       }
+      await page.goto('/non-existent-route-check');
+      await expect(page.locator('.snow')).toHaveCount(0);
+    });
+
+    test('読むページの本文は、雪が降っていてもドラッグで選べる', async ({ page, isMobile }) => {
+      test.skip(isMobile, 'マウスで確かめる');
+      await page.goto('/writing/zero-js-astro-v6/');
+      await expect(page.locator('.snow-drift').first()).toBeAttached();
+      const box = await page.locator('.prose p').first().boundingBox();
+      const [x, y] = [box?.x ?? 0, (box?.y ?? 0) + 14];
+      await page.mouse.move(x + 4, y);
+      await page.mouse.down();
+      await page.mouse.move(x + 200, y, { steps: 8 });
+      await page.waitForTimeout(400);
+      await page.mouse.up();
+      const selected = await page.evaluate(() => getSelection()?.toString() ?? '');
+      expect(selected.length).toBeGreaterThan(3);
     });
 
     test('動きを減らす設定では、雪の本体を読み込まない', async ({ page }) => {

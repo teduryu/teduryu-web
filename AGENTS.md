@@ -5,7 +5,7 @@
 ## 1. 最優先の設計制約（Non-Negotiable Constraints）
 
 1. **True Zero-Runtime-JS & System Fonts**
-   - 通常閲覧時のクライアント JS は **0 KB** を維持する（例外は 3 つ：コードブロックのコピー処理は上限 5 KB 以内、Safari 向けの先読み `src/scripts/prefetch.ts` は 1 KB 以内。ADR 0007。一覧に降る雪 `src/scripts/snow/` は、トップ・`/projects`・`/writing` だけで、入口 2 KB＋本体 24 KB 以内。ADR 0011）。読むページ（詳細）には足さない。
+   - 通常閲覧時のクライアント JS は **0 KB** を維持する（例外は 3 つ：コードブロックのコピー処理は上限 5 KB 以内、Safari 向けの先読み `src/scripts/prefetch.ts` は 1 KB 以内。ADR 0007。雪 `src/scripts/snow/` は 404 のほかの全ページで、入口 2 KB＋本体 28 KB 以内。ADR 0011・0012）。読むページでは文字の後ろに降らせ、本文を選ぶ動きをじゃましない。
    - 本文は OS 標準のシステムフォントを使用し、外部 Web フォントの読み込みを追加しない。
    - UI は HTML / CSS 標準で実装する（`<details>`、Popover API、CSS `:has()`、Cross-Document View Transitions）。検索機能・テーマ切替・アクセス解析を追加しない。
 2. **No CSS Frameworks & OS-Following Palette**
@@ -73,5 +73,5 @@ Node.js 24 LTS と `pnpm` を使用（`npm` / `yarn` 禁止）。Lint / Format �
 
 - [ ] `pnpm verify`（`lint` / `typecheck` / `test:unit` / `build` / `test:postbuild`）がエラー 0 で通る
 - [ ] PR 本文（`.github/PULL_REQUEST_TEMPLATE.md`）に根拠・検証結果・機密チェック結果を記載した
-- [ ] 設計原則（読むページは 0 KB JS・システムフォント・OS に合わせた配色・CSS フレームワーク不使用・ゼロトラッキング・不要装飾なし・機密非混入）に違反していない
+- [ ] 設計原則（決めた例外のほかは 0 KB JS・システムフォント・OS に合わせた配色・CSS フレームワーク不使用・ゼロトラッキング・不要装飾なし・機密非混入）に違反していない
 - [ ] PR 作成後、`gh pr checks` で CI（Playwright E2E・a11y）通過と Cloudflare Workers プレビュー URL を確認して人間へ報告する

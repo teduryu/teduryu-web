@@ -50,12 +50,41 @@ export interface Rider {
 
 export type Ledges = ReturnType<typeof createLedges>;
 
+// 閉じた折りたたみの中身にも位置があるので、台にしない
+const LEDGES = '[data-snow-ledge]:not(details *)';
 const INSET = 8; // 角丸（--radius-lg）の分、雪の端を内側に寄せる
 const OVERHANG = 3.5; // 台の縁にかぶさる分
 const EDGE = 10; // 影がはみ出す分の余白
 const RIDER_ROOM = 76; // 雪玉が載った台に足す上の余白
 const SETTLE_FRAMES = 40;
 const REPAINT_MS = 120; // 降る雪で少しずつ積もる分を描き直す間隔
+
+/** 文書の中の位置。スクロールしただけなら変わらない */
+export function placeOf(rect: DOMRect, origin: DOMRect, dpr: number): string {
+  const x = Math.round((rect.left - origin.left) * dpr) / dpr;
+  const y = Math.round((rect.top - origin.top) * dpr) / dpr;
+  return `translate(${x}px, ${y}px)`;
+}
+
+/** キャンバスを、画面の細かさに合わせた大きさにして消す。margin は、台からはみ出す余白の分 */
+export function wipe(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  dpr: number,
+  margin: string,
+): void {
+  const { canvas } = ctx;
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+    canvas.style.width = `${width / dpr}px`;
+    canvas.style.height = `${height / dpr}px`;
+    canvas.style.margin = margin;
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+}
 
 const usableWidth = (rect: DOMRect): number => rect.width - INSET * 2;
 
@@ -154,25 +183,27 @@ function drawDrift(ledge: Ledge, c: CanvasRenderingContext2D, look: SnowLook, dp
 
 export function createLedges(layer: HTMLElement) {
   const all: Ledge[] = [];
-  for (const el of document.querySelectorAll<HTMLElement>('[data-snow-ledge]')) {
+  for (const el of document.querySelectorAll<HTMLElement>(LEDGES)) {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     if (!ctx) continue;
     canvas.className = 'snow-drift';
     layer.append(canvas);
     const rect = el.getBoundingClientRect();
+    const drift = createDrift(usableWidth(rect));
+    for (let i = 0; i < SETTLE_FRAMES; i += 1) relax(drift);
     all.push({
       el,
       canvas,
       ctx,
-      drift: createDrift(usableWidth(rect)),
+      drift,
       seed: rand(0, 1000),
       rect,
       visible: false,
       place: '',
-      settling: SETTLE_FRAMES,
+      settling: 0,
       dirty: true,
-      touched: true,
+      touched: false,
       paintedWidth: 0,
       paintedAt: 0,
     });
@@ -184,22 +215,14 @@ export function createLedges(layer: HTMLElement) {
   /** 画面座標のまま描けるように、台の位置だけずらして描く */
   function paint(ledge: Ledge, now: number, air: Air, rider: Rider): void {
     const { dpr } = air;
-    const { canvas, ctx, rect } = ledge;
+    const { ctx, rect } = ledge;
     // 横スクロールを作らないように、余白は画面の内側に収める
     const left = Math.max(0, Math.min(EDGE, rect.left));
     const right = Math.max(0, Math.min(EDGE, document.documentElement.clientWidth - rect.right));
     const head = MAX_DEPTH + EDGE + (rider.on(ledge) ? RIDER_ROOM : 0);
     const width = Math.ceil((left + rect.width + right) * dpr);
     const height = Math.ceil((head + OVERHANG + EDGE) * dpr);
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-      canvas.style.width = `${width / dpr}px`;
-      canvas.style.height = `${height / dpr}px`;
-      canvas.style.margin = `${-head}px 0 0 ${-left}px`;
-    }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, width, height);
+    wipe(ctx, width, height, dpr, `${-head}px 0 0 ${-left}px`);
     ctx.setTransform(dpr, 0, 0, dpr, (left - rect.left) * dpr, (head - rect.top) * dpr);
     drawDrift(ledge, ctx, air, dpr);
     rider.drawOn(ledge, ctx);
@@ -225,10 +248,7 @@ export function createLedges(layer: HTMLElement) {
         if (columnsFor(usableWidth(rect)) !== ledge.drift.length) {
           ledge.drift = stretchDrift(ledge.drift, usableWidth(rect));
         }
-        // スクロールしただけなら、文書の中の位置は変わらない
-        const x = Math.round((rect.left - origin.left) * dpr) / dpr;
-        const y = Math.round((rect.top - origin.top) * dpr) / dpr;
-        const place = `translate(${x}px, ${y}px)`;
+        const place = placeOf(rect, origin, dpr);
         if (place === ledge.place) continue;
         ledge.place = place;
         ledge.canvas.style.transform = place;

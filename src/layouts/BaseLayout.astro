@@ -78,7 +78,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     <header class="shell site-top">
       {back ? (
         <nav aria-label={ui.backNavLabel}>
-          <a class="back-link" href={back.href}>
+          <a class="back-link" href={back.href} data-snow-cap>
             <span class="back-arrow" aria-hidden="true">←</span>
             {back.label}
           </a>
@@ -102,7 +102,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     <main class="shell site-main">
       <slot />
     </main>
-    {/* 一覧にだけ降らせる雪（ADR 0011）。body の直下に置く */}
+    {/* 雪（ADR 0011・0012）。body の直下に置く */}
     <slot name="snow" />
     <script>
       import '../scripts/prefetch';

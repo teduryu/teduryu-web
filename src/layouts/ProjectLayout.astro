@@ -42,7 +42,7 @@ const externalLinks = [
     <ul slot="meta" class="ext-links">
       {externalLinks.map((link) => (
         <li>
-          <a class="ext-link" href={link.href} rel="noopener noreferrer">
+          <a class="ext-link" href={link.href} rel="noopener noreferrer" data-snow-cap>
             {link.label}
             <span class="ext-arrow" aria-hidden="true">↗</span>
           </a>

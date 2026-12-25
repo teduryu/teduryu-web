@@ -1,6 +1,6 @@
 # ADR 0011: 一覧に雪を降らせる
 
-- **Status**: Accepted
+- **Status**: Accepted（1 と、面の色の範囲は ADR 0012 で更新）
 - **Date**: 2026-12-25
 
 ## Context
