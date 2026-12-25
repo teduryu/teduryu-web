@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
 
 const CORE_ROUTES = [
   '/',
@@ -15,6 +15,17 @@ const DIAGRAM_ROUTES = [
   '/projects/teduryu-web/',
   '/writing/zero-js-astro-v6/',
 ] as const;
+
+/** 画面に入れて、遅延読み込みの画像が読み込まれるまで待ち、選ばれた画像の URL を返す */
+async function loadedSrc(img: Locator): Promise<string> {
+  await img.scrollIntoViewIfNeeded();
+  const read = () =>
+    img.evaluate((el) =>
+      el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0 ? el.currentSrc : '',
+    );
+  await expect.poll(read).not.toBe('');
+  return read();
+}
 
 test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
   for (const route of CORE_ROUTES) {
@@ -157,14 +168,9 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
 
   test('本文の Figure 画像がダークモードで dark 用画像に切り替わる', async ({ page }) => {
     const img = page.locator('.figure-frame:not(.is-diagram) img').first();
-    // 画像は画面に入ってから読み込むので、選ばれるまで待つ
     const srcOf = async () => {
       await page.goto('/projects/teduryu-web/');
-      await img.scrollIntoViewIfNeeded();
-      const read = () =>
-        img.evaluate((el) => (el instanceof HTMLImageElement ? el.currentSrc : ''));
-      await expect.poll(read).not.toBe('');
-      return read();
+      return loadedSrc(img);
     };
     await page.emulateMedia({ colorScheme: 'light' });
     const lightSrc = await srcOf();
@@ -207,33 +213,21 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
 
       for (let i = 0; i < count; i += 1) {
         const img = thumbs.nth(i);
-        await img.scrollIntoViewIfNeeded();
         await expect(img, `${route}#${i}`).toHaveAttribute('alt', '');
         await expect(img, `${route}#${i}`).toHaveAttribute('loading', i === 0 ? 'eager' : 'lazy');
         if (i === 0) {
           await expect(img, `${route}#0`).toHaveAttribute('fetchpriority', 'high');
         }
-        const loaded = await img.evaluate(
-          (el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0,
-        );
-        expect(loaded, `${route}#${i}`).toBe(true);
+        await loadedSrc(img);
       }
 
       const darkTarget = page.locator('a[href="/projects/teduryu-web/"] .row-thumb img');
-      await darkTarget.scrollIntoViewIfNeeded();
-      const lightSrc = await darkTarget.evaluate((el) =>
-        el instanceof HTMLImageElement ? el.currentSrc : '',
-      );
+      const lightSrc = await loadedSrc(darkTarget);
 
       await page.emulateMedia({ colorScheme: 'dark' });
       await page.goto(route);
-      await darkTarget.scrollIntoViewIfNeeded();
-      const darkSrc = await darkTarget.evaluate((el) =>
-        el instanceof HTMLImageElement ? el.currentSrc : '',
-      );
+      const darkSrc = await loadedSrc(darkTarget);
 
-      expect(lightSrc, route).not.toBe('');
-      expect(darkSrc, route).not.toBe('');
       expect(darkSrc, route).not.toBe(lightSrc);
     }
   });
