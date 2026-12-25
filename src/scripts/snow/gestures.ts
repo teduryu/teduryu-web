@@ -1,6 +1,7 @@
 /**
  * 指とポインタの動きを、雪への働きかけに読み替える。
- * - 触れて動かす: 雪をはじく  - 押し続ける: 雪玉を作る（雪のないところでは、粉が舞い落ちる）
+ * - 触れて動かす: 雪をはじく  - 押す: 払い落とす  - 押し続ける: 雪玉を作る
+ * 応えるのは、そこにある雪だけ。雪のないところを押しても、雪は生まれない（ADR 0011）。
  * リンクはふつうに押せることを優先し、行の面では横に引いたときだけ雪玉にする。
  * スマホの縦の送りと拡大はページに渡す（Snow.astro の touch-action）。
  */
@@ -17,29 +18,25 @@ interface Press {
   y: number;
   at: number;
   touch: boolean;
-  near: boolean; // 積もった雪のそば
   link: boolean;
-  ledge: Ledge | undefined;
-  /** 動かさずに離したら、雪を払って粉を散らすか */
+  ledge: Ledge;
+  /** 動かさずに離したら、雪を払い落とすか */
   tap: boolean;
 }
 
 interface Scene {
-  /** 読むページでは、文字を選ぶ動きのじゃまをしないよう、積もった雪のそばでだけ応える */
-  reading: boolean;
   ledges: Ledges;
   caps: Caps;
   puffs: Puffs;
   snowballs: Snowballs;
-  scatter(x: number, y: number): void;
   surface(ledge: Ledge, x: number): number;
 }
 
 const HOLD_MS = 180; // これより長く押したら、雪玉を作り始める
 const SWIPE_MS = 320; // 指でなぞるときは、これより短ければ雪をはじくだけ
 const HOLD_LINK_MS = 400; // リンクの上の雪では、ゆっくりしたクリックと間違えないように長く待つ
-const TAP_MS = 400;
 const STIR_AFTER = 16; // 指がこれだけ動くまでは降る雪をかき回さない（px）。縦の送りはその前にページへ渡る
+const SHAKE_REACH = 120; // 押したところから、雪が払い落ちる範囲（px）
 const MAX_SPEED = 1350;
 
 const clampSpeed = (v: number) => Math.max(-MAX_SPEED, Math.min(MAX_SPEED, v));
@@ -50,9 +47,8 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
   const start = { x: 0, y: 0 };
   let tracking = false; // 前の位置を覚えていて、動いた速さを求められるか
   let movedAt = 0;
-  let press: Press | null = null; // 押している間の記録。雪玉をつかんだときは null
+  let press: Press | null = null; // 積もった雪を押している間の記録。雪玉をつかんだときは null
   let grabbed = false; // 直前の押下で雪玉を扱ったか
-  let summoned = 0;
 
   /** 文字の上の雪をはじく。reach は左右に届く幅、strength は 1px ごとに取り去る厚み */
   function brushText(
@@ -100,28 +96,19 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
     }
   }
 
-  /** 台に積もった雪を、押したところを中心に払い落とす */
+  /** 台に積もった雪を、押したところのまわりだけ払い落とす */
   function shake(ledge: Ledge, x: number): void {
     ledge.drift.forEach((depth, i) => {
-      if (depth < 0.8) return;
       const at = startOf(ledge) + i * STEP;
-      const drop = depth * Math.max(0.22, 1 - Math.abs(at - x) / 160) * 0.62;
+      const near = 1 - Math.abs(at - x) / SHAKE_REACH;
+      if (depth < 0.8 || near <= 0) return;
+      const drop = depth * near * 0.62;
       ledge.drift[i] = depthOf(ledge.drift, i) - drop;
       if (drop > 0.7 && Math.random() < 0.58) {
         puffs.add(at, ledge.rect.top - depth * 0.6, rand(-52, 52), rand(-35, 5));
       }
     });
     wake(ledge, true);
-  }
-
-  function poke({ x, y, ledge }: Press): void {
-    if (ledge?.visible) shake(ledge, x);
-    for (let i = 0; i < 16; i += 1) {
-      const angle = (i / 16) * Math.PI * 2 + rand(-0.25, 0.25);
-      const speed = rand(38, 125);
-      puffs.add(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed * 0.7 - 20);
-    }
-    scene.scatter(x, y);
   }
 
   function onSnow(x: number, y: number): boolean {
@@ -145,7 +132,6 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
 
   function tryForm(now: number): void {
     if (!press || snowballs.busy() || !heldEnough(press, now)) return;
-    if (!press.near && getSelection()?.type === 'Range') return; // 文字を選んでいる途中
     if (!snowballs.form(pointer.x, pointer.y, press.touch)) return;
     grabbed = true;
     press.tap = false;
@@ -190,26 +176,24 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
     grabbed = snowballs.grab(x, y, touch);
     if (grabbed) return;
     const target = e.target instanceof Element ? e.target : null;
-    const near = snowballs.near(x, y, touch);
     if (!touch) brushText(x, y, 0, 0, 60, 0.4);
-    if (scene.reading && !near) return;
+    const ledge = snowballs.bandAt(x, y, touch);
+    if (!ledge) return;
     press = {
       x,
       y,
       at: performance.now(),
       touch,
-      near,
       link: target?.closest('a, button, summary') != null,
-      ledge: ledges.all.find((ledge) => target && ledge.el.contains(target)),
+      ledge,
       // ページの送り・雪玉・ただ押しただけを見分けられるまで、離すのを待つ
-      tap: touch || near,
+      tap: true,
     };
-    if (!press.tap) poke(press);
   }
 
   function onUp(e: PointerEvent): void {
     if (!e.isPrimary) return;
-    if (press?.tap && (press.near || performance.now() - press.at < TAP_MS)) poke(press);
+    if (press?.tap) shake(press.ledge, press.x);
     if (e.pointerType !== 'mouse') leave();
     letGo();
   }
@@ -234,7 +218,7 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
 
   // 雪を押している間に、文字の選択・リンクのドラッグ・長押しのメニューを始めない
   function onHoldDefault(e: Event): void {
-    if (snowballs.busy() || (e.type !== 'contextmenu' && press?.near)) e.preventDefault();
+    if (snowballs.busy() || (e.type !== 'contextmenu' && press)) e.preventDefault();
   }
 
   function onTouchStart(e: TouchEvent): void {
@@ -270,13 +254,6 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
       guardTouch();
       pointer.vx *= Math.exp(-dt * 4.6);
       pointer.vy *= Math.exp(-dt * 4.6);
-      // 雪のないところで押し続けると、その上から粉が舞い落ちて、下の行に積もる
-      const calling = press && !press.near && !snowballs.busy() && now - press.at > HOLD_MS;
-      summoned = calling ? summoned + dt * 36 : 0;
-      for (; summoned >= 1; summoned -= 1) {
-        const x = pointer.x + rand(-28, 28);
-        puffs.add(x, pointer.y - rand(6, 26), rand(-22, 22), rand(18, 45));
-      }
     },
   };
 }

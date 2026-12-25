@@ -30,10 +30,7 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
   const caps = createCaps(layer);
   const powder = createPowder(air, ledges, caps);
   const flakes = createFlakes(air, ledges, grains, caps);
-  const gestures = createGestures(
-    { reading, ledges, caps, puffs, snowballs, scatter: flakes.scatter, surface },
-    signal,
-  );
+  const gestures = createGestures({ ledges, caps, puffs, snowballs, surface }, signal);
 
   function resize(): void {
     if (!air.fit()) return;

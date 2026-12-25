@@ -139,7 +139,7 @@ export function createFlakes(air: Air, ledges: Ledges, grains: Grains, caps: Cap
     return flake;
   }
 
-  /** ポインタのまわりの雪を、動かした向きと渦に巻き込む */
+  /** ポインタのまわりの雪を、動かした向きと渦に巻き込む。止まっているポインタは風を起こさない */
   function stir(f: Flake, dt: number, by: Stirrer): void {
     const dx = f.x - by.x;
     const dy = f.y - by.y;
@@ -148,8 +148,8 @@ export function createFlakes(air: Air, ledges: Ledges, grains: Grains, caps: Cap
     const pull = (1 - far / STIR_RADIUS) ** 2 * dt;
     const turn = by.vx >= 0 ? 1 : -1;
     const rush = Math.min(800, Math.hypot(by.vx, by.vy)) * 0.24;
-    f.vx += pull * (by.vx * 3.2 * f.depth - (dy / far) * turn * (46 + rush) * 2.8);
-    f.vy += pull * (by.vy * 2.5 * f.depth + (dx / far) * turn * (34 + rush) * 2.2);
+    f.vx += pull * (by.vx * 3.2 * f.depth - (dy / far) * turn * rush * 2.8);
+    f.vy += pull * (by.vy * 2.5 * f.depth + (dx / far) * turn * rush * 2.2);
   }
 
   return {
@@ -157,19 +157,6 @@ export function createFlakes(air: Air, ledges: Ledges, grains: Grains, caps: Cap
     fill(): void {
       const count = (air.phone ? COUNT.phone : COUNT.wide) * (air.reading ? READING : 1);
       flakes = Array.from({ length: Math.round(count) }, (_, i) => flakes[i] ?? makeFlake());
-    },
-
-    /** 押したところから、まわりの雪を外へ散らす */
-    scatter(x: number, y: number): void {
-      for (const f of flakes) {
-        const dx = f.x - x;
-        const dy = f.y - y;
-        const far = Math.hypot(dx, dy);
-        if (far <= 1 || far >= STIR_RADIUS) continue;
-        const push = (1 - far / STIR_RADIUS) * 165 * f.depth;
-        f.vx += (dx / far) * push;
-        f.vy += (dy / far) * push - 28;
-      }
     },
 
     /** 降る雪は画面に付き、スクロールでは動かさない */

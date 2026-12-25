@@ -304,7 +304,7 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
     loose: (): boolean => crumbs.length > 0 || balls.some((b) => !b.ledge),
     /** 転がしているか、持ち上げている */
     busy: (): boolean => held !== null || rolling !== null,
-    near: (x: number, y: number, touch: boolean): boolean => bandAt(x, y, touch) !== undefined,
+    bandAt,
     hit: (x: number, y: number): boolean => ballAt(x, y, 16) !== undefined,
 
     /** その場所に載っている雪玉の上の面。なければ Infinity */
