@@ -5,31 +5,25 @@
  * リンクはふつうに押せることを優先し、行の面では横に引いたときだけ雪玉にする。
  * スマホの縦の送りと拡大はページに渡す（Snow.astro の touch-action）。
  */
-import { depthOf, MAX_DEPTH, STEP, scrape } from '../../lib/snow-drift';
-import type { Caps } from './caps';
+import { abs, clamp, exp, hypot, max, min } from '../../lib/math';
+import { type Bed, type Beds, rectOf, take } from './beds';
 import type { Puffs } from './dust';
-import type { Stirrer } from './flakes';
-import { type Ledge, type Ledges, startOf, wake } from './ledges';
+import type { Stirrer, Surface } from './flakes';
 import { rand } from './random';
 import type { Snowballs } from './snowballs';
 
-interface Press {
+interface Point {
   x: number;
   y: number;
+}
+
+interface Press extends Point {
   at: number;
   touch: boolean;
   link: boolean;
-  ledge: Ledge;
+  ledge: Bed;
   /** 動かさずに離したら、雪を払い落とすか */
   tap: boolean;
-}
-
-interface Scene {
-  ledges: Ledges;
-  caps: Caps;
-  puffs: Puffs;
-  snowballs: Snowballs;
-  surface(ledge: Ledge, x: number): number;
 }
 
 const HOLD_MS = 180; // これより長く押したら、雪玉を作り始める
@@ -39,100 +33,74 @@ const STIR_AFTER = 16; // 指がこれだけ動くまでは降る雪をかき回
 const SHAKE_REACH = 120; // 押したところから、雪が払い落ちる範囲（px）
 const MAX_SPEED = 1350;
 
-const clampSpeed = (v: number) => Math.max(-MAX_SPEED, Math.min(MAX_SPEED, v));
+const clampSpeed = (v: number) => clamp(v, -MAX_SPEED, MAX_SPEED);
+const byFinger = (e: PointerEvent) => e.pointerType !== 'mouse';
+const distance = (a: Point, b: Point) => hypot(a.x - b.x, a.y - b.y);
 
-export function createGestures(scene: Scene, signal: AbortSignal) {
-  const { ledges, caps, puffs, snowballs } = scene;
+export function createGestures(
+  beds: Beds,
+  puffs: Puffs,
+  snowballs: Snowballs,
+  surface: Surface,
+  signal: AbortSignal,
+) {
   const pointer: Stirrer = { x: 0, y: 0, vx: 0, vy: 0, active: false };
-  const start = { x: 0, y: 0 };
+  let start: Point = pointer;
   let tracking = false; // 前の位置を覚えていて、動いた速さを求められるか
   let movedAt = 0;
   let press: Press | null = null; // 積もった雪を押している間の記録。雪玉をつかんだときは null
-  let loose = 0; // 枠からはじいた雪のうち、まだ粒にしていない量（px²）
+  let loose = 0; // はじいた雪のうち、まだ粒にしていない量（px²）
   let grabbed = false; // 直前の押下で雪玉を扱ったか
 
-  /** 文字の上の雪をはじく。reach は左右に届く幅、strength は 1px ごとに取り去る厚み */
-  function brushText(
-    x: number,
-    y: number,
-    vx: number,
-    vy: number,
+  /**
+   * 指の下の雪を取り、粒にして飛ばす。reach は左右に届く幅、amount は列ごとに取る厚み。
+   * only で、相手にする台を選ぶ
+   */
+  function strike(
+    { x, y, vx, vy }: Pick<Stirrer, 'x' | 'y' | 'vx' | 'vy'>,
     reach: number,
-    strength: number,
+    amount: (near: number, depth: number) => number,
+    only: (bed: Bed) => boolean = () => true,
   ): void {
-    let flung = 0; // はじいた雪のうち、まだ粒にしていない量（px²）
-    caps.comb(
-      (at, top, size) => {
-        const near = 1 - ((at - x) / reach) ** 2;
-        return near > 0 && y >= top - 14 && y <= top + size ? near * strength : 0;
-      },
-      (at, top, size, taken) => {
-        flung += taken;
-        if (Math.random() > taken * 0.8) return;
-        puffs.add(at, top, vx * 0.45, Math.min(0, vy * 0.2) - 20, flung, 0.4 + size / 60);
-        flung = 0;
-      },
-      true,
-    );
+    beds.each((bed, i, at, top) => {
+      const near = 1 - ((at - x) / reach) ** 2;
+      if (near <= 0 || y < top - 20 || y > top + (bed.host.flat ? 28 : bed.size)) return;
+      if (!only(bed)) return;
+      loose += take(bed, i, amount(near, bed.depth[i] ?? 0));
+      if (loose < bed.step * rand(0.4, 2.4)) return;
+      const up = min(0, vy * 0.17) - 10;
+      puffs.add(at, top, vx * 0.35, up, loose, 0.4 + bed.size / 80, bed);
+      loose = 0;
+    });
   }
 
   /** 触れた雪をはじく。速く通るほど多く飛び、ゆっくり近づくだけなら雪が残る */
-  function brush(x: number, y: number, vx: number, vy: number): void {
-    const speed = Math.hypot(vx, vy);
+  function brush(): void {
+    const speed = hypot(pointer.vx, pointer.vy);
     if (speed < 25) return;
-    const strength = Math.min(1, speed / 420) * 1.8;
-    brushText(x, y, vx, vy, 18, strength * 0.15);
-    for (const ledge of ledges.visible()) {
-      const { top, left, right } = ledge.rect;
-      if (y < top - MAX_DEPTH - 18 || y > top + 20 || x < left - 20 || x > right + 20) continue;
-      const center = Math.round((x - startOf(ledge)) / STEP);
-      let removed = 0;
-      for (let k = -6; k <= 6; k += 1) {
-        removed += scrape(ledge.drift, center + k, strength * (1 - (k / 6) ** 2));
-      }
-      if (removed > 0) wake(ledge, true);
-      loose += removed * STEP;
-      if (loose < 2) continue;
-      const count = Math.min(10, Math.max(2, Math.floor(removed / 1.1)));
-      for (let i = 0; i < count; i += 1) {
-        const from = top - rand(2, Math.min(14, removed + 4));
-        const [px, py] = [x + rand(-16, 16), Math.min(0, vy * 0.14)];
-        puffs.add(px, from, vx * 0.28, py, loose / count, 1, ledge);
-      }
-      loose = 0;
-    }
+    const strength = min(1, speed / 420) * 1.8;
+    strike(pointer, 22, (near) => near * strength);
   }
 
-  /** 台に積もった雪を、押したところのまわりだけ払い落とす */
-  function shake(ledge: Ledge, x: number): void {
-    let falling = 0;
-    ledge.drift.forEach((depth, i) => {
-      const at = startOf(ledge) + i * STEP;
-      const near = 1 - Math.abs(at - x) / SHAKE_REACH;
-      if (depth < 0.8 || near <= 0) return;
-      const drop = depth * near * 0.62;
-      ledge.drift[i] = depthOf(ledge.drift, i) - drop;
-      falling += drop * STEP;
-      if (falling < 6 || Math.random() > 0.58) return;
-      puffs.add(at, ledge.rect.top - depth * 0.6, rand(-52, 52), rand(-35, 5), falling, 1, ledge);
-      falling = 0;
-    });
-    wake(ledge, true);
+  /** 押したところのまわりの雪を払い落とす */
+  function shake(x: number, y: number, reach: number, only: (bed: Bed) => boolean): void {
+    strike({ x, y, vx: 0, vy: 0 }, reach, (near, depth) => near * depth * 0.6, only);
   }
 
   function onSnow(x: number, y: number): boolean {
-    return ledges.visible().some((ledge) => {
-      const { top, left, right } = ledge.rect;
-      return y < top && y > scene.surface(ledge, x) - 8 && x > left && x < right;
+    return beds.flats().some((ledge) => {
+      const { top, left, right } = rectOf(ledge);
+      return y < top && y > surface(ledge, x) - 8 && x > left && x < right;
     });
   }
 
   /** 雪玉を作り始めてよいほど、押し続けたか */
-  function heldEnough({ x, y, at, touch, link }: Press, now: number): boolean {
+  function heldEnough(on: Press, now: number): boolean {
+    const { x, at, touch, link } = on;
     const held = now - at;
-    const moved = Math.hypot(pointer.x - x, pointer.y - y);
+    const moved = distance(pointer, on);
     if (link) {
-      const pulled = Math.abs(pointer.x - x) > 12 && held > HOLD_MS;
+      const pulled = abs(pointer.x - x) > 12 && held > HOLD_MS;
       return pulled || (held > HOLD_LINK_MS && onSnow(pointer.x, pointer.y));
     }
     if (touch) return held > (moved < 10 ? HOLD_MS : SWIPE_MS);
@@ -156,7 +124,7 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
     // 画面の外で放したときは pointerup が来ないことがある
     if (e.buttons === 0) letGo();
     const now = performance.now();
-    const dt = Math.max(8, now - movedAt) / 1000;
+    const dt = max(8, now - movedAt) / 1000;
     const dx = tracking ? e.clientX - pointer.x : 0;
     const dy = tracking ? e.clientY - pointer.y : 0;
     pointer.vx = (pointer.vx + clampSpeed(dx / dt)) / 2;
@@ -164,28 +132,26 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
     pointer.x = e.clientX;
     pointer.y = e.clientY;
     tracking = true;
-    pointer.active ||=
-      e.pointerType === 'mouse' ||
-      Math.hypot(pointer.x - start.x, pointer.y - start.y) > STIR_AFTER;
+    pointer.active ||= !byFinger(e) || distance(pointer, start) > STIR_AFTER;
     movedAt = now;
-    if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) press.tap = false;
+    if (press && distance(pointer, press) > 8) press.tap = false;
     tryForm(now);
-    if (snowballs.move(e.clientX, e.clientY, e.pointerType !== 'mouse')) return;
-    brush(e.clientX, e.clientY, pointer.vx, pointer.vy);
+    if (snowballs.move(pointer.x, pointer.y, byFinger(e))) return;
+    brush();
   }
 
   function onDown(e: PointerEvent): void {
     if (e.button !== 0 || !e.isPrimary) return;
     const { clientX: x, clientY: y } = e;
-    const touch = e.pointerType !== 'mouse';
-    Object.assign(start, { x, y });
+    const touch = byFinger(e);
+    start = { x, y };
     Object.assign(pointer, { x, y, active: !touch });
     tracking = true;
     press = null;
     grabbed = snowballs.grab(x, y, touch);
     if (grabbed) return;
     const target = e.target instanceof Element ? e.target : null;
-    if (!touch) brushText(x, y, 0, 0, 60, 0.4);
+    if (!touch) shake(x, y, 60, (bed) => !bed.host.flat);
     const ledge = snowballs.bandAt(x, y, touch);
     if (!ledge) return;
     press = {
@@ -202,8 +168,11 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
 
   function onUp(e: PointerEvent): void {
     if (!e.isPrimary) return;
-    if (press?.tap) shake(press.ledge, press.x);
-    if (e.pointerType !== 'mouse') leave();
+    if (press?.tap) {
+      const { x, ledge } = press;
+      shake(x, rectOf(ledge).top, SHAKE_REACH, (bed) => bed === ledge);
+    }
+    if (byFinger(e)) leave();
     letGo();
   }
 
@@ -235,16 +204,20 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
     if (touch && e.cancelable && snowballs.hit(touch.clientX, touch.clientY)) e.preventDefault();
   }
 
-  const passive = { passive: true, signal };
-  addEventListener('pointermove', onMove, passive);
-  addEventListener('pointerdown', onDown, passive);
-  addEventListener('pointerup', onUp, passive);
-  addEventListener('pointercancel', onCancel, passive);
-  document.documentElement.addEventListener('pointerleave', onCancel, passive);
-  for (const type of ['selectstart', 'dragstart', 'contextmenu']) {
-    document.addEventListener(type, onHoldDefault, { signal });
+  const handlers = {
+    pointermove: onMove,
+    pointerdown: onDown,
+    pointerup: onUp,
+    pointercancel: onCancel,
+    selectstart: onHoldDefault,
+    dragstart: onHoldDefault,
+    contextmenu: onHoldDefault,
+    click: onClick,
+  };
+  for (const [type, handle] of Object.entries(handlers)) {
+    addEventListener(type, handle as EventListener, { capture: true, signal });
   }
-  document.addEventListener('click', onClick, { capture: true, signal });
+  document.documentElement.addEventListener('pointerleave', onCancel, { signal });
 
   // 雪玉をつかんだ指でページを送らない。送り始めを待たせないよう、雪玉があるときだけ受け取る
   let guarding = false;
@@ -261,8 +234,8 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
     step(dt: number, now: number): void {
       tryForm(now);
       guardTouch();
-      pointer.vx *= Math.exp(-dt * 4.6);
-      pointer.vy *= Math.exp(-dt * 4.6);
+      pointer.vx *= exp(-dt * 4.6);
+      pointer.vy *= exp(-dt * 4.6);
     },
   };
 }

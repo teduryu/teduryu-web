@@ -2,12 +2,23 @@
  * 雪玉。積もった雪を押している間だけ丸く育ち、落とすと崩れて雪に戻る。
  * x・y は画面座標で、台に載った玉だけは台に付いて動く。
  */
-import { STEP, scrape } from '../../lib/snow-drift';
+import { abs, clamp, cos, ease, hypot, max, min, round, sin, sqrt, TAU } from '../../lib/math';
+import { NONE } from '../../lib/snow-bed';
 import type { Air } from './air';
+import {
+  type Bed,
+  type Beds,
+  columnAt,
+  pileAt,
+  type Rider,
+  rectOf,
+  take,
+  topAt,
+  wake,
+} from './beds';
 import type { Puffs } from './dust';
-import type { Surface } from './flakes';
-import { columnAt, depthAt, type Ledge, type Ledges, pileAt, type Rider, wake } from './ledges';
-import { rand } from './random';
+import { advance, type Moving } from './motion';
+import { rand, several } from './random';
 import { GRAIN_SIZE } from './texture';
 
 interface Ball {
@@ -18,15 +29,11 @@ interface Ball {
   turn: number;
   bumps: number[]; // でき始めのいびつさ
   round: number; // 0..1。握るほど、転がすほど丸くなる
-  ledge: Ledge | null; // 載っている台。null は手に持っているか、落ちている
+  ledge: Bed | null; // 載っている台。null は手に持っているか、落ちている
   at: number; // 台の左端からの距離
 }
 
-interface Crumb {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
+interface Crumb extends Moving {
   r: number;
   turn: number;
   bumps: number[];
@@ -43,11 +50,11 @@ const CRUMB_LIFE = 1.6;
 const AWAY = 4000; // 影だけを使うとき、形を逃がす距離（px）
 
 const bumps = (count: number, low: number, high: number): number[] =>
-  Array.from({ length: count }, () => rand(low, high));
+  several(count, () => rand(low, high));
 
 export type Snowballs = ReturnType<typeof createSnowballs>;
 
-export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
+export function createSnowballs(air: Air, beds: Beds, puffs: Puffs) {
   let balls: Ball[] = [];
   let crumbs: Crumb[] = [];
   let rolling: Ball | null = null; // 台の上で、いま押している玉
@@ -56,17 +63,16 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
   const grip = { x: 0, y: 0 };
 
   const maxRadius = () => (air.phone ? MAX_RADIUS.phone : MAX_RADIUS.wide);
-  const snowTop: Surface = (ledge, x) => ledge.rect.top - depthAt(ledge, x);
-  const over = (ledge: Ledge, x: number) => x >= ledge.rect.left && x <= ledge.rect.right;
+  const over = (ledge: Bed, x: number) => x >= rectOf(ledge).left && x <= rectOf(ledge).right;
 
   /** 指の下にある、積もった雪の帯 */
-  function bandAt(x: number, y: number, touch: boolean): Ledge | undefined {
-    return ledges.visible().find((ledge) => {
-      const { top, left, right } = ledge.rect;
+  function bandAt(x: number, y: number, touch: boolean): Bed | undefined {
+    return beds.flats().find((ledge) => {
+      const { top, left, right } = rectOf(ledge);
       const own = rolling?.ledge === ledge ? rolling.r * 2 + 18 : 0;
       // 読むページでは、すぐ上の文字を選べるように帯を狭くする
       const narrow = air.reading ? 0.6 : 1;
-      const up = Math.max((touch ? 44 : 26) * narrow, own);
+      const up = max((touch ? 44 : 26) * narrow, own);
       const down = (touch ? 30 : 16) * narrow;
       return y > top - up && y < top + down && x > left - 30 && x < right + 30;
     });
@@ -74,34 +80,34 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
 
   function ballAt(x: number, y: number, slack: number): Ball | undefined {
     return balls.findLast(
-      (b) => (b.ledge?.visible ?? true) && Math.hypot(x - b.x, y - b.y) < b.r + slack,
+      (b) => (b.ledge?.host.visible ?? true) && hypot(x - b.x, y - b.y) < b.r + slack,
     );
   }
 
   /** 台に載った玉を、いまの雪の面に合わせる */
   function seat(b: Ball): void {
     if (!b.ledge) return;
-    b.x = b.ledge.rect.left + b.at;
-    b.y = snowTop(b.ledge, b.x) - b.r + Math.min(3, b.r * 0.14);
+    b.x = rectOf(b.ledge).left + b.at;
+    b.y = topAt(b.ledge, b.x) - b.r + min(3, b.r * 0.14);
   }
 
-  function settle(b: Ball, ledge: Ledge): void {
+  function settle(b: Ball, ledge: Bed): void {
     b.ledge = ledge;
-    b.at = b.x - ledge.rect.left;
+    b.at = b.x - rectOf(ledge).left;
     b.vy = 0;
     seat(b);
-    wake(ledge, true);
+    wake(ledge);
   }
 
   /** 台から離す。押していなければ、そのまま落ちる */
   function lift(b: Ball): void {
-    if (b.ledge) wake(b.ledge, true);
+    if (b.ledge) wake(b.ledge);
     b.ledge = null;
     b.vy = 0;
     if (rolling === b) rolling = null;
   }
 
-  function begin(ledge: Ledge, x: number): Ball {
+  function begin(ledge: Bed, x: number): Ball {
     const oldest = balls[0];
     if (oldest && balls.length >= MAX_BALLS) {
       lift(oldest);
@@ -124,45 +130,45 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
   }
 
   /** まわりの雪をまとって太る。雪が薄いほど遅い */
-  function grow(b: Ball, ledge: Ledge, amount: number): void {
-    const thick = Math.min(1, depthAt(ledge, b.x) / 5);
-    b.r = Math.min(maxRadius(), Math.sqrt(b.r * b.r + amount * (0.3 + 0.7 * thick)));
+  function grow(b: Ball, ledge: Bed, amount: number): void {
+    const thick = min(1, (rectOf(ledge).top - topAt(ledge, b.x)) / 5);
+    b.r = min(maxRadius(), sqrt(b.r * b.r + amount * (0.3 + 0.7 * thick)));
   }
 
-  function gather(b: Ball, ledge: Ledge, dt: number): void {
-    b.round = Math.min(1, b.round + dt * 0.5);
+  function gather(b: Ball, ledge: Bed, dt: number): void {
+    b.round = min(1, b.round + dt * 0.5);
     if (b.r < maxRadius()) {
       grow(b, ledge, dt * 160);
-      for (let d = -b.r - 10; d <= b.r + 10; d += STEP) {
-        scrape(ledge.drift, columnAt(ledge, b.x + d), dt * 1.6);
+      for (let d = -b.r - 10; d <= b.r + 10; d += ledge.step) {
+        take(ledge, columnAt(ledge, b.x + d), dt * 1.6);
       }
     }
-    wake(ledge, true);
+    wake(ledge);
   }
 
-  function roll(b: Ball, ledge: Ledge, toX: number): void {
+  function roll(b: Ball, ledge: Bed, toX: number): void {
     const from = b.x;
-    const dx = Math.max(-90, Math.min(90, toX - from));
-    const far = Math.abs(dx);
-    const inside = toX > ledge.rect.left + 2 && toX < ledge.rect.right - 2;
+    const dx = clamp(toX - from, -90, 90);
+    const far = abs(dx);
+    const inside = toX > rectOf(ledge).left + 2 && toX < rectOf(ledge).right - 2;
     if (inside && b.r < maxRadius()) {
       grow(b, ledge, far * 0.48);
-      for (let d = 0; d <= far; d += STEP) {
-        scrape(ledge.drift, columnAt(ledge, from + Math.sign(dx) * d), 0.16);
+      for (let d = 0; d <= far; d += ledge.step) {
+        take(ledge, columnAt(ledge, from + Math.sign(dx) * d), 0.16);
       }
     }
     b.turn += dx / b.r;
-    b.round = Math.min(1, b.round + far / 420);
+    b.round = min(1, b.round + far / 420);
     b.at += dx;
     seat(b);
-    wake(ledge, true);
+    wake(ledge);
     if (!inside) lift(b); // 端から転げ落ちる
   }
 
   /** 大きめの割れ目が数個と細かい粒に崩れ、着いた台に積もる */
-  function crumble(b: Ball, on: Ledge): void {
+  function crumble(b: Ball, on: Bed): void {
     balls = balls.filter((other) => other !== b);
-    const count = Math.round(6 + b.r / 3);
+    const count = round(6 + b.r / 3);
     for (let i = 0; i < count; i += 1) {
       const u = rand(-0.5, 0.5);
       const size = i < 3 + b.r / 14 ? rand(0.26, 0.44) : rand(0.07, 0.17);
@@ -171,7 +177,7 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
         y: b.y + rand(-0.4, 0.5) * b.r,
         vx: u * rand(90, 210) + rand(-20, 20),
         vy: -rand(10, 40 + b.r * 2.4),
-        r: Math.max(1.6, b.r * size),
+        r: max(1.6, b.r * size),
         turn: rand(0, 6),
         bumps: bumps(8, -0.26, 0.2),
         rest: 0,
@@ -180,7 +186,7 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
     for (let i = 0; i < 5 + b.r / 3; i += 1) {
       puffs.add(b.x + rand(-1, 1) * b.r, b.y + b.r * 0.6, rand(-60, 60), 0, 6);
     }
-    for (let d = -b.r; d <= b.r; d += 5) pileAt(on, b.x + d, b.r * 0.05, true);
+    for (let d = -b.r; d <= b.r; d += 5) pileAt(on, b.x + d, b.r * 0.72, true);
   }
 
   /** でこぼこのかたまりを塗る。左上から光が当たり、表面のざらつきは転がりについて回る */
@@ -188,9 +194,9 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
     const { x, y, turn, bumps: rough } = lump;
     const { ink, textures } = air;
     const points = rough.map((bump, i): [number, number] => {
-      const a = turn + (i / rough.length) * Math.PI * 2;
+      const a = turn + (i / rough.length) * TAU;
       const d = r * (1 + bump * roughness);
-      return [x + Math.cos(a) * d, y + Math.sin(a) * d];
+      return [x + cos(a) * d, y + sin(a) * d];
     });
     c.beginPath();
     points.forEach(([px, py], i) => {
@@ -227,13 +233,13 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
     b.vy += GRAVITY * dt;
     const foot = b.y + b.r;
     b.y += b.vy * dt;
-    const on = ledges.visible().find((ledge) => {
-      const top = snowTop(ledge, b.x);
+    const on = beds.flats().find((ledge) => {
+      const top = topAt(ledge, b.x);
       return over(ledge, b.x) && foot <= top + 8 && b.y + b.r >= top;
     });
     if (on && b.vy < SOFT_LANDING) settle(b, on);
     else if (on) {
-      b.y = snowTop(on, b.x) - b.r;
+      b.y = topAt(on, b.x) - b.r;
       crumble(b, on);
     } else if (b.y - b.r > air.skyHeight) balls = balls.filter((other) => other !== b);
     else drawBall(air.ctx, b);
@@ -246,24 +252,23 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
     else {
       const from = p.y + p.r;
       p.vy += GRAVITY * dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
+      advance(p, dt);
       p.turn += (p.vx * dt) / 8;
-      let floor = Number.POSITIVE_INFINITY; // 台がなければ、画面の外まで落ちる
-      for (const ledge of ledges.visible()) {
-        const top = snowTop(ledge, p.x);
-        if (over(ledge, p.x) && from <= top + 10) floor = Math.min(floor, top);
+      let ground = NONE; // 台がなければ、画面の外まで落ちる
+      for (const ledge of beds.flats()) {
+        const top = topAt(ledge, p.x);
+        if (over(ledge, p.x) && from <= top + 10) ground = min(ground, top);
       }
-      if (p.vy > 0 && p.y + p.r > floor) {
-        p.y = floor - p.r + 1;
+      if (p.vy > 0 && p.y + p.r > ground) {
+        p.y = ground - p.r + 1;
         p.vy *= -0.18;
         p.vx *= 0.55;
         if (p.vy > -26) p.rest = 0.001;
       }
     }
     if (p.rest > CRUMB_LIFE || p.y > air.skyHeight + 40) return false;
-    const left = 1 - Math.max(0, (p.rest - 0.5) / (CRUMB_LIFE - 0.5));
-    air.ctx.globalAlpha = Math.min(1, left * 1.6);
+    const left = 1 - max(0, (p.rest - 0.5) / (CRUMB_LIFE - 0.5));
+    air.ctx.globalAlpha = min(1, left * 1.6);
     drawLump(air.ctx, { ...p, y: p.y + p.r * (1 - left) }, p.r * left + 0.01, 1);
     return true;
   }
@@ -281,15 +286,7 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
         c.shadowOffsetX = AWAY * air.dpr;
         c.fillStyle = air.ink.shade;
         c.beginPath();
-        c.ellipse(
-          b.x + b.r * 0.12 - AWAY,
-          b.y + b.r * 0.9,
-          b.r * 0.7,
-          b.r * 0.16,
-          0,
-          0,
-          Math.PI * 2,
-        );
+        c.ellipse(b.x + b.r * 0.12 - AWAY, b.y + b.r * 0.9, b.r * 0.7, b.r * 0.16, 0, 0, TAU);
         c.fill();
         c.restore();
         drawBall(c, b);
@@ -308,19 +305,19 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
     hit: (x: number, y: number): boolean => ballAt(x, y, 16) !== undefined,
 
     /** その場所に載っている雪玉の上の面。なければ Infinity */
-    topAt(ledge: Ledge, x: number): number {
+    ballTop(ledge: Bed, x: number): number {
       const tops = balls
-        .filter((b) => b.ledge === ledge && Math.abs(x - b.x) < b.r)
-        .map((b) => b.y - Math.sqrt(b.r * b.r - (x - b.x) ** 2));
-      return Math.min(Number.POSITIVE_INFINITY, ...tops);
+        .filter((b) => b.ledge === ledge && abs(x - b.x) < b.r)
+        .map((b) => b.y - sqrt(b.r * b.r - (x - b.x) ** 2));
+      return min(NONE, ...tops);
     },
 
     /** 押しているところの雪で玉を作り始める。雪の上でなければ false */
     form(x: number, y: number, touch: boolean): boolean {
       const ledge = bandAt(x, y, touch);
-      if (!ledge || x < ledge.rect.left + 6 || x > ledge.rect.right - 6) return false;
+      if (!ledge || x < rectOf(ledge).left + 6 || x > rectOf(ledge).right - 6) return false;
       // 置いてある玉のそばなら、その続きを育てる
-      const next = balls.find((b) => b.ledge === ledge && Math.abs(b.x - x) < b.r + 8);
+      const next = balls.find((b) => b.ledge === ledge && abs(b.x - x) < b.r + 8);
       rolling = next ?? begin(ledge, x);
       offset = x - rolling.x;
       return true;
@@ -367,13 +364,13 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
       if (rolling?.ledge) gather(rolling, rolling.ledge, dt);
       for (const b of [...balls]) {
         if (b === held) {
-          const dx = (grip.x - b.x) * (1 - Math.exp(-dt * 22));
+          const dx = (grip.x - b.x) * ease(dt, 22);
           b.x += dx;
-          b.y += (grip.y - b.y) * (1 - Math.exp(-dt * 22));
+          b.y += (grip.y - b.y) * ease(dt, 22);
           b.turn += dx * 0.01;
           drawBall(air.ctx, b);
         } else if (b.ledge) {
-          b.at = Math.min(b.at, b.ledge.rect.width);
+          b.at = min(b.at, rectOf(b.ledge).width);
           seat(b);
         } else fall(b, dt, scrolled);
       }
