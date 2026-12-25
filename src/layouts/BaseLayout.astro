@@ -78,7 +78,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     <header class="shell site-top">
       {back ? (
         <nav aria-label={ui.backNavLabel}>
-          <a class="back-link" href={back.href}>
+          <a class="back-link" href={back.href} data-snow-cap>
             <span class="back-arrow" aria-hidden="true">←</span>
             {back.label}
           </a>

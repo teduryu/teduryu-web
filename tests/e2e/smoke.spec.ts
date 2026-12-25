@@ -273,19 +273,25 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
       expect(errors).toEqual([]);
     });
 
-    test('見出しの文字の上にも積もる', async ({ page }) => {
+    test('見出し・ヘッダー・外部リンクの文字とアイコンの上にも積もる', async ({ page }) => {
       for (const route of SNOW_ROUTES) {
         await page.goto(route);
-        const headings = await page.locator(':is(h1, h2, h3):not(details *)').count();
+        const headings = await page
+          .locator(':is(h1, h2, h3, [data-snow-cap]):not(details *)')
+          .count();
         const caps = page.locator('.snow-cap');
         await expect(caps, route).toHaveCount(headings);
         const painted = () =>
-          caps.first().evaluate((el) => {
-            const canvas = el as HTMLCanvasElement;
-            const { data } = canvas
-              .getContext('2d')
-              ?.getImageData(0, 0, canvas.width, canvas.height) ?? { data: [] };
-            return Array.from(data).filter((value, i) => i % 4 === 3 && value > 127).length;
+          caps.evaluateAll((all) => {
+            // 画面の外の分は、近づくまで描かない。ヘッダーと見出しの分を見る
+            const inked = (el: Element) => {
+              const canvas = el as HTMLCanvasElement;
+              const { data } = canvas
+                .getContext('2d')
+                ?.getImageData(0, 0, canvas.width, canvas.height) ?? { data: [] };
+              return Array.from(data).filter((value, i) => i % 4 === 3 && value > 127).length;
+            };
+            return Math.min(...all.slice(0, 3).map(inked));
           });
         await expect.poll(painted, { message: route }).toBeGreaterThan(20);
       }
