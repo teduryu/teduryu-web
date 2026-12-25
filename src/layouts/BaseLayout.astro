@@ -95,6 +95,8 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : undefined;
     <main class="shell site-main">
       <slot />
     </main>
+    {/* 一覧にだけ降らせる雪（ADR 0011）。body の直下に置く */}
+    <slot name="snow" />
     <script>
       import '../scripts/prefetch';
     </script>

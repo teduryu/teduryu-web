@@ -5,11 +5,12 @@
 ## 1. 最優先の設計制約（Non-Negotiable Constraints）
 
 1. **True Zero-Runtime-JS & System Fonts**
-   - 通常閲覧時のクライアント JS は **0 KB** を維持する（例外は 2 つ：コードブロックのコピー処理は上限 5 KB 以内、Safari 向けの先読み `src/scripts/prefetch.ts` は 1 KB 以内。ADR 0007）。
+   - 通常閲覧時のクライアント JS は **0 KB** を維持する（例外は 3 つ：コードブロックのコピー処理は上限 5 KB 以内、Safari 向けの先読み `src/scripts/prefetch.ts` は 1 KB 以内。ADR 0007。一覧に降る雪 `src/scripts/snow/` は、トップ・`/projects`・`/writing` だけで、入口 2 KB＋本体 24 KB 以内。ADR 0011）。読むページ（詳細）には足さない。
    - 本文は OS 標準のシステムフォントを使用し、外部 Web フォントの読み込みを追加しない。
    - UI は HTML / CSS 標準で実装する（`<details>`、Popover API、CSS `:has()`、Cross-Document View Transitions）。検索機能・テーマ切替・アクセス解析を追加しない。
 2. **No CSS Frameworks & OS-Following Palette**
    - Tailwind CSS や CSS-in-JS を導入しない。`src/styles/` の Modern Vanilla CSS（`@layer reset, tokens, base, prose, utilities;`）と Astro Scoped `<style>` のみ使用する。
+   - 雪の色も `tokens.css` の `--snow-*` だけで決め、`src/scripts/` に色を直書きしない。
    - 色は **OS の明暗設定に合わせる**（`color-scheme: light dark`、ADR 0008）。ダーク用の色は `src/styles/tokens.css` の `@media (prefers-color-scheme: dark)` でトークンの値を入れ替えるだけにし、`light-dark()`・テーマ切替ボタン・テーマを覚えるスクリプトを追加しない。記事の図（SVG）はファイル内の `<style>` でダーク用の色も持つ。
    - CSS / `<style>` 内の色の直書き（`#fff`・`rgb()`・`oklch()` など）を禁止し、`src/styles/tokens.css` の OKLCH カスタムプロパティのみを使用する。CSS 変数を読めない Satori（OG 画像）と Expressive Code の設定は `src/config/palette.ts` から色を受け取る。
 3. **2-Tier IA & 情報の引き算**
@@ -72,5 +73,5 @@ Node.js 24 LTS と `pnpm` を使用（`npm` / `yarn` 禁止）。Lint / Format �
 
 - [ ] `pnpm verify`（`lint` / `typecheck` / `test:unit` / `build` / `test:postbuild`）がエラー 0 で通る
 - [ ] PR 本文（`.github/PULL_REQUEST_TEMPLATE.md`）に根拠・検証結果・機密チェック結果を記載した
-- [ ] 設計原則（0 KB JS・システムフォント・OS に合わせた配色・CSS フレームワーク不使用・ゼロトラッキング・不要装飾なし・機密非混入）に違反していない
+- [ ] 設計原則（読むページは 0 KB JS・システムフォント・OS に合わせた配色・CSS フレームワーク不使用・ゼロトラッキング・不要装飾なし・機密非混入）に違反していない
 - [ ] PR 作成後、`gh pr checks` で CI（Playwright E2E・a11y）通過と Cloudflare Workers プレビュー URL を確認して人間へ報告する

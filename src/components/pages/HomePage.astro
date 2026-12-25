@@ -12,6 +12,7 @@ import { DEFAULT_LOCALE, type Locale, UI_TEXT } from '../../lib/i18n';
 import { PROJECTS_INDEX_PATH, postPath, projectPath, WRITING_INDEX_PATH } from '../../lib/routes';
 import ItemList from '../ui/ItemList.astro';
 import ItemRow from '../ui/ItemRow.astro';
+import Snow from '../ui/Snow.astro';
 
 interface Props {
   locale?: Locale;
@@ -93,6 +94,8 @@ const personJsonLd = {
       ))}
     </ItemList>
   </section>
+
+  <Snow slot="snow" />
 </BaseLayout>
 
 <style>

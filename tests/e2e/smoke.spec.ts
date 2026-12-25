@@ -242,6 +242,85 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     }
   });
 
+  test.describe('一覧に降る雪（ADR 0011）', () => {
+    const SNOW_ROUTES = ['/', '/projects/', '/writing/'] as const;
+
+    test('一覧の行の数だけ積もり、降る雪が描かれ、横にはみ出さない', async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      for (const route of SNOW_ROUTES) {
+        await page.goto(route);
+        const rows = await page.locator('[data-snow-ledge]').count();
+        expect(rows, route).toBeGreaterThan(0);
+        await expect(page.locator('.snow-drift'), route).toHaveCount(rows);
+        // 降る雪は動き続けるので、何か描かれていることだけを見る
+        const painted = () =>
+          page.locator('.snow-air').evaluate((el) => {
+            const canvas = el as HTMLCanvasElement;
+            const pixels = canvas
+              .getContext('2d')
+              ?.getImageData(0, 0, canvas.width, canvas.height).data;
+            return pixels?.some((value) => value > 0) ?? false;
+          });
+        await expect.poll(painted, { message: route }).toBe(true);
+        await page.waitForTimeout(500);
+        expect(await painted(), route).toBe(true);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        );
+        expect(overflow, route).toBe(false);
+      }
+      expect(errors).toEqual([]);
+    });
+
+    test('雪が降っていても、行はふつうに押せる', async ({ page }) => {
+      await page.goto('/projects/');
+      await expect(page.locator('.snow-drift').first()).toBeAttached();
+      await page.locator('a[href="/projects/teduryu-web/"]').click();
+      await expect(page).toHaveURL(/\/projects\/teduryu-web\/$/);
+    });
+
+    test('積もった雪を押し続けて雪玉を作っても、ページは移らない', async ({ page, isMobile }) => {
+      test.skip(isMobile, 'マウスで確かめる');
+      await page.goto('/');
+      const row = page.locator('[data-snow-ledge]').first();
+      await expect(page.locator('.snow-drift').first()).toBeAttached();
+      const box = await row.boundingBox();
+      const drift = page.locator('.snow-drift').first();
+      const heightOf = () => drift.evaluate((el) => el.getBoundingClientRect().height);
+      const before = await heightOf();
+      await page.mouse.move((box?.x ?? 0) + 200, (box?.y ?? 0) - 3);
+      await page.mouse.down();
+      // 雪玉が載った台のキャンバスは、玉の分だけ高くなる
+      await expect.poll(heightOf).toBeGreaterThan(before + 20);
+      await page.mouse.up();
+      await expect(page).toHaveURL(/\/$/);
+    });
+
+    test('読むページには雪を載せない', async ({ page }) => {
+      for (const route of ['/projects/teduryu-web/', '/writing/zero-js-astro-v6/']) {
+        await page.goto(route);
+        await expect(page.locator('.snow'), route).toHaveCount(0);
+      }
+    });
+
+    test('動きを減らす設定では、雪の本体を読み込まない', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const scripts: string[] = [];
+      page.on('request', (request) => {
+        if (request.resourceType() === 'script') scripts.push(request.url());
+      });
+      await page.goto('/', { waitUntil: 'networkidle' });
+      await expect(page.locator('.snow')).toBeHidden();
+      await expect(page.locator('.snow-drift')).toHaveCount(0);
+      expect(scripts.filter((url) => url.includes('scene'))).toEqual([]);
+
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await expect(page.locator('.snow-drift').first()).toBeAttached();
+      expect(scripts.filter((url) => url.includes('scene'))).toHaveLength(1);
+    });
+  });
+
   test.describe('英語自動切替（Accept-Language、ADR 0010）', () => {
     test.use({ locale: 'en-US' });
 

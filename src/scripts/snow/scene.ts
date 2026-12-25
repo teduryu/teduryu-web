@@ -1,0 +1,82 @@
+/**
+ * 一覧に降る雪の本体（ADR 0011）。手前のキャンバスに降る雪・舞う粉・雪玉を、台ごとのキャンバスに
+ * 積もった雪を描く。signal が止まると、片付けて終わる。
+ */
+import { createAir } from './air';
+import { createPowder, createPuffs } from './dust';
+import { createFlakes, createGrains, type Surface } from './flakes';
+import { createGestures } from './gestures';
+import { createLedges, depthAt } from './ledges';
+import { createSnowballs } from './snowballs';
+
+const MAX_STEP = 0.05; // コマが落ちても、一度に進める秒数
+
+export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void {
+  const ctx = canvas.getContext('2d');
+  const layer = canvas.parentElement;
+  if (!ctx || !layer) return;
+
+  // 降る雪が触れる面。積もった雪か、その上の雪玉
+  const surface: Surface = (ledge, x) =>
+    Math.min(ledge.rect.top - depthAt(ledge, x), snowballs.topAt(ledge, x));
+
+  const air = createAir(canvas, ctx);
+  const ledges = createLedges(layer);
+  const grains = createGrains(air, ledges, surface);
+  const puffs = createPuffs(air, grains);
+  const powder = createPowder(air, ledges);
+  const snowballs = createSnowballs(air, ledges, puffs);
+  const flakes = createFlakes(air, ledges, grains);
+  const gestures = createGestures(
+    { ledges, puffs, snowballs, scatter: flakes.scatter, surface },
+    signal,
+  );
+
+  function resize(): void {
+    if (!air.fit()) return;
+    flakes.fill();
+    ledges.repaint();
+  }
+
+  function step(dt: number, now: number): void {
+    const t = now / 1000;
+    const scrolled = ledges.sync(air.height, air.dpr);
+    const scrolling = Math.abs(scrolled) > 0.1;
+    air.clear();
+    gestures.step(dt, now);
+    flakes.step(dt, t, scrolled, gestures.pointer);
+    powder.step(dt, t, scrolled);
+    grains.step(dt, scrolling);
+    snowballs.step(dt, scrolled);
+    puffs.step(dt, scrolled);
+    ledges.update(now, scrolling, air.dpr, air.ink, snowballs.rider);
+  }
+
+  let last = performance.now();
+  let frame = 0;
+  function loop(now: number): void {
+    frame = requestAnimationFrame(loop);
+    const dt = Math.min((now - last) / 1000, MAX_STEP);
+    if (dt <= 0) return; // 始めの 1 コマは経過が 0 のことがあり、速さを求められない
+    last = now;
+    step(dt, now);
+  }
+
+  ledges.sync(innerHeight, 1);
+  resize();
+  addEventListener('resize', resize, { passive: true, signal });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener(
+    'change',
+    () => {
+      air.recolor();
+      ledges.repaint();
+    },
+    { signal },
+  );
+  signal.addEventListener('abort', () => {
+    cancelAnimationFrame(frame);
+    air.clear();
+    for (const ledge of ledges.all) ledge.canvas.remove();
+  });
+  frame = requestAnimationFrame(loop);
+}

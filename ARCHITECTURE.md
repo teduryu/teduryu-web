@@ -32,7 +32,7 @@
 ### 1.3 4つの技術的理想（Core Principles）
 
 1. **True Zero-Runtime-JS & Zero Web-Font Overhead**
-   通常閲覧時のクライアント JS は **完全 0 KB**（例外はコードブロックのコピー処理と、Safari 向けの 1 KB の先読み。ADR 0007）、本文フォントは **OS 標準システムフォント** を採用して外部フォント通信もゼロに抑える。インタラクションはすべて HTML / CSS 標準（View Transitions、Popover API、`<details>`、CSS `:has()`）で完結させる。
+   通常閲覧時のクライアント JS は **完全 0 KB**（例外はコードブロックのコピー処理と、Safari 向けの 1 KB の先読み（ADR 0007）、一覧に降る雪（ADR 0011））、本文フォントは **OS 標準システムフォント** を採用して外部フォント通信もゼロに抑える。インタラクションはすべて HTML / CSS 標準（View Transitions、Popover API、`<details>`、CSS `:has()`）で完結させる。
 2. **Zero-Abstraction CSS**
    Tailwind CSS 等の外部 CSS フレームワークに依存せず、Cascade Layers・Nesting・OKLCH といった Web 標準 CSS と Astro の Scoped CSS のみで長寿命なスタイル基盤を構築する。
 3. **Build-Time Heavy, Edge-Time Light**
@@ -114,7 +114,7 @@
 │   ├── assets/
 │   │   └── fonts/                # OGP 生成専用（Satori 用 BIZ UDPGothic の完全版 TTF と OFL.txt。配信はしない）
 │   ├── components/
-│   │   ├── ui/                   # ItemRow, ItemList（一覧）, Icon（ヘッダーのアイコン）
+│   │   ├── ui/                   # ItemRow, ItemList（一覧）, Icon（ヘッダーのアイコン）, Snow（一覧に降る雪）
 │   │   └── mdx/                  # Callout, Figure, Footnote（ページ側の <Content components> で渡す。記事では import しない）
 │   ├── config/
 │   │   └── site.ts               # サイトURL・名義・連絡先・外部リンクの単一ソース
@@ -135,6 +135,7 @@
 │   │   ├── routes.ts             # サイト内 URL の単一ソース（直書きはテストで禁止）
 │   │   ├── schema.ts             # コンテンツの Zod スキーマと、そこから取り出す型
 │   │   ├── slug.ts               # ディレクトリ名から slug を作る正規化関数
+│   │   ├── snow-drift.ts         # 積もった雪の形（厚みの並び）を足す・削る・ならす
 │   │   └── touch-icon.ts         # iPhone のホーム画面用アイコン（apple-touch-icon）の PNG 生成
 │   ├── pages/
 │   │   ├── index.astro
@@ -149,6 +150,9 @@
 │   │   ├── apple-touch-icon.png.ts  # ホーム画面用アイコン（ビルド時に PNG を作る）
 │   │   ├── rss.xml.ts
 │   │   └── llms.txt.ts
+│   ├── scripts/                  # ブラウザで動く JS（予算は dist-audit で検査）
+│   │   ├── prefetch.ts           # Safari 向けの先読み（ADR 0007）
+│   │   └── snow/                 # 一覧に降る雪（ADR 0011）。load.ts が入口、scene.ts が本体
 │   ├── styles/
 │   │   ├── main.css              # @layer 宣言とインポート順の単一エントリ
 │   │   ├── reset.css             # @layer reset
@@ -330,7 +334,7 @@ Phase 1〜3 は完全静的サイト（`output: 'static'`）として `@astrojs/
 - **「2 回注意した規約はテストコードにする」**：
   - `tests/unit/architecture.test.ts`：禁止依存、CSS / `<style>` ブロック内の OKLCH 規約（ダーク用の指定は `tokens.css` だけ）、`About`/検索/解析の非混入、`og` の `prerender = true`、`public/_headers` の必須セキュリティヘッダを検証。
   - `tests/unit/content-audit.test.ts`：ディレクトリ命名（`YYYY-MM-DD-slug`）、見出し階層、MDX 画像の非空 `alt` と同ディレクトリ実在確認、廃止した `math` フラグの非混入、AI 定型句、シークレット形式、および CI Secret（`DENYLIST_PATTERNS`）による非公開ワード検査を実行。
-  - `tests/postbuild/dist-audit.test.ts`：ビルド後の `dist/` を走査し、通常ページの **0 KB JS**・コード記事ページの Expressive Code 上限・必須生成物（`index.html`, `404.html`, `rss.xml`, `llms.txt`）を検証。
+  - `tests/postbuild/dist-audit.test.ts`：ビルド後の `dist/` を走査し、通常ページの **0 KB JS**・コード記事ページの Expressive Code 上限・雪を載せるページと大きさ・必須生成物（`index.html`, `404.html`, `rss.xml`, `llms.txt`）を検証。
 - **オンデマンド独立監査**：重要な設計変更や公開前記事でセカンドオピニオンが欲しいときは、執筆・実装セッションとは別のエージェントセッションで `docs/playbooks/review-pr.md` を実行し、`gh pr diff` を客観監査させる（Actions 側の LLM 課金ゼロ）。
 
 ## 10. 実装ロードマップ
