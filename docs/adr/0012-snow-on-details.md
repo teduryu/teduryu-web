@@ -1,6 +1,6 @@
 # ADR 0012: 記事とプロジェクトの詳細にも雪を降らせる
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-25
 
 ## Context
