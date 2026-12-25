@@ -70,7 +70,7 @@ function paintWisp(ink: SnowInk): HTMLCanvasElement {
       const angle = rand(0, Math.PI * 2);
       const dot = rand(0.6, 1.7);
       c.globalAlpha = rand(0.3, 0.9) * (1 - far / half) ** 1.4;
-      c.fillStyle = i % 3 === 0 ? ink.shade : ink.flake;
+      c.fillStyle = i % 8 === 0 ? ink.shade : ink.flake;
       c.fillRect(half + Math.cos(angle) * far, half + Math.sin(angle) * far * 0.8, dot, dot);
     }
   });

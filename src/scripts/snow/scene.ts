@@ -26,9 +26,9 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
   const ledges = createLedges(layer);
   const grains = createGrains(air, ledges, surface);
   const puffs = createPuffs(air, grains);
-  const powder = createPowder(air, ledges);
   const snowballs = createSnowballs(air, ledges, puffs);
   const caps = createCaps(layer);
+  const powder = createPowder(air, ledges, caps);
   const flakes = createFlakes(air, ledges, grains, caps);
   const gestures = createGestures(
     { reading, ledges, puffs, snowballs, scatter: flakes.scatter, surface },

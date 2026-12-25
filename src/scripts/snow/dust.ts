@@ -5,6 +5,7 @@
  */
 import { depthOf, STEP, scrape, THIN } from '../../lib/snow-drift';
 import type { Air } from './air';
+import type { Caps } from './caps';
 import type { Falling, Grains } from './flakes';
 import { holds, type Ledge, type Ledges, pileAt, startOf, wake } from './ledges';
 import { rand, randomLook } from './random';
@@ -19,13 +20,16 @@ interface Puff extends Falling {
 }
 
 interface Powder {
-  ledge: Ledge;
+  /** 元の雪に戻って積もる */
+  settle(x: number, amount: number): void;
   x: number;
   y: number;
   vx: number;
   vy: number;
   size: number;
   image: HTMLCanvasElement;
+  /** もやの中できらめく粒。明るい面では、もやだけだと見えない */
+  specks: { look: number; far: number; turn: number; radius: number }[];
   angle: number;
   spin: number;
   alpha: number;
@@ -36,7 +40,10 @@ interface Powder {
 
 const MAX_PUFFS = 240;
 const MAX_POWDER = { phone: 80, wide: 300 };
-const GUST = 0.4; // 一度に粉が浮き続ける秒数
+const FAST = 0.55; // これより勢いがあるとき、粉が浮き始める（0..1）
+const GUST = 0.4; // 勢いがゆるんでから、粉が浮き続ける秒数。止まったところの雪も舞わせる
+const TEXT_SHARE = 0.5; // 文字の上の雪から浮かせる粉が、空きのうちに占める割合の上限
+const SPECKS = 4; // もや 1 つに混ぜる粒の数
 const REST = 20; // 一度舞ったら、次に舞えるまでの秒数。動かすたびに舞うとわずらわしい
 
 export type Puffs = ReturnType<typeof createPuffs>;
@@ -83,36 +90,50 @@ export function createPuffs(air: Air, grains: Grains) {
   };
 }
 
-export function createPowder(air: Air, ledges: Ledges) {
+export function createPowder(air: Air, ledges: Ledges, caps: Caps) {
   let powder: Powder[] = [];
   let rush = 0; // スクロールの勢い（0..1）
   let gust = 0;
   let restUntil = 0;
 
-  function lift(ledge: Ledge, i: number, t: number): void {
-    const depth = depthOf(ledge.drift, i);
-    if (depth < THIN + 0.3) return;
-    const x = startOf(ledge) + i * STEP;
+  /** 粉を 1 つ浮かせる。scale は、台の雪を 1 としたときの大きさ。返すのは浮いたかどうか */
+  function lift(x: number, y: number, scale: number, t: number, settle: Powder['settle']): boolean {
     // 一様に浮くと機械的に見えるので、ゆっくり移る濃淡を作る
     const thick = 0.5 + 0.5 * Math.sin(x * 0.021 + t * 0.7) * Math.sin(x * 0.0083 - t * 0.4 + 1.3);
     const { wisps } = air.textures;
     const image = wisps[Math.floor(Math.random() * wisps.length)];
-    if (!image || Math.random() > 0.15 + thick * 1.1) return;
+    if (!image || Math.random() > 0.15 + thick * 1.1) return false;
     powder.push({
-      ledge,
+      settle,
       x,
-      y: ledge.rect.top - depth,
+      y,
       vx: 0,
       vy: 0,
-      size: rand(20, 44),
+      size: rand(20, 44) * scale,
       image,
+      specks: Array.from({ length: SPECKS }, () => ({
+        look: randomLook(),
+        far: Math.sqrt(Math.random()),
+        turn: rand(0, Math.PI * 2),
+        radius: rand(0.6, 1.5),
+      })),
       angle: rand(0, Math.PI * 2),
       spin: rand(-0.5, 0.5),
       alpha: rand(0.6, 1),
       life: 0,
       span: rand(2.2, 3.8),
-      lift: (30 + 85 * thick) * rand(0.1, 1.2),
+      lift: (30 + 85 * thick) * rand(0.1, 1.2) * Math.sqrt(scale),
     });
+    return true;
+  }
+
+  function liftFrom(ledge: Ledge, i: number, t: number): void {
+    const depth = depthOf(ledge.drift, i);
+    if (depth < THIN + 0.3) return;
+    const settle = (x: number, amount: number) => {
+      if (ledge.visible && holds(ledge, x)) pileAt(ledge, x, amount);
+    };
+    if (!lift(startOf(ledge) + i * STEP, ledge.rect.top - depth, 1, t, settle)) return;
     for (let k = -3; k <= 3; k += 1) scrape(ledge.drift, i + k, 0.2);
     wake(ledge);
   }
@@ -123,17 +144,20 @@ export function createPowder(air: Air, ledges: Ledges) {
     rush += (speed - rush) * (1 - Math.exp(-dt * (speed > rush ? 10 : 5)));
     const seen = ledges.visible();
     if (gust <= 0) {
-      if (rush < 0.55 || t < restUntil || seen.length === 0) return;
+      if (rush < FAST || t < restUntil) return;
       gust = GUST;
-      restUntil = t + REST;
     }
-    gust -= dt;
+    restUntil = t + REST;
+    if (rush < FAST) gust -= dt;
     const room = (air.phone ? MAX_POWDER.phone : MAX_POWDER.wide) - powder.length;
+    caps.shed(rush * dt, Math.max(0, room * TEXT_SHARE), (x, y, scale, settle) =>
+      lift(x, y, scale, t, settle),
+    );
     for (const ledge of seen) {
       const inner = ledge.drift.length - 2;
       const count = Math.min(Math.max(0, room / seen.length), inner * rush * dt * 3.4);
       for (let n = Math.floor(count + Math.random()); n > 0; n -= 1) {
-        lift(ledge, 1 + Math.floor(Math.random() * inner), t);
+        liftFrom(ledge, 1 + Math.floor(Math.random() * inner), t);
       }
     }
   }
@@ -153,10 +177,17 @@ export function createPowder(air: Air, ledges: Ledges) {
     p.angle += p.spin * dt;
     const left = 1 - p.life / p.span;
     // 薄れながら、元の雪に戻って積もる
-    if (left < 0.5 && p.ledge.visible && holds(p.ledge, p.x)) pileAt(p.ledge, p.x, dt * 0.24);
+    if (left < 0.5) p.settle(p.x, dt * 0.24);
     const spread = 0.3 + 0.7 * (1 - Math.exp(-p.life * 1.6));
     const alpha = p.alpha * Math.min(1, p.life * 9, left * 2.2);
-    air.stamp(p.image, p.x, p.y, p.size * spread, alpha, p.angle);
+    const reach = p.size * spread;
+    air.stamp(p.image, p.x, p.y, reach, alpha, p.angle);
+    for (const { look, far, turn, radius } of p.specks) {
+      const angle = turn + p.angle;
+      const x = p.x + Math.cos(angle) * far * reach * 0.8;
+      const y = p.y + Math.sin(angle) * far * reach * 0.6;
+      air.flake({ look, near: false, angle }, x, y, radius, alpha);
+    }
     return true;
   }
 

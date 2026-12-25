@@ -15,6 +15,8 @@ interface Line {
   ground: Float32Array;
   room: Float32Array;
   depth: Float32Array;
+  /** 文字かアイコンの大きさ（px） */
+  size: number;
 }
 
 interface Glyph {
@@ -51,6 +53,9 @@ const FINE = 3; // 形を読み取る細かさ（1px を何等分するか）
 const EDGE = 6; // 雪と影がはみ出す分の余白
 const AHEAD = 160; // 画面に入る前に、形を読み取っておく距離（px）
 const GAIN = 0.5; // 粒の大きさのうち、雪の厚みになる割合
+const SHED = 1.4; // 勢いよくスクロールしたとき、1px の幅から 1 秒に浮く粉の数
+const KEEP = 0.35; // 粉が舞っても残る厚み（上限に対する割合）
+const BIG_TEXT = 48; // この大きさの文字で、粉の大きさが台の雪と同じになる（px）
 const REPAINT_MS = 400;
 
 const ascents = new Map<string, number>(); // 書体ごとの readAscent の答え
@@ -170,7 +175,7 @@ function trace(
   const ground = bridge(open, Math.round(size * BRIDGE), size * LEVEL);
   const room = roomOn(ground, size * DEEPEST);
   const depth = room.map((most, i) => most * (0.45 + 0.45 * unevenness((left + i) * 0.13)));
-  return { left, ground, room, depth };
+  return { left, ground, room, depth, size };
 }
 
 function traceGlyphs(glyphs: Glyph[], pen: CanvasRenderingContext2D, size: number): Line {
@@ -345,6 +350,44 @@ export function createCaps(layer: HTMLElement) {
         }
       }
       return false;
+    },
+
+    /**
+     * 積もった雪から粉を離す。push は勢い×秒、most は 1 度に離す数の上限。
+     * lift が粉を浮かせたら、その分だけ雪を薄くする
+     */
+    shed(
+      push: number,
+      most: number,
+      lift: (
+        x: number,
+        y: number,
+        scale: number,
+        settle: (x: number, amount: number) => void,
+      ) => boolean,
+    ): void {
+      const seen = all.filter(({ rect }) => rect.bottom > 0 && rect.top < innerHeight);
+      const width = seen.flatMap(({ lines }) => lines).reduce((sum, l) => sum + l.room.length, 0);
+      const chance = Math.min(push * SHED, most / Math.max(1, width));
+      for (const target of seen) {
+        const { rect, lines } = target;
+        for (const { left, ground, room, depth, size } of lines) {
+          const settle = (x: number, amount: number) => {
+            addSnow(depth, room, Math.floor(x - target.rect.left - left), amount);
+            target.dirty = true;
+          };
+          for (let i = 0; i < room.length; i += 1) {
+            const snow = depth[i] ?? 0;
+            if (Math.random() > chance || snow <= (room[i] ?? 0) * KEEP) continue;
+            const y = rect.top + (ground[i] ?? 0) - snow;
+            if (!lift(rect.left + left + i, y, size / BIG_TEXT, settle)) continue;
+            for (let k = Math.max(0, i - 3); k <= Math.min(room.length - 1, i + 3); k += 1) {
+              depth[k] = Math.max((room[k] ?? 0) * KEEP, (depth[k] ?? 0) - 0.15);
+            }
+            target.dirty = true;
+          }
+        }
+      }
     },
 
     update(now: number, scrolling: boolean, air: Air): void {
