@@ -53,11 +53,15 @@ const AHEAD = 160; // 画面に入る前に、形を読み取っておく距離�
 const GAIN = 0.5; // 粒の大きさのうち、雪の厚みになる割合
 const REPAINT_MS = 400;
 
+const ascents = new Map<string, number>(); // 書体ごとの readAscent の答え
+
 /**
  * 文字の枠の上端から、字の並ぶ線（ベースライン）までの距離。書体の寸法の丸め方はブラウザで違い、
  * 1px ずれると雪が字に食い込むので、同じ書体の文字と高さのない箱を並べて実際に測る
  */
 function readAscent(layer: HTMLElement, font: string): number {
+  const known = ascents.get(font);
+  if (known !== undefined) return known;
   const probe = document.createElement('div');
   const mark = document.createElement('span');
   Object.assign(probe.style, { position: 'absolute', visibility: 'hidden', font });
@@ -69,6 +73,7 @@ function readAscent(layer: HTMLElement, font: string): number {
   range.setEnd(probe, 1);
   const ascent = mark.getBoundingClientRect().bottom - range.getBoundingClientRect().top;
   probe.remove();
+  ascents.set(font, ascent);
   return ascent;
 }
 
@@ -299,6 +304,7 @@ export function createCaps(layer: HTMLElement) {
 
   return {
     sync(air: Air): void {
+      let busy = false; // 形の読み取りは 1 コマに 1 つまで。ページの動きを止めない
       const origin = layer.getBoundingClientRect();
       for (const target of all) {
         const rect = target.el.getBoundingClientRect();
@@ -311,7 +317,8 @@ export function createCaps(layer: HTMLElement) {
           target.canvas.style.transform = place;
         }
         const measured = `${rect.width} ${rect.height}`;
-        if (measured === target.measured) continue;
+        if (measured === target.measured || busy) continue;
+        busy = true;
         target.measured = measured;
         measure(target);
       }

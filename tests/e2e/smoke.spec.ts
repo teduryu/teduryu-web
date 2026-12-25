@@ -156,24 +156,20 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
   });
 
   test('本文の Figure 画像がダークモードで dark 用画像に切り替わる', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'light' });
-    await page.goto('/projects/teduryu-web/');
     const img = page.locator('.figure-frame:not(.is-diagram) img').first();
-    await img.scrollIntoViewIfNeeded();
-    const lightSrc = await img.evaluate((el) =>
-      el instanceof HTMLImageElement ? el.currentSrc : '',
-    );
-
+    // 画像は画面に入ってから読み込むので、選ばれるまで待つ
+    const srcOf = async () => {
+      await page.goto('/projects/teduryu-web/');
+      await img.scrollIntoViewIfNeeded();
+      const read = () =>
+        img.evaluate((el) => (el instanceof HTMLImageElement ? el.currentSrc : ''));
+      await expect.poll(read).not.toBe('');
+      return read();
+    };
+    await page.emulateMedia({ colorScheme: 'light' });
+    const lightSrc = await srcOf();
     await page.emulateMedia({ colorScheme: 'dark' });
-    await page.goto('/projects/teduryu-web/');
-    await img.scrollIntoViewIfNeeded();
-    const darkSrc = await img.evaluate((el) =>
-      el instanceof HTMLImageElement ? el.currentSrc : '',
-    );
-
-    expect(lightSrc).not.toBe('');
-    expect(darkSrc).not.toBe('');
-    expect(darkSrc).not.toBe(lightSrc);
+    expect(await srcOf()).not.toBe(lightSrc);
   });
 
   test('ダークモードでも a11y 違反がなく、面と文字の色が入れ替わる', async ({ page }) => {
