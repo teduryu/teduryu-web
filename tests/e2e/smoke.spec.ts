@@ -448,12 +448,11 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
         expect(count, route).toBeGreaterThan(0);
         for (let i = 0; i < count; i += 1) {
           const frame = frames.nth(i);
-          await frame.scrollIntoViewIfNeeded();
-          const { scrollable, currentSrc, imageWidth } = await frame.evaluate((el) => {
+          const currentSrc = await loadedSrc(frame.locator('img'));
+          const { scrollable, imageWidth } = await frame.evaluate((el) => {
             const img = el.querySelector('img');
             return {
               scrollable: el.scrollWidth > el.clientWidth,
-              currentSrc: img?.currentSrc ?? '',
               imageWidth: img?.getBoundingClientRect().width ?? 0,
             };
           });
