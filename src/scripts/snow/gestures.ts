@@ -37,6 +37,7 @@ const HOLD_MS = 180; // これより長く押したら、雪玉を作り始め�
 const SWIPE_MS = 320; // 指でなぞるときは、これより短ければ雪をはじくだけ
 const HOLD_LINK_MS = 400; // リンクの上の雪では、ゆっくりしたクリックと間違えないように長く待つ
 const TAP_MS = 400;
+const STIR_AFTER = 16; // 指がこれだけ動くまでは降る雪をかき回さない（px）。縦の送りはその前にページへ渡る
 const MAX_SPEED = 1350;
 
 const clampSpeed = (v: number) => Math.max(-MAX_SPEED, Math.min(MAX_SPEED, v));
@@ -44,6 +45,8 @@ const clampSpeed = (v: number) => Math.max(-MAX_SPEED, Math.min(MAX_SPEED, v));
 export function createGestures(scene: Scene, signal: AbortSignal) {
   const { ledges, puffs, snowballs } = scene;
   const pointer: Stirrer = { x: 0, y: 0, vx: 0, vy: 0, active: false };
+  const start = { x: 0, y: 0 };
+  let tracking = false; // 前の位置を覚えていて、動いた速さを求められるか
   let movedAt = 0;
   let press: Press | null = null; // 押している間の記録。雪玉をつかんだときは null
   let grabbed = false; // 直前の押下で雪玉を扱ったか
@@ -136,13 +139,16 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
     if (e.buttons === 0) letGo();
     const now = performance.now();
     const dt = Math.max(8, now - movedAt) / 1000;
-    const dx = pointer.active ? e.clientX - pointer.x : 0;
-    const dy = pointer.active ? e.clientY - pointer.y : 0;
+    const dx = tracking ? e.clientX - pointer.x : 0;
+    const dy = tracking ? e.clientY - pointer.y : 0;
     pointer.vx = (pointer.vx + clampSpeed(dx / dt)) / 2;
     pointer.vy = (pointer.vy + clampSpeed(dy / dt)) / 2;
     pointer.x = e.clientX;
     pointer.y = e.clientY;
-    pointer.active = true;
+    tracking = true;
+    pointer.active ||=
+      e.pointerType === 'mouse' ||
+      Math.hypot(pointer.x - start.x, pointer.y - start.y) > STIR_AFTER;
     movedAt = now;
     if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) press.tap = false;
     tryForm(now);
@@ -154,7 +160,9 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
     if (e.button !== 0 || !e.isPrimary) return;
     const { clientX: x, clientY: y } = e;
     const touch = e.pointerType !== 'mouse';
-    Object.assign(pointer, { x, y, active: true });
+    Object.assign(start, { x, y });
+    Object.assign(pointer, { x, y, active: !touch });
+    tracking = true;
     press = null;
     grabbed = snowballs.grab(x, y, touch);
     if (grabbed) return;
@@ -178,12 +186,17 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
   function onUp(e: PointerEvent): void {
     if (!e.isPrimary) return;
     if (press?.tap && (press.near || performance.now() - press.at < TAP_MS)) poke(press);
-    if (e.pointerType !== 'mouse') pointer.active = false;
+    if (e.pointerType !== 'mouse') leave();
     letGo();
   }
 
-  function onCancel(): void {
+  function leave(): void {
     pointer.active = false;
+    tracking = false;
+  }
+
+  function onCancel(): void {
+    leave();
     letGo();
   }
 

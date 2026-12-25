@@ -49,7 +49,7 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
     const scrolling = Math.abs(scrolled) > 0.1;
     air.clear();
     gestures.step(dt, now);
-    flakes.step(dt, t, scrolled, gestures.pointer);
+    flakes.step(dt, t, gestures.pointer);
     powder.step(dt, t, scrolled);
     grains.step(dt, scrolling);
     snowballs.step(dt, scrolled);
