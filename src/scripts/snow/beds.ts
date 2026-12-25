@@ -204,6 +204,7 @@ export function createBeds(layer: HTMLElement) {
     const ctx = canvas.getContext('2d');
     if (!ctx) continue;
     const flat = el.hasAttribute('data-snow-ledge');
+    canvas.width = 0; // 描くまでは場所を取らない。既定の幅のままだと、狭い画面で横にはみ出す
     canvas.className = flat ? 'snow-drift' : 'snow-cap';
     layer.append(canvas);
     hosts.push({
