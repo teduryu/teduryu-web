@@ -48,6 +48,7 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
   let tracking = false; // 前の位置を覚えていて、動いた速さを求められるか
   let movedAt = 0;
   let press: Press | null = null; // 積もった雪を押している間の記録。雪玉をつかんだときは null
+  let loose = 0; // 枠からはじいた雪のうち、まだ粒にしていない量（px²）
   let grabbed = false; // 直前の押下で雪玉を扱ったか
 
   /** 文字の上の雪をはじく。reach は左右に届く幅、strength は 1px ごとに取り去る厚み */
@@ -59,15 +60,20 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
     reach: number,
     strength: number,
   ): void {
-    caps.comb((at, top, size) => {
-      const near = 1 - ((at - x) / reach) ** 2;
-      if (near <= 0 || y < top - 14 || y > top + size) return 0;
-      if (Math.random() < near * strength * 1.6) {
-        const settles = Math.random() < 0.2;
-        puffs.add(at, top, vx * 0.45, Math.min(0, vy * 0.2) - 20, settles, 0.4 + size / 60);
-      }
-      return near * strength;
-    }, true);
+    let flung = 0; // はじいた雪のうち、まだ粒にしていない量（px²）
+    caps.comb(
+      (at, top, size) => {
+        const near = 1 - ((at - x) / reach) ** 2;
+        return near > 0 && y >= top - 14 && y <= top + size ? near * strength : 0;
+      },
+      (at, top, size, taken) => {
+        flung += taken;
+        if (Math.random() > taken * 0.8) return;
+        puffs.add(at, top, vx * 0.45, Math.min(0, vy * 0.2) - 20, flung, 0.4 + size / 60);
+        flung = 0;
+      },
+      true,
+    );
   }
 
   /** 触れた雪をはじく。速く通るほど多く飛び、ゆっくり近づくだけなら雪が残る */
@@ -85,28 +91,31 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
         removed += scrape(ledge.drift, center + k, strength * (1 - (k / 6) ** 2));
       }
       if (removed > 0) wake(ledge, true);
-      if (removed <= 0.4) continue;
+      loose += removed * STEP;
+      if (loose < 2) continue;
       const count = Math.min(10, Math.max(2, Math.floor(removed / 1.1)));
       for (let i = 0; i < count; i += 1) {
         const from = top - rand(2, Math.min(14, removed + 4));
-        // 全部が積もり直すと、はじくほど雪が増えてしまう
-        const settles = Math.random() < 0.2;
-        puffs.add(x + rand(-16, 16), from, vx * 0.28, Math.min(0, vy * 0.14), settles);
+        const [px, py] = [x + rand(-16, 16), Math.min(0, vy * 0.14)];
+        puffs.add(px, from, vx * 0.28, py, loose / count, 1, ledge);
       }
+      loose = 0;
     }
   }
 
   /** 台に積もった雪を、押したところのまわりだけ払い落とす */
   function shake(ledge: Ledge, x: number): void {
+    let falling = 0;
     ledge.drift.forEach((depth, i) => {
       const at = startOf(ledge) + i * STEP;
       const near = 1 - Math.abs(at - x) / SHAKE_REACH;
       if (depth < 0.8 || near <= 0) return;
       const drop = depth * near * 0.62;
       ledge.drift[i] = depthOf(ledge.drift, i) - drop;
-      if (drop > 0.7 && Math.random() < 0.58) {
-        puffs.add(at, ledge.rect.top - depth * 0.6, rand(-52, 52), rand(-35, 5));
-      }
+      falling += drop * STEP;
+      if (falling < 6 || Math.random() > 0.58) return;
+      puffs.add(at, ledge.rect.top - depth * 0.6, rand(-52, 52), rand(-35, 5), falling, 1, ledge);
+      falling = 0;
     });
     wake(ledge, true);
   }

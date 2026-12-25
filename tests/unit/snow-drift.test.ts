@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
+  breakOff,
   columnsFor,
   createDrift,
   type Drift,
   depthOf,
+  endLoad,
   MAX_DEPTH,
+  PILE,
   pileUp,
   relax,
+  STEP,
   scrape,
   stretchDrift,
   THIN,
@@ -52,6 +56,29 @@ describe('snow-drift', () => {
     expect(depthOf(drift, at)).toBeCloseTo(THIN);
     expect(scrape(drift, at, 100)).toBeCloseTo(0);
     expect(scrape(drift, -1, 100)).toBe(0);
+  });
+
+  it('薄いところに足した量は、PILE で数えた量とほぼ同じになる', () => {
+    const drift: Drift = new Float32Array(151);
+    pileUp(drift, 75, 0.2);
+    expect((total(drift) * STEP) / (0.2 * PILE)).toBeGreaterThan(0.95);
+  });
+
+  it('端の雪は積もるほど重くなり、崩すと軽くなって、崩れた量が返る', () => {
+    const drift = createDrift(600, () => 0.5);
+    const light = endLoad(drift, false);
+    for (let n = 0; n < 60; n += 1) {
+      for (let i = 0; i < drift.length; i += 1) pileUp(drift, i, 0.5);
+    }
+    const heavy = endLoad(drift, false);
+    expect(heavy).toBeGreaterThan(light);
+    expect(heavy).toBeLessThanOrEqual(1);
+    const before = total(drift);
+    const other = endLoad(drift, true);
+    const pieces = breakOff(drift, false, 24);
+    expect(before - total(drift)).toBeCloseTo(pieces.reduce((sum, [, taken]) => sum + taken, 0));
+    expect(endLoad(drift, false)).toBeLessThan(heavy / 2);
+    expect(endLoad(drift, true)).toBe(other);
   });
 
   it('ならすと段差がゆるみ、台の内側では雪の量が変わらない', () => {

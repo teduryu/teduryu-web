@@ -8,6 +8,7 @@ import { createPowder, createPuffs } from './dust';
 import { createFlakes, createGrains, type Surface } from './flakes';
 import { createGestures } from './gestures';
 import { createLedges, depthAt } from './ledges';
+import { createSlides } from './slides';
 import { createSnowballs } from './snowballs';
 
 const MAX_STEP = 0.05; // コマが落ちても、一度に進める秒数
@@ -28,6 +29,7 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
   const puffs = createPuffs(air, grains);
   const snowballs = createSnowballs(air, ledges, puffs);
   const caps = createCaps(layer);
+  const slides = createSlides(ledges, puffs);
   const powder = createPowder(air, ledges, caps);
   const flakes = createFlakes(air, ledges, grains, caps);
   const gestures = createGestures({ ledges, caps, puffs, snowballs, surface }, signal);
@@ -48,9 +50,10 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
     gestures.step(dt, now);
     flakes.step(dt, t, gestures.pointer);
     powder.step(dt, t, scrolled);
+    slides.step(dt, t);
     grains.step(dt, scrolling);
     snowballs.step(dt, scrolled);
-    puffs.step(dt, scrolled);
+    puffs.step(dt, t, scrolled);
     canvas.toggleAttribute('data-playing', snowballs.loose());
     ledges.update(now, scrolling, air, snowballs.rider);
     caps.update(now, scrolling, air);

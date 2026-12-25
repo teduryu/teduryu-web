@@ -45,6 +45,7 @@ export type Settle = (x: number, amount: number) => void;
 
 /** x・y は雪の面の画面座標、size は文字かアイコンの大きさ */
 type Visit = (x: number, y: number, size: number, settle: Settle) => number;
+type Shed = (x: number, y: number, size: number, taken: number) => void;
 
 export type Caps = ReturnType<typeof createCaps>;
 
@@ -356,10 +357,10 @@ export function createCaps(layer: HTMLElement) {
     },
 
     /**
-     * 見えている雪を 1px ずつたどる。visit は、そこから取り去る厚みを返す。
+     * 見えている雪を 1px ずつたどる。visit は、そこから取り去る厚みを返す。shed には取れた量（px²）を渡す。
      * touched は触っているときで、待たずに描き直す
      */
-    comb(visit: Visit, touched = false): void {
+    comb(visit: Visit, shed?: Shed, touched = false): void {
       for (const target of all) {
         const { rect, lines } = target;
         if (rect.bottom < 0 || rect.top > innerHeight) continue;
@@ -374,9 +375,13 @@ export function createCaps(layer: HTMLElement) {
             const y = rect.top + (ground[i] ?? 0) - snow;
             const taken = visit(rect.left + left + i, y, size, settle);
             if (taken <= 0) continue;
+            let loose = 0;
             for (let k = Math.max(0, i - 3); k <= Math.min(room.length - 1, i + 3); k += 1) {
-              depth[k] = Math.max((room[k] ?? 0) * KEEP, (depth[k] ?? 0) - taken);
+              const had = depth[k] ?? 0;
+              depth[k] = Math.min(had, Math.max((room[k] ?? 0) * KEEP, had - taken));
+              loose += had - (depth[k] ?? 0);
             }
+            shed?.(rect.left + left + i, y, size, loose);
             if (touched) target.repaint = 'now';
             else repaintSoon(target);
           }

@@ -1,9 +1,10 @@
 /**
  * 積もった雪から離れて舞うもの。
- * - 粉（puff）: はじいたり崩れたりして飛び散る粒。落ちて、また積もる
+ * - 粉（puff）: はじいたり崩れたりして飛び散る粒。下の台に落ちて、また積もる
  * - 粉雪（powder）: 勢いよくスクロールしたとき、積もった雪の表面からふわっと浮く細かい粉
  */
 import { depthOf, STEP, scrape, THIN } from '../../lib/snow-drift';
+import { windAt } from '../../lib/snow-wind';
 import type { Air } from './air';
 import type { Caps, Settle } from './caps';
 import type { Falling, Grains } from './flakes';
@@ -14,9 +15,8 @@ interface Puff extends Falling {
   vx: number;
   vy: number;
   alpha: number;
-  life: number;
-  span: number;
-  settles: boolean;
+  /** 手前を通り過ぎる台。はじいた雪の多くは、元の台には戻らずに前へ落ちる */
+  past: Ledge | undefined;
 }
 
 interface Powder {
@@ -37,7 +37,8 @@ interface Powder {
   lift: number;
 }
 
-const MAX_PUFFS = 240;
+const MAX_PUFFS = 300;
+const PASS = 0.75; // 元の台の前を通り過ぎて落ちる割合
 const MAX_POWDER = { phone: 80, wide: 300 };
 const FAST = 0.55; // これより勢いがあるとき、粉が浮き始める（0..1）
 const GUST = 0.4; // 勢いがゆるんでから、粉が浮き続ける秒数。止まったところの雪も舞わせる
@@ -51,9 +52,16 @@ export type Puffs = ReturnType<typeof createPuffs>;
 export function createPuffs(air: Air, grains: Grains) {
   let puffs: Puff[] = [];
   return {
-    /** settles は、落ちてまた積もるか。scale は粒の大きさ */
-    add(x: number, y: number, vx: number, vy: number, settles = true, scale = 1): void {
-      if (puffs.length >= MAX_PUFFS) puffs.shift();
+    /**
+     * snow は粒が運ぶ雪の量（px²）、scale は粒の大きさ、from は元の台。
+     * いっぱいのときは、飛んでいる粒に量だけを足し、雪を途中で消さない
+     */
+    add(x: number, y: number, vx: number, vy: number, snow: number, scale = 1, from?: Ledge): void {
+      const full = puffs[Math.floor(Math.random() * MAX_PUFFS)];
+      if (full && puffs.length >= MAX_PUFFS) {
+        full.snow += snow;
+        return;
+      }
       puffs.push({
         x: x + rand(-4, 4),
         y: y + rand(-3, 1),
@@ -61,29 +69,28 @@ export function createPuffs(air: Air, grains: Grains) {
         vx: vx + rand(-42, 42),
         vy: vy - rand(28, 76),
         radius: rand(0.9, 3) * scale,
+        snow,
         alpha: rand(0.6, 0.95),
         look: randomLook(),
         near: false,
         angle: rand(0, Math.PI * 2),
-        life: 0,
-        span: rand(0.8, 1.7),
-        settles,
+        past: Math.random() < PASS ? from : undefined,
       });
     },
 
-    step(dt: number, scrolled: number): void {
+    /** 下の台に着いて積もるか、画面の外へ出るまで落ちる */
+    step(dt: number, t: number, scrolled: number): void {
       puffs = puffs.filter((p) => {
-        p.life += dt;
-        if (p.life >= p.span) return false;
         p.y -= scrolled; // 台のまわりの空気と一緒に、ページについて動く
         p.prevY = p.y;
-        p.vx *= Math.exp(-dt * 2);
-        p.vy += 135 * dt;
+        p.vx += (windAt(t, p.x) - p.vx) * Math.min(1, dt * 2);
+        // 大きなかたまりほど速く落ちる
+        p.vy += (80 + p.radius * 38 - p.vy) * Math.min(1, dt * 1.7);
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        const fade = 1 - p.life / p.span;
-        if (p.settles && p.life > 0.24 && p.vy > 10 && grains.land(p, p.alpha * fade)) return false;
-        air.flake(p, p.x, p.y, p.radius * (0.7 + fade * 0.3), p.alpha * fade);
+        if (p.y > air.skyHeight + 20 || p.y < -air.skyHeight) return false;
+        if (p.vy > 10 && grains.land(p, p.alpha, p.past)) return false;
+        air.flake(p, p.x, p.y, p.radius, p.alpha);
         return true;
       });
     },
@@ -170,9 +177,9 @@ export function createPowder(air: Air, ledges: Ledges, caps: Caps) {
     if (p.life >= p.span || p.y < -40 || p.y > air.height + 40) return false;
     // 持ち上げる力はゆっくり効き始めて、ゆっくり消える。揺れは場所で決め、近くの粉をまとめて動かす
     const up = p.lift * Math.min(1, p.life * 2.6) * Math.exp(-p.life * 1.3) * 1.7;
-    const flow =
-      20 * Math.sin(p.x * 0.013 + p.y * 0.012 + t * 0.9) + 11 * Math.sin(p.y * 0.035 - t * 1.4);
-    p.vx += (flow - p.vx) * Math.min(1, dt * 1.8);
+    const eddy =
+      9 * Math.sin(p.x * 0.013 + p.y * 0.012 + t * 0.9) + 5 * Math.sin(p.y * 0.035 - t * 1.4);
+    p.vx += (windAt(t, p.x) + eddy - p.vx) * Math.min(1, dt * 1.8);
     p.vy += (11 - up - p.vy) * Math.min(1, dt * 5);
     p.x += p.vx * dt;
     p.y += p.vy * dt;
