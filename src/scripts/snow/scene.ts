@@ -31,7 +31,7 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
   const powder = createPowder(air, ledges, caps);
   const flakes = createFlakes(air, ledges, grains, caps);
   const gestures = createGestures(
-    { reading, ledges, puffs, snowballs, scatter: flakes.scatter, surface },
+    { reading, ledges, caps, puffs, snowballs, scatter: flakes.scatter, surface },
     signal,
   );
 
@@ -84,8 +84,7 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
   signal.addEventListener('abort', () => {
     cancelAnimationFrame(frame);
     air.clear();
-    for (const ledge of ledges.all) ledge.canvas.remove();
-    caps.remove();
+    layer.replaceChildren(canvas);
   });
   frame = requestAnimationFrame(loop);
 }

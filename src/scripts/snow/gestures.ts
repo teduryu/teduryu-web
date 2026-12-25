@@ -5,6 +5,7 @@
  * スマホの縦の送りと拡大はページに渡す（Snow.astro の touch-action）。
  */
 import { depthOf, MAX_DEPTH, STEP, scrape } from '../../lib/snow-drift';
+import type { Caps } from './caps';
 import type { Puffs } from './dust';
 import type { Stirrer } from './flakes';
 import { type Ledge, type Ledges, startOf, wake } from './ledges';
@@ -27,6 +28,7 @@ interface Scene {
   /** 読むページでは、文字を選ぶ動きのじゃまをしないよう、積もった雪のそばでだけ応える */
   reading: boolean;
   ledges: Ledges;
+  caps: Caps;
   puffs: Puffs;
   snowballs: Snowballs;
   scatter(x: number, y: number): void;
@@ -43,7 +45,7 @@ const MAX_SPEED = 1350;
 const clampSpeed = (v: number) => Math.max(-MAX_SPEED, Math.min(MAX_SPEED, v));
 
 export function createGestures(scene: Scene, signal: AbortSignal) {
-  const { ledges, puffs, snowballs } = scene;
+  const { ledges, caps, puffs, snowballs } = scene;
   const pointer: Stirrer = { x: 0, y: 0, vx: 0, vy: 0, active: false };
   const start = { x: 0, y: 0 };
   let tracking = false; // 前の位置を覚えていて、動いた速さを求められるか
@@ -52,11 +54,32 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
   let grabbed = false; // 直前の押下で雪玉を扱ったか
   let summoned = 0;
 
+  /** 文字の上の雪をはじく。reach は左右に届く幅、strength は 1px ごとに取り去る厚み */
+  function brushText(
+    x: number,
+    y: number,
+    vx: number,
+    vy: number,
+    reach: number,
+    strength: number,
+  ): void {
+    caps.comb((at, top, size) => {
+      const near = 1 - ((at - x) / reach) ** 2;
+      if (near <= 0 || y < top - 14 || y > top + size) return 0;
+      if (Math.random() < near * strength * 1.6) {
+        const settles = Math.random() < 0.2;
+        puffs.add(at, top, vx * 0.45, Math.min(0, vy * 0.2) - 20, settles, 0.4 + size / 60);
+      }
+      return near * strength;
+    }, true);
+  }
+
   /** 触れた雪をはじく。速く通るほど多く飛び、ゆっくり近づくだけなら雪が残る */
   function brush(x: number, y: number, vx: number, vy: number): void {
     const speed = Math.hypot(vx, vy);
     if (speed < 25) return;
     const strength = Math.min(1, speed / 420) * 1.8;
+    brushText(x, y, vx, vy, 18, strength * 0.15);
     for (const ledge of ledges.visible()) {
       const { top, left, right } = ledge.rect;
       if (y < top - MAX_DEPTH - 18 || y > top + 20 || x < left - 20 || x > right + 20) continue;
@@ -168,6 +191,7 @@ export function createGestures(scene: Scene, signal: AbortSignal) {
     if (grabbed) return;
     const target = e.target instanceof Element ? e.target : null;
     const near = snowballs.near(x, y, touch);
+    if (!touch) brushText(x, y, 0, 0, 60, 0.4);
     if (scene.reading && !near) return;
     press = {
       x,

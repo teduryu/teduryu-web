@@ -10,8 +10,11 @@ const NARROW = 2;
 /** 1 粒が着いたときに、まわりへ分ける割合 */
 const SPREAD = [0.1, 0.25, 0.5, 0.75, 0.95, 1, 0.95, 0.75, 0.5, 0.25, 0.1];
 
+/** 文字のないところの ground */
+export const NONE = Number.POSITIVE_INFINITY;
+
 const at = (row: Float32Array, i: number): number => row[i] ?? 0;
-const edge = (row: Float32Array, i: number): number => row[i] ?? Number.POSITIVE_INFINITY;
+const edge = (row: Float32Array, i: number): number => row[i] ?? NONE;
 
 /**
  * となり合う文字の狭いすき間に、雪をひと続きに渡す。両側の高さが level より違うところは、

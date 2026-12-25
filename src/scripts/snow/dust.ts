@@ -5,7 +5,7 @@
  */
 import { depthOf, STEP, scrape, THIN } from '../../lib/snow-drift';
 import type { Air } from './air';
-import type { Caps } from './caps';
+import type { Caps, Settle } from './caps';
 import type { Falling, Grains } from './flakes';
 import { holds, type Ledge, type Ledges, pileAt, startOf, wake } from './ledges';
 import { rand, randomLook } from './random';
@@ -20,8 +20,7 @@ interface Puff extends Falling {
 }
 
 interface Powder {
-  /** 元の雪に戻って積もる */
-  settle(x: number, amount: number): void;
+  settle: Settle;
   x: number;
   y: number;
   vx: number;
@@ -42,8 +41,9 @@ const MAX_PUFFS = 240;
 const MAX_POWDER = { phone: 80, wide: 300 };
 const FAST = 0.55; // これより勢いがあるとき、粉が浮き始める（0..1）
 const GUST = 0.4; // 勢いがゆるんでから、粉が浮き続ける秒数。止まったところの雪も舞わせる
-const TEXT_SHARE = 0.5; // 文字の上の雪から浮かせる粉が、空きのうちに占める割合の上限
 const SPECKS = 4; // もや 1 つに混ぜる粒の数
+const SHED = 1.4; // 文字の上の雪の 1px の幅から、1 秒に浮く粉の数
+const BIG_TEXT = 48; // この大きさの文字で、粉の大きさが台の雪と同じになる（px）
 const REST = 20; // 一度舞ったら、次に舞えるまでの秒数。動かすたびに舞うとわずらわしい
 
 export type Puffs = ReturnType<typeof createPuffs>;
@@ -51,8 +51,8 @@ export type Puffs = ReturnType<typeof createPuffs>;
 export function createPuffs(air: Air, grains: Grains) {
   let puffs: Puff[] = [];
   return {
-    /** settles は、落ちてまた積もるか */
-    add(x: number, y: number, vx: number, vy: number, settles = true): void {
+    /** settles は、落ちてまた積もるか。scale は粒の大きさ */
+    add(x: number, y: number, vx: number, vy: number, settles = true, scale = 1): void {
       if (puffs.length >= MAX_PUFFS) puffs.shift();
       puffs.push({
         x: x + rand(-4, 4),
@@ -60,7 +60,7 @@ export function createPuffs(air: Air, grains: Grains) {
         prevY: y,
         vx: vx + rand(-42, 42),
         vy: vy - rand(28, 76),
-        radius: rand(0.9, 3),
+        radius: rand(0.9, 3) * scale,
         alpha: rand(0.6, 0.95),
         look: randomLook(),
         near: false,
@@ -97,7 +97,7 @@ export function createPowder(air: Air, ledges: Ledges, caps: Caps) {
   let restUntil = 0;
 
   /** 粉を 1 つ浮かせる。scale は、台の雪を 1 としたときの大きさ。返すのは浮いたかどうか */
-  function lift(x: number, y: number, scale: number, t: number, settle: Powder['settle']): boolean {
+  function lift(x: number, y: number, scale: number, t: number, settle: Settle): boolean {
     // 一様に浮くと機械的に見えるので、ゆっくり移る濃淡を作る
     const thick = 0.5 + 0.5 * Math.sin(x * 0.021 + t * 0.7) * Math.sin(x * 0.0083 - t * 0.4 + 1.3);
     const { wisps } = air.textures;
@@ -150,8 +150,10 @@ export function createPowder(air: Air, ledges: Ledges, caps: Caps) {
     restUntil = t + REST;
     if (rush < FAST) gust -= dt;
     const room = (air.phone ? MAX_POWDER.phone : MAX_POWDER.wide) - powder.length;
-    caps.shed(rush * dt, Math.max(0, room * TEXT_SHARE), (x, y, scale, settle) =>
-      lift(x, y, scale, t, settle),
+    // 空きが減るほど控え、台の雪から舞う分を残す
+    const chance = Math.min(rush * dt * SHED, room / 2000);
+    caps.comb((x, y, size, settle) =>
+      Math.random() < chance && lift(x, y, size / BIG_TEXT, t, settle) ? 0.15 : 0,
     );
     for (const ledge of seen) {
       const inner = ledge.drift.length - 2;
