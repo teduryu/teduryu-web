@@ -87,12 +87,16 @@ function readGlyphs(
   el: Element,
   pen: CanvasRenderingContext2D,
   rect: DOMRect,
+  origin: DOMRect,
   ascent: number,
 ): Glyph[][] {
   const rows: Glyph[][] = [];
   const range = document.createRange();
   const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   let rowTop = Number.NaN;
+  // ブラウザは字を画面の画素の段にそろえて描くので、雪も同じ段にそろえる
+  const snap = (y: number) => Math.round((y - origin.top) * devicePixelRatio) / devicePixelRatio;
+  const above = snap(rect.top);
   while (texts.nextNode()) {
     const node = texts.currentNode;
     if (node.parentElement?.closest('[aria-hidden="true"]')) continue;
@@ -113,7 +117,7 @@ function readGlyphs(
         char,
         // 和文の詰め（palt）はキャンバスでは効かないので、詰まった分の半分だけ左へ寄せる
         x: box.left - rect.left - (width + spacing - box.width) / 2,
-        baseline: box.top - rect.top + ascent,
+        baseline: snap(box.top + ascent) - above,
       });
     }
   }
@@ -272,7 +276,7 @@ export function createCaps(layer: HTMLElement) {
     });
   }
 
-  function read({ el, rect }: Target): Line[] {
+  function read({ el, rect }: Target, origin: DOMRect): Line[] {
     if (!pen) return [];
     if (el instanceof SVGSVGElement) {
       const area = { left: 0, top: 0, width: Math.ceil(rect.width), height: rect.height };
@@ -280,12 +284,12 @@ export function createCaps(layer: HTMLElement) {
     }
     const style = getComputedStyle(el);
     pen.font = fontOf(style);
-    const rows = readGlyphs(el, pen, rect, readAscent(layer, pen.font));
+    const rows = readGlyphs(el, pen, rect, origin, readAscent(layer, pen.font));
     return rows.map((glyphs) => traceGlyphs(glyphs, pen, Number.parseFloat(style.fontSize)));
   }
 
-  function measure(target: Target): void {
-    target.lines = read(target);
+  function measure(target: Target, origin: DOMRect): void {
+    target.lines = read(target, origin);
     target.dirty = true;
     target.paintedAt = Number.NEGATIVE_INFINITY;
   }
@@ -320,7 +324,7 @@ export function createCaps(layer: HTMLElement) {
         if (measured === target.measured || busy) continue;
         busy = true;
         target.measured = measured;
-        measure(target);
+        measure(target, origin);
       }
     },
 
