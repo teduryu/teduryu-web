@@ -47,7 +47,7 @@ const narrowDarkFigure = narrowDark ? await optimizeFigure(narrowDark) : undefin
 ---
 
 <figure class="mdx-figure">
-  <div class:list={['figure-frame', { 'is-diagram': isDiagram }]}>
+  <div class:list={['figure-frame', { 'is-diagram': isDiagram }]} data-snow-ledge>
     <picture>
       {narrowDarkFigure && (
         <source

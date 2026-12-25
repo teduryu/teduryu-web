@@ -64,8 +64,11 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
     return ledges.visible().find((ledge) => {
       const { top, left, right } = ledge.rect;
       const own = rolling?.ledge === ledge ? rolling.r * 2 + 18 : 0;
-      const up = Math.max(touch ? 44 : 26, own);
-      return y > top - up && y < top + (touch ? 30 : 16) && x > left - 30 && x < right + 30;
+      // 読むページでは、すぐ上の文字を選べるように帯を狭くする
+      const narrow = air.reading ? 0.6 : 1;
+      const up = Math.max((touch ? 44 : 26) * narrow, own);
+      const down = (touch ? 30 : 16) * narrow;
+      return y > top - up && y < top + down && x > left - 30 && x < right + 30;
     });
   }
 
@@ -297,6 +300,8 @@ export function createSnowballs(air: Air, ledges: Ledges, puffs: Puffs) {
   return {
     rider,
     any: (): boolean => balls.length > 0,
+    /** 台を離れて、手に持っているか、落ちているか、崩れている */
+    loose: (): boolean => crumbs.length > 0 || balls.some((b) => !b.ledge),
     /** 転がしているか、持ち上げている */
     busy: (): boolean => held !== null || rolling !== null,
     near: (x: number, y: number, touch: boolean): boolean => bandAt(x, y, touch) !== undefined,

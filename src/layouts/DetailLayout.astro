@@ -1,4 +1,5 @@
 ---
+import Snow from '../components/ui/Snow.astro';
 import { DEFAULT_LOCALE, type Locale } from '../lib/i18n';
 import { phraseHtml } from '../lib/phrase';
 import BaseLayout from './BaseLayout.astro';
@@ -57,13 +58,14 @@ const {
       <slot />
     </div>
 
-    <div class="detail-end">
+    <div class="detail-end" data-snow-ledge>
       <a class="return-link" href={back.href}>
         <span class="return-arrow" aria-hidden="true">←</span>
         {back.label}
       </a>
     </div>
   </article>
+  <Snow slot="snow" reading />
 </BaseLayout>
 
 <style>

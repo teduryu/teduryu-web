@@ -19,11 +19,17 @@ function readInk(): SnowInk {
   };
 }
 
-export function createAir(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
+export function createAir(
+  canvas: HTMLCanvasElement,
+  ctx: CanvasRenderingContext2D,
+  /** 読むページか。雪を減らし、積もった雪のそばでだけ指に応える */
+  reading: boolean,
+) {
   const ink = readInk();
 
   const air = {
     ctx,
+    reading,
     ink,
     textures: createTextures(ink),
     dpr: 1,

@@ -1,5 +1,5 @@
 /**
- * 一覧に降る雪の本体（ADR 0011）。手前のキャンバスに降る雪・舞う粉・雪玉を、台ごとのキャンバスに
+ * ページに降る雪の本体（ADR 0011・0012）。手前のキャンバスに降る雪・舞う粉・雪玉を、台ごとのキャンバスに
  * 積もった雪を描く。signal が止まると、片付けて終わる。
  */
 import { createAir } from './air';
@@ -20,7 +20,8 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
   const surface: Surface = (ledge, x) =>
     Math.min(ledge.rect.top - depthAt(ledge, x), snowballs.topAt(ledge, x));
 
-  const air = createAir(canvas, ctx);
+  const reading = layer.classList.contains('is-reading');
+  const air = createAir(canvas, ctx, reading);
   const ledges = createLedges(layer);
   const grains = createGrains(air, ledges, surface);
   const puffs = createPuffs(air, grains);
@@ -28,7 +29,7 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
   const snowballs = createSnowballs(air, ledges, puffs);
   const flakes = createFlakes(air, ledges, grains);
   const gestures = createGestures(
-    { ledges, puffs, snowballs, scatter: flakes.scatter, surface },
+    { reading, ledges, puffs, snowballs, scatter: flakes.scatter, surface },
     signal,
   );
 
@@ -49,6 +50,7 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
     grains.step(dt, scrolling);
     snowballs.step(dt, scrolled);
     puffs.step(dt, scrolled);
+    canvas.classList.toggle('is-playing', snowballs.loose());
     ledges.update(now, scrolling, air, snowballs.rider);
   }
 

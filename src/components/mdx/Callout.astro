@@ -7,7 +7,7 @@ interface Props {
 const { title, variant = 'note' } = Astro.props;
 ---
 
-<aside class:list={['callout', `callout-${variant}`]} role="note">
+<aside class:list={['callout', `callout-${variant}`]} role="note" data-snow-ledge>
   {title && <p class="callout-title">{title}</p>}
   <div class="callout-body">
     <slot />

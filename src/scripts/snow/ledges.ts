@@ -50,6 +50,8 @@ export interface Rider {
 
 export type Ledges = ReturnType<typeof createLedges>;
 
+// 閉じた折りたたみの中身にも位置があるので、台にしない
+const LEDGES = '[data-snow-ledge]:not(details *)';
 const INSET = 8; // 角丸（--radius-lg）の分、雪の端を内側に寄せる
 const OVERHANG = 3.5; // 台の縁にかぶさる分
 const EDGE = 10; // 影がはみ出す分の余白
@@ -154,25 +156,27 @@ function drawDrift(ledge: Ledge, c: CanvasRenderingContext2D, look: SnowLook, dp
 
 export function createLedges(layer: HTMLElement) {
   const all: Ledge[] = [];
-  for (const el of document.querySelectorAll<HTMLElement>('[data-snow-ledge]')) {
+  for (const el of document.querySelectorAll<HTMLElement>(LEDGES)) {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     if (!ctx) continue;
     canvas.className = 'snow-drift';
     layer.append(canvas);
     const rect = el.getBoundingClientRect();
+    const drift = createDrift(usableWidth(rect));
+    for (let i = 0; i < SETTLE_FRAMES; i += 1) relax(drift);
     all.push({
       el,
       canvas,
       ctx,
-      drift: createDrift(usableWidth(rect)),
+      drift,
       seed: rand(0, 1000),
       rect,
       visible: false,
       place: '',
-      settling: SETTLE_FRAMES,
+      settling: 0,
       dirty: true,
-      touched: true,
+      touched: false,
       paintedWidth: 0,
       paintedAt: 0,
     });

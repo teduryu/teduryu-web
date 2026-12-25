@@ -10,11 +10,19 @@ export function focusablePreElements(blockAst: HastNode): void {
   });
 }
 
+/** コードの枠にも雪が積もるように印を付ける（ADR 0012）。 */
+export function markSnowLedge(blockAst: HastNode): void {
+  if (isElement(blockAst, 'figure')) {
+    blockAst.properties = { ...blockAst.properties, dataSnowLedge: '' };
+  }
+}
+
 export const focusableCodeBlocks = {
   name: 'focusable-code-blocks',
   hooks: {
     postprocessRenderedBlock: ({ renderData }: { renderData: { blockAst: HastNode } }) => {
       focusablePreElements(renderData.blockAst);
+      markSnowLedge(renderData.blockAst);
     },
   },
 };

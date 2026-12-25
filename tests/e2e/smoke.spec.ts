@@ -242,10 +242,10 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
     }
   });
 
-  test.describe('一覧に降る雪（ADR 0011）', () => {
-    const SNOW_ROUTES = ['/', '/projects/', '/writing/'] as const;
+  test.describe('ページに降る雪（ADR 0011・0012）', () => {
+    const SNOW_ROUTES = CORE_ROUTES;
 
-    test('一覧の行の数だけ積もり、降る雪が描かれ、横にはみ出さない', async ({ page }) => {
+    test('行・図・枠の数だけ積もり、降る雪が描かれ、横にはみ出さない', async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
       for (const route of SNOW_ROUTES) {
@@ -297,11 +297,32 @@ test.describe('Core Pages, MDX Extensions, Navigation & Accessibility', () => {
       await expect(page).toHaveURL(/\/$/);
     });
 
-    test('読むページには雪を載せない', async ({ page }) => {
+    test('読むページでは文字の後ろに降り、404 には降らない', async ({ page }) => {
+      const layerOf = () =>
+        page.locator('.snow-air').evaluate((el) => Number(getComputedStyle(el).zIndex));
+      await page.goto('/');
+      expect(await layerOf()).toBeGreaterThan(0);
       for (const route of ['/projects/teduryu-web/', '/writing/zero-js-astro-v6/']) {
         await page.goto(route);
-        await expect(page.locator('.snow'), route).toHaveCount(0);
+        expect(await layerOf(), route).toBeLessThan(0);
       }
+      await page.goto('/non-existent-route-check');
+      await expect(page.locator('.snow')).toHaveCount(0);
+    });
+
+    test('読むページの本文は、雪が降っていてもドラッグで選べる', async ({ page, isMobile }) => {
+      test.skip(isMobile, 'マウスで確かめる');
+      await page.goto('/writing/zero-js-astro-v6/');
+      await expect(page.locator('.snow-drift').first()).toBeAttached();
+      const box = await page.locator('.prose p').first().boundingBox();
+      const [x, y] = [box?.x ?? 0, (box?.y ?? 0) + 14];
+      await page.mouse.move(x + 4, y);
+      await page.mouse.down();
+      await page.mouse.move(x + 200, y, { steps: 8 });
+      await page.waitForTimeout(400);
+      await page.mouse.up();
+      const selected = await page.evaluate(() => getSelection()?.toString() ?? '');
+      expect(selected.length).toBeGreaterThan(3);
     });
 
     test('動きを減らす設定では、雪の本体を読み込まない', async ({ page }) => {

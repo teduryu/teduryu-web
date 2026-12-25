@@ -44,6 +44,7 @@ interface Grain extends FlakeLook {
 export type Surface = (ledge: Ledge, x: number) => number;
 
 const COUNT = { phone: 130, wide: 230 };
+const READING = 0.6; // 読むページで降らせる割合
 const MELT = 0.8; // 着いた粒が、積もった雪になじむまでの秒数
 const GAIN = 0.4; // 粒の大きさのうち、雪の厚みになる割合
 const STIR_RADIUS = 175;
@@ -154,8 +155,8 @@ export function createFlakes(air: Air, ledges: Ledges, grains: Grains) {
   return {
     /** 画面の幅に合わせて粒の数をそろえる */
     fill(): void {
-      const count = air.phone ? COUNT.phone : COUNT.wide;
-      flakes = Array.from({ length: count }, (_, i) => flakes[i] ?? makeFlake());
+      const count = (air.phone ? COUNT.phone : COUNT.wide) * (air.reading ? READING : 1);
+      flakes = Array.from({ length: Math.round(count) }, (_, i) => flakes[i] ?? makeFlake());
     },
 
     /** 押したところから、まわりの雪を外へ散らす */

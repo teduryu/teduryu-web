@@ -29,6 +29,6 @@ export const PALETTE = {
   themeColor: {
     light: '#fcfcfd',
     dark: '#101214',
-    snow: '#d8dfe6',
+    snow: '#e1e7ed',
   },
 } as const;
