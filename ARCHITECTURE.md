@@ -130,13 +130,14 @@
 │   │   ├── display-math.ts       # ブロック数式を横スクロール枠で包む rehype プラグイン
 │   │   ├── endnotes.ts           # <Footnote> を記事末尾の脚注一覧にも出す rehype プラグイン
 │   │   ├── hast.ts               # rehype プラグインが使う HTML の木の型と巡回
+│   │   ├── math.ts               # 雪の計算で何度も使う関数
 │   │   ├── og.ts                 # Satori + Resvg + BudouX OGP PNG 生成ロジック
 │   │   ├── phrase.ts             # BudouX で見出し・タイトルを文節で折り返す（<wbr> と rehype プラグイン）
 │   │   ├── routes.ts             # サイト内 URL の単一ソース（直書きはテストで禁止）
 │   │   ├── schema.ts             # コンテンツの Zod スキーマと、そこから取り出す型
 │   │   ├── slug.ts               # ディレクトリ名から slug を作る正規化関数
+│   │   ├── snow-bed.ts           # 積もった雪の形（厚みの並び）を足す・削る・ならす
 │   │   ├── snow-caps.ts          # 見出し・リンクの文字やアイコンの上に積もる雪の形
-│   │   ├── snow-drift.ts         # 積もった雪の形（厚みの並び）を足す・削る・ならす
 │   │   └── touch-icon.ts         # iPhone のホーム画面用アイコン（apple-touch-icon）の PNG 生成
 │   ├── pages/
 │   │   ├── index.astro

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { addSnow, bridge, roomOn } from '../../src/lib/snow-caps';
+import { NONE, pile } from '../../src/lib/snow-bed';
+import { bridge, roomOn } from '../../src/lib/snow-caps';
 
-const NONE = Number.POSITIVE_INFINITY;
 const flat = (width: number, y = 10) => Array.from({ length: width }, () => y);
 
 describe('snow-caps', () => {
@@ -58,9 +58,12 @@ describe('snow-caps', () => {
   });
 
   it('降り続けても上限をこえず、文字のないところに広がらない', () => {
-    const room = roomOn(Float32Array.from([NONE, NONE, ...flat(9), NONE, NONE]), 4);
+    const ground = Float32Array.from([NONE, NONE, ...flat(9), NONE, NONE]);
+    const room = roomOn(ground, 4);
     const depth = new Float32Array(room.length);
-    for (let n = 0; n < 300; n += 1) addSnow(depth, room, n % room.length, 1);
+    for (let n = 0; n < 300; n += 1) {
+      pile({ step: 1, ground, room, depth, keep: 0.3 }, n % room.length, 5);
+    }
     depth.forEach((snow, i) => {
       expect(snow).toBeLessThanOrEqual(room[i] ?? 0);
     });

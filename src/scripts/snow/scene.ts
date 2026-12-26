@@ -1,13 +1,13 @@
 /**
- * ページに降る雪の本体（ADR 0011・0012）。手前のキャンバスに降る雪・舞う粉・雪玉を、台ごとのキャンバスに
- * 積もった雪を、見出しごとのキャンバスに文字の上の雪を描く。signal が止まると、片付けて終わる。
+ * ページに降る雪の本体（ADR 0011・0012）。画面に固定したキャンバスに降る雪・舞う粉・雪玉を、
+ * 要素ごとのキャンバスに積もった雪を描く。signal が止まると、片付けて終わる。
  */
+import { abs, min } from '../../lib/math';
 import { createAir } from './air';
-import { createCaps } from './caps';
+import { createBeds, topAt } from './beds';
 import { createPowder, createPuffs } from './dust';
 import { createFlakes, createGrains, type Surface } from './flakes';
 import { createGestures } from './gestures';
-import { createLedges, depthAt } from './ledges';
 import { createSlides } from './slides';
 import { createSnowballs } from './snowballs';
 
@@ -19,33 +19,29 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
   if (!ctx || !layer) return;
 
   // 降る雪が触れる面。積もった雪か、その上の雪玉
-  const surface: Surface = (ledge, x) =>
-    Math.min(ledge.rect.top - depthAt(ledge, x), snowballs.topAt(ledge, x));
+  const surface: Surface = (bed, x) => min(topAt(bed, x), snowballs.ballTop(bed, x));
 
   const reading = layer.classList.contains('is-reading');
   const air = createAir(canvas, ctx, reading);
-  const ledges = createLedges(layer);
-  const grains = createGrains(air, ledges, surface);
+  const beds = createBeds(layer);
+  const grains = createGrains(air, beds, surface);
   const puffs = createPuffs(air, grains);
-  const snowballs = createSnowballs(air, ledges, puffs);
-  const caps = createCaps(layer);
-  const slides = createSlides(ledges, puffs);
-  const powder = createPowder(air, ledges, caps);
-  const flakes = createFlakes(air, ledges, grains, caps);
-  const gestures = createGestures({ ledges, caps, puffs, snowballs, surface }, signal);
+  const snowballs = createSnowballs(air, beds, puffs);
+  const slides = createSlides(beds, puffs);
+  const powder = createPowder(air, beds);
+  const flakes = createFlakes(air, beds, grains);
+  const gestures = createGestures(beds, puffs, snowballs, surface, signal);
 
   function resize(): void {
     if (!air.fit()) return;
     flakes.fill();
-    ledges.repaint();
-    caps.repaint();
+    beds.repaint();
   }
 
   function step(dt: number, now: number): void {
     const t = now / 1000;
-    const scrolled = ledges.sync(air.height, air.dpr);
-    caps.sync(air);
-    const scrolling = Math.abs(scrolled) > 0.1;
+    const scrolled = beds.sync();
+    const scrolling = abs(scrolled) > 0.1;
     air.clear();
     gestures.step(dt, now);
     flakes.step(dt, t, gestures.pointer);
@@ -55,29 +51,27 @@ export function startSnow(canvas: HTMLCanvasElement, signal: AbortSignal): void 
     snowballs.step(dt, scrolled);
     puffs.step(dt, t, scrolled);
     canvas.toggleAttribute('data-playing', snowballs.loose());
-    ledges.update(now, scrolling, air, snowballs.rider);
-    caps.update(now, scrolling, air);
+    beds.update(now, scrolling, air, snowballs.rider);
   }
 
   let last = performance.now();
   let frame = 0;
   function loop(now: number): void {
     frame = requestAnimationFrame(loop);
-    const dt = Math.min((now - last) / 1000, MAX_STEP);
+    const dt = min((now - last) / 1000, MAX_STEP);
     if (dt <= 0) return; // 始めの 1 コマは経過が 0 のことがあり、速さを求められない
     last = now;
     step(dt, now);
   }
 
-  ledges.sync(innerHeight, 1);
+  beds.sync();
   resize();
   addEventListener('resize', resize, { passive: true, signal });
   matchMedia('(prefers-color-scheme: dark)').addEventListener(
     'change',
     () => {
       air.recolor();
-      ledges.repaint();
-      caps.repaint();
+      beds.repaint();
     },
     { signal },
   );

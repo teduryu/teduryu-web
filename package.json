@@ -52,6 +52,7 @@
     "@playwright/test": "^1.52.0",
     "@types/node": "^24.19.5",
     "lefthook": "^1.11.0",
+    "terser": "^5.51.4",
     "typescript": "^5.8.0",
     "vitest": "^4.1.0",
     "wrangler": "^4.14.0"

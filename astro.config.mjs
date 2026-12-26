@@ -59,6 +59,10 @@ export default defineConfig({
       filter: (page) => !new URL(page).pathname.startsWith(`${EN_PREFIX}/`),
     }),
   ],
+  vite: {
+    // 雪の本体（ADR 0011）を小さく配るため、esbuild より縮む terser で圧縮する
+    build: { minify: 'terser', terserOptions: { compress: { passes: 3 } } },
+  },
   markdown: {
     syntaxHighlight: false,
     // MDX もこの processor のプラグインを引き継ぐ。
